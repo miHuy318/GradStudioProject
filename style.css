@@ -284,7 +284,7 @@ main {
 
 /* ---------- forms ---------- */
 
-.field { display: grid; gap: var(--space-1); }
+.field { display: grid; gap: var(--space-1); align-content: start; }
 .field label { font-weight: 600; }
 
 input, select, textarea {
@@ -324,8 +324,11 @@ legend { padding: 0; font-weight: 600; }
 .form-grid {
   display: grid;
   gap: var(--space-3);
-  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
 }
+
+.form-grid .field--wide { grid-column: 1 / -1; }
 
 /* ---------- chat ---------- */
 
@@ -397,7 +400,7 @@ input:disabled::placeholder {
   border: 2px solid var(--color-accent);
 }
 
-.convo__body { min-width: 0; display: grid; gap: var(--space-1); }
+.convo__body { min-width: 0; display: grid; gap: var(--space-1); justify-items: start; }
 
 /* ---------- resource calendar (table scrolls inside its own wrapper) ---------- */
 
@@ -509,21 +512,36 @@ tbody th { background: var(--color-surface); }
 .split { display: grid; gap: var(--space-4); }
 .split > * { min-width: 0; }
 
-/* page 2: phone order is list, form, calendar, suggestions, chat (chat last).
-   The wrappers disappear on a phone so the blocks can be reordered. */
-.admin {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+/* page 2: two boxes (conversations + chat, booking + timetable).
+   Stacked until 1280 px, then side by side. */
+.admin { display: grid; gap: var(--space-4); }
+.admin > * { min-width: 0; }
+
+/* sections inside one box, separated by a line */
+.box-section + .box-section {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
 }
 
-.admin-side, .admin-main { display: contents; }
+/* from 1280 px each box puts its two sections side by side:
+   conversations | chat, and booking form | timetable */
+@media (min-width: 1280px) {
+  .admin-inbox,
+  .admin-booking {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
 
-.admin-list { order: 1; }
-.admin-form { order: 2; }
-.admin-calendar { order: 3; }
-.admin-suggest { order: 4; }
-.admin-chat { order: 5; }
+  .admin-inbox > h2,
+  .admin-booking > h2 { grid-column: 1 / -1; }
+
+  .admin-inbox > .box-section + .box-section,
+  .admin-booking > .box-section + .box-section {
+    border-top: 0;
+    padding-top: 0;
+    border-left: 1px solid var(--color-border);
+    padding-left: var(--space-4);
+  }
+}
 
 /* ---------- 768 px and up ---------- */
 
@@ -545,18 +563,6 @@ tbody th { background: var(--color-surface); }
   /* page 1: the chat stretches to the bottom of the row, as tall as the services */
   .split--wide-right { grid-template-columns: 2fr 3fr; align-items: stretch; }
 
-  .admin {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-  }
+  .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-  .admin-side, .admin-main {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    min-width: 0;
-  }
-
-  .admin-list, .admin-form, .admin-calendar, .admin-suggest, .admin-chat { order: 0; }
 }

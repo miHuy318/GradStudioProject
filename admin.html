@@ -29,10 +29,12 @@
 
   <div class="admin">
 
-    <div class="admin-side">
+    <!-- Box 1: conversations + chat -->
+    <section class="panel admin-inbox stack-lg" aria-labelledby="inbox-title">
+      <h2 id="inbox-title">Hội thoại</h2>
 
-      <section class="panel admin-list stack" aria-labelledby="list-title">
-        <h2 id="list-title">Khách đang chờ</h2>
+      <section class="box-section stack" aria-labelledby="list-title">
+        <h3 id="list-title">Khách đang chờ</h3>
         <ul class="convo-list">
           <li class="convo convo--active">
             <span class="avatar" aria-hidden="true">NL</span>
@@ -77,90 +79,8 @@
         </ul>
       </section>
 
-      <section class="panel admin-calendar stack" aria-labelledby="cal-title">
-        <h2 id="cal-title">Lịch tài nguyên · Thứ Bảy, 24/10/2026</h2>
-        <p class="note">Bảng cuộn ngang trong khung nếu màn hình hẹp.</p>
-        <div class="table-wrap" role="region" aria-label="Lịch tài nguyên ngày 24/10/2026" tabindex="0">
-          <table>
-            <caption class="sr-only">Lịch nhân sự và phòng chụp theo từng giờ, Thứ Bảy 24/10/2026</caption>
-            <thead>
-              <tr>
-                <th scope="col">Giờ</th>
-                <th scope="col">Mai (makeup)</th>
-                <th scope="col">Tuấn (thợ chụp)</th>
-                <th scope="col">Hà (thợ chụp)</th>
-                <th scope="col">Phòng A</th>
-                <th scope="col">Phòng B</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">08:00</th>
-                <td class="slot--busy">Bận</td><td>Trống</td><td>Trống</td><td>Trống</td><td>Trống</td>
-              </tr>
-              <tr>
-                <th scope="row">09:00 (trùng lịch)</th>
-                <td class="slot--busy">Bận</td><td>Trống</td><td>Trống</td><td>Trống</td><td>Trống</td>
-              </tr>
-              <tr>
-                <th scope="row">10:00</th>
-                <td class="slot--busy">Bận</td><td>Trống</td><td class="slot--busy">Bận</td><td>Trống</td><td>Trống</td>
-              </tr>
-              <tr>
-                <th scope="row">11:00</th>
-                <td class="slot--busy">Bận</td><td>Trống</td><td class="slot--busy">Bận</td><td>Trống</td><td>Trống</td>
-              </tr>
-              <tr>
-                <th scope="row">12:00</th>
-                <td>Trống</td><td>Trống</td><td>Trống</td><td>Trống</td><td>Trống</td>
-              </tr>
-              <tr>
-                <th scope="row">13:00</th>
-                <td class="slot--chosen">Makeup · Linh</td><td>Trống</td><td>Trống</td><td>Trống</td><td>Trống</td>
-              </tr>
-              <tr>
-                <th scope="row">14:00</th>
-                <td>Trống</td><td class="slot--chosen">Chụp · Linh</td><td>Trống</td><td class="slot--busy">Bận</td><td class="slot--chosen">Chụp · Linh</td>
-              </tr>
-              <tr>
-                <th scope="row">15:00</th>
-                <td>Trống</td><td class="slot--chosen">Chụp · Linh</td><td>Trống</td><td class="slot--busy">Bận</td><td class="slot--chosen">Chụp · Linh</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="alert">
-          <p><strong>Trùng lịch lúc 09:00:</strong> thợ makeup Mai bận 08:00–12:00, studio không đủ nhân sự cho khung 09:00.</p>
-          <p>Đã chuyển sang makeup 13:00–14:00 và chụp 14:00–16:00.</p>
-        </div>
-      </section>
-
-      <section class="panel admin-suggest stack" aria-labelledby="sug-title">
-        <h2 id="sug-title">Gợi ý giờ trống</h2>
-        <ul class="option-list">
-          <li class="option option--chosen">
-            <strong>14:00 · đã chọn</strong><br>
-            Makeup 13:00–14:00 · Mai<br>
-            Chụp 14:00–16:00 · Tuấn · Phòng B
-          </li>
-          <li class="option">
-            <strong>15:00</strong><br>
-            Makeup 14:00–15:00 · Mai<br>
-            Chụp 15:00–17:00 · Tuấn · Phòng B
-          </li>
-          <li class="option">
-            <strong>25/10 · 09:00</strong><br>
-            Ngày khác, đủ nhân sự
-          </li>
-        </ul>
-      </section>
-
-    </div>
-
-    <div class="admin-main">
-
-      <section class="panel admin-chat chat" aria-labelledby="chat-title">
-        <h2 id="chat-title">Trò chuyện với Nguyễn Thùy Linh</h2>
+      <section class="box-section chat" aria-labelledby="chat-title">
+        <h3 id="chat-title">Trò chuyện với Nguyễn Thùy Linh</h3>
         <p><span class="badge badge--accent">Đã chốt lịch</span></p>
 
         <ul class="chat-log" aria-label="Tin nhắn">
@@ -190,15 +110,28 @@
           </div>
         </form>
       </section>
+    </section>
 
-      <form class="panel panel--primary admin-form stack" action="bookings.html" method="get" aria-labelledby="form-title">
-        <h2 id="form-title">Booking mới: Chụp ảnh tốt nghiệp</h2>
-        <p class="note">Booking liên kết với cuộc trò chuyện của Nguyễn Thùy Linh và sẽ hiện trong Lịch chụp của tôi của khách.</p>
+    <!-- Box 2: new booking + resource timetable -->
+    <section class="panel panel--primary admin-booking stack-lg" aria-labelledby="booking-title">
+      <h2 id="booking-title">Booking mới</h2>
+
+      <form class="box-section stack" action="bookings.html" method="get" aria-labelledby="form-title">
+        <h3 id="form-title">Chụp ảnh tốt nghiệp</h3>
+        <p class="note">Booking liên kết với cuộc trò chuyện đang mở (Nguyễn Thùy Linh) và sẽ hiện trong Lịch chụp của tôi của khách.</p>
+
+        <div class="alert">
+          <p><strong>Trùng lịch lúc 09:00:</strong> thợ makeup Mai bận 08:00–12:00, studio không đủ nhân sự cho khung 09:00.</p>
+          <p>Giờ gợi ý đã chọn: 14:00, makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn ở Phòng B.</p>
+        </div>
 
         <div class="form-grid">
-          <div class="field">
-            <label for="customer">Khách hàng</label>
-            <input id="customer" name="customer" type="text" value="Nguyễn Thùy Linh" readonly>
+          <div class="field field--wide">
+            <label for="package">Gói</label>
+            <select id="package" name="package">
+              <option selected>Gói Tốt nghiệp Premium · 2 giờ · 30 ảnh chỉnh</option>
+              <option>Gói Tốt nghiệp Cơ bản · 1 giờ · 15 ảnh chỉnh</option>
+            </select>
           </div>
           <div class="field">
             <label for="shoot-type">Loại buổi chụp</label>
@@ -206,13 +139,6 @@
               <option selected>Tốt nghiệp cá nhân</option>
               <option>Kỷ yếu lớp</option>
               <option>Chân dung/CV</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="package">Gói</label>
-            <select id="package" name="package">
-              <option selected>Gói Tốt nghiệp Premium · 2 giờ · 30 ảnh chỉnh</option>
-              <option>Gói Tốt nghiệp Cơ bản · 1 giờ · 15 ảnh chỉnh</option>
             </select>
           </div>
           <div class="field">
@@ -230,22 +156,74 @@
             <label for="price">Giá gói</label>
             <input id="price" name="price" type="text" value="1.800.000đ" readonly>
           </div>
-          <div class="field">
-            <label for="assign">Phân công</label>
-            <input id="assign" name="assign" type="text" value="Makeup: Mai · Thợ chụp: Tuấn · Phòng B" readonly>
-          </div>
-          <fieldset>
+          <fieldset class="field--wide">
             <legend>Dịch vụ thêm</legend>
             <label class="check"><input type="checkbox" name="extras" value="makeup" checked> Makeup (60 phút trước giờ chụp)</label>
             <label class="check"><input type="checkbox" name="extras" value="costume"> Thuê áo cử nhân</label>
           </fieldset>
         </div>
 
+        <p><strong>Phân công:</strong> Makeup 13:00–14:00 · Mai; Chụp 14:00–16:00 · Tuấn · Phòng B</p>
+
         <button class="btn" type="submit">Tạo booking</button>
         <p class="note">Linh đã đồng ý lịch trong chat nên có thể tạo booking. Booking ở trạng thái Chờ cọc 30% và chưa giữ lịch cho đến khi khách thanh toán cọc.</p>
       </form>
 
-    </div>
+      <section class="box-section stack" aria-labelledby="cal-title">
+        <h3 id="cal-title">Lịch tài nguyên · Thứ Bảy, 24/10/2026</h3>
+        <p class="note">Bảng cuộn ngang trong khung nếu màn hình hẹp.</p>
+        <div class="table-wrap" role="region" aria-label="Lịch tài nguyên ngày 24/10/2026" tabindex="0">
+          <table>
+            <caption class="sr-only">Lịch nhân sự và phòng chụp theo từng giờ, Thứ Bảy 24/10/2026</caption>
+            <thead>
+              <tr>
+                <th scope="col">Nhân sự / phòng</th>
+                <th scope="col">08:00</th>
+                <th scope="col">09:00</th>
+                <th scope="col">10:00</th>
+                <th scope="col">11:00</th>
+                <th scope="col">12:00</th>
+                <th scope="col">13:00</th>
+                <th scope="col">14:00</th>
+                <th scope="col">15:00</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Mai (makeup)</th>
+                <td class="slot--busy" colspan="4">Bận 08:00–12:00 · trùng với giờ khách hỏi 09:00</td>
+                <td>Trống</td>
+                <td class="slot--chosen">Makeup · Linh</td>
+                <td>Trống</td>
+                <td>Trống</td>
+              </tr>
+              <tr>
+                <th scope="row">Tuấn (thợ chụp)</th>
+                <td colspan="6">Trống</td>
+                <td class="slot--chosen" colspan="2">Chụp · Linh</td>
+              </tr>
+              <tr>
+                <th scope="row">Hà (thợ chụp)</th>
+                <td colspan="2">Trống</td>
+                <td class="slot--busy" colspan="2">Bận</td>
+                <td colspan="4">Trống</td>
+              </tr>
+              <tr>
+                <th scope="row">Phòng A</th>
+                <td colspan="6">Trống</td>
+                <td class="slot--busy" colspan="2">Bận</td>
+              </tr>
+              <tr>
+                <th scope="row">Phòng B</th>
+                <td colspan="6">Trống</td>
+                <td class="slot--chosen" colspan="2">Chụp · Linh</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
   </div>
 </main>
 

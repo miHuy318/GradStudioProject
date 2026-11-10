@@ -29,3 +29,15 @@ Changed:
 - Navigation bar being underlined twice (bug) (fixed)
 Rejected: 
 - Removed the client name since this is not a website has an account.
+
+# [#4] 2026-11-10 : Second screen : admin.html
+Tool: Claude (chat)
+Asked for: From the updated css and [#2] layouts, create `admin.html`
+Kept: Edit to `style.css` and `admin.html`
+Changed
+- Move "Gợi ý giờ trống" group inside of Booking box.
+- Booking box should use information from Conversation
+- Chat box and Conversation should be grouped.
+- 2 Box stack horizontal instead of vertical in the same group.
+- Fields in Booking size is inconsistence. (fixed)
+

@@ -82,3 +82,26 @@ In the chat similar stuff. "Chua gui duos..." removed that too, replace with gra
 ## Prompt 4: chat height on index.html (2026-11-10)
 
 Ok last fix the chat should expand to the bottom too and not just fill the conversation. Putting it like that make the chat only for 2 text messages.
+
+---
+
+## Prompt 5: review of admin.html (2026-11-10)
+
+1. Conversation + Chat Box should be grouped into 1 single Box. Same with booking and the timetable
+2. In the Conversation box : the status has weirdly different kind of width. Why is that ?
+3. Shouldn't the Booking connected to the Conversation so we don't need to specify customer.
+4. The "Phan Cong" field in Booking is weirdly size (it larger than others thing)
+5. The "Goi Y Gio Trong" is out of place for desktop ( it sticking out forcing to lengthen the website)
+6. For the table, since there could be many rooms but fixed number of times. Can you make The times fixed in one place ?
+7. When create Booking shouldn't the warning should be in the Booking section ?
+8. At this point I think "Goi Y Gio Trong" is kinda bit useless.
+
+That my review. Check if any of it violate anything or any questions if needed. Also try to reserve token/time try to avoid re-checking the file ( NOT the rubric) for correction if you don't have the tools to run it. Just ask me.
+
+---
+
+## Prompt 6: second review of admin.html (2026-11-10)
+
+1. Same Box should stack horizontally instead vertically. Which mean the Conversation and Box chat should be side by side. Same with Booking and timetable. (timetable on the right). Keep the mobile UI though.
+2. On point 8, if that violate the rubric then I think your doing is fine.
+3. Fields in Booking still has weirdly sizes. Some of them large, some of them small.
