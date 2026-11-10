@@ -86,7 +86,7 @@ textarea:focus-visible,
 .muted, .note { color: var(--color-muted); }
 .note { margin: 0; }
 
-.stack { display: grid; gap: var(--space-3); }
+.stack { display: grid; gap: var(--space-3); align-content: start; }
 .stack-lg { display: grid; gap: var(--space-4); }
 .row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 
@@ -123,11 +123,21 @@ textarea:focus-visible,
 }
 
 .site-nav a,
-.nav-soon {
+.site-nav .is-disabled {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   padding: 0 var(--space-2);
+}
+
+.site-nav a { text-decoration: none; }
+.site-nav a:hover { text-decoration: underline; }
+
+/* link that moves the flow to the next role */
+.site-nav a.nav-flow {
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+  font-weight: 600;
 }
 
 .site-nav a[aria-current="page"] {
@@ -135,7 +145,12 @@ textarea:focus-visible,
   border-bottom: 3px solid var(--color-accent);
 }
 
-.nav-soon { color: var(--color-muted); }
+/* not available yet: plain greyed-out text, never a link */
+.is-disabled {
+  color: var(--color-muted);
+  font-style: italic;
+  cursor: not-allowed;
+}
 
 .site-footer {
   border-top: 1px solid var(--color-border);
@@ -180,6 +195,15 @@ main {
 
 .card { background: var(--color-surface); }
 .panel { background: var(--color-bg); }
+
+/* the one most important block on a page */
+.panel--primary { border: 2px solid var(--color-accent); }
+
+/* the service the customer is asking about in the chat */
+.card--chosen {
+  background: var(--color-accent-soft);
+  border: 2px solid var(--color-accent);
+}
 
 .card > :last-child,
 .panel > :last-child { margin-bottom: 0; }
@@ -305,14 +329,18 @@ legend { padding: 0; font-weight: 600; }
 
 /* ---------- chat ---------- */
 
-.chat { display: grid; gap: var(--space-3); }
+.chat { display: flex; flex-direction: column; gap: var(--space-3); }
 
+/* the message list takes all spare height, so the input row sits at the bottom */
 .chat-log {
+  flex: 1 1 auto;
+  min-height: calc(var(--space-6) * 5);
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
+  align-content: flex-start;
   gap: var(--space-2);
 }
 
@@ -333,7 +361,18 @@ legend { padding: 0; font-weight: 600; }
 
 .msg__who { display: block; font-weight: 700; }
 
-.chat-form { display: grid; gap: var(--space-2); }
+.chat-form { display: grid; gap: var(--space-1); }
+.chat-form label { font-weight: 600; }
+
+/* input and send button on one line, button on the right */
+.chat-form__row { display: flex; gap: var(--space-2); }
+.chat-form__row input { flex: 1 1 auto; width: auto; min-width: 0; }
+.chat-form__row .btn { flex: none; }
+
+input:disabled::placeholder {
+  color: var(--color-disabled-text);
+  opacity: 1;
+}
 
 /* ---------- conversation list ---------- */
 
@@ -464,7 +503,8 @@ thead th { background: var(--color-surface); }
 
 /* ---------- page layouts ---------- */
 
-/* pages 1 and 3: one column on a phone, two columns from 768 px */
+/* pages 1 and 3: one column on a phone, two columns from 768 px.
+   The ratio stays the same from 768 px up, so nothing jumps when resizing. */
 .split { display: grid; gap: var(--space-4); }
 .split > * { min-width: 0; }
 
@@ -501,6 +541,9 @@ thead th { background: var(--color-surface); }
     align-items: start;
   }
 
+  /* page 1: the chat stretches to the bottom of the row, as tall as the services */
+  .split--wide-right { grid-template-columns: 2fr 3fr; align-items: stretch; }
+
   .admin {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -515,10 +558,4 @@ thead th { background: var(--color-surface); }
   }
 
   .admin-list, .admin-form, .admin-calendar, .admin-suggest, .admin-chat { order: 0; }
-}
-
-/* ---------- 1280 px and up ---------- */
-
-@media (min-width: 1280px) {
-  .split { grid-template-columns: 2fr 1fr; }
 }

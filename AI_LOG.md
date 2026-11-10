@@ -17,3 +17,15 @@ Changed: This is a draft. After planning, the following layout was selected :
 - Page 1 : Layout 1B fit perfectly
 - Page 2 : For Desktop, chose 2B but with `Chat` and `Book` switch position. For Mobile, layout 2A but the `Chat` is moved to the bottom.
 - Page 3 : For Desktop chose 3C but swap `Booking` from left to right. For Mobile, layout 3A fit perfectly.
+
+## [#3] 2026-11-10: First screen : index.html
+Tool: Claude (chat)
+Asked for: From the [#1] css and [#2] layouts, make the first prototype of `index.html`.
+Kept: Edit to `style.css` and `index.html`.
+Changed:
+- Move the "Thao" section to the navigation bar on top.
+- Highlighted service in conversation.
+- Minimized the chat space.
+- Navigation bar being underlined twice (bug) (fixed)
+Rejected: 
+- Removed the client name since this is not a website has an account.

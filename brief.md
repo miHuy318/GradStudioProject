@@ -59,3 +59,26 @@ The layout, colours and style are our own (clean, modern, simple, one accent col
 - One slice per response, only the changed files sent back.
 - Ask questions before writing code when something is unclear.
 - Keep HTML plain and minimal: no hero banners, long intros or decorative sections.
+
+---
+
+## Prompt 2: feedback on index.html (2026-11-10)
+
+1. All the interactive or fake data should be fake data or "grayed out" instead of "chua co"
+2. I like the idea of the service being highlighted when chosen for the chat.
+3. The upper navigation is font underline but already has an underline by the website (bug?)
+4. Weird snap movement when moving from 1280px to below. The chat is enlarge when go below 1280px
+
+---
+
+## Prompt 3: more feedback on index.html (2026-11-10)
+
+In the chat similar stuff. "Chua gui duos..." removed that too, replace with grayed out chat box. Also the send button should be the in the same line as the text box, on the right. And "Thao" should be on top of navigation bar. Additionally why name is display here ? Since this isn't a log-in, the name is not supposed to be here, also with the subject title.
+
+* I may make mistake or violate the rubric, if I did violate please tell me.
+
+---
+
+## Prompt 4: chat height on index.html (2026-11-10)
+
+Ok last fix the chat should expand to the bottom too and not just fill the conversation. Putting it like that make the chat only for 2 text messages.

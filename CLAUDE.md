@@ -42,7 +42,7 @@ Three static pages for the GradStudio main flow (services and chat -> advice and
 - An action is a `<button>`. Going to another page is an `<a href>`.
 - Links are **relative files** (`admin.html`), never `/admin.html`, never a folder, never `#`.
 - Actions with no next page (send message, pay deposit) are `<button type="button" disabled>` plus a short visible note next to them.
-- Things that lead nowhere yet (Booking, Lịch studio, Tài nguyên, Nhân sự, Xem đường đi, Ảnh đã chọn, footer links) are plain text with a visible "chưa có" note. Never a link, never `#`.
+- Things that lead nowhere yet (Booking, Lịch studio, Tài nguyên, Nhân sự, Xem đường đi, Ảnh đã chọn, footer links) are plain greyed-out text (class `is-disabled`), not marked "chưa có". Never a link, never `#`. Anything interactive that cannot work yet uses fake data or is greyed out.
 - Chat and the whole Booking mới form are in normal page flow and readable by scrolling the page. No inner scrollbar, no fixed height, no floating chat box.
 - The resource calendar is a `<table>` inside its own scrolling wrapper. Every booking label is fully readable. A clash is stated in words, not by colour or hatching alone.
 
@@ -58,7 +58,9 @@ Three static pages for the GradStudio main flow (services and chat -> advice and
   - Conversations: `Chưa trả lời`, `Đang tư vấn`, `Đã chốt lịch`, `Hoàn thành`.
   - Bookings: `Chờ cọc 30%` (page 3 may show `Đã thống nhất lịch · Chờ cọc 30%`), `Đã đặt lịch`, `Hoàn thành`.
 - The slot is held only after the deposit succeeds. Never write that the studio holds the slot ("giữ lịch") at the agree step.
-- Include at least one long Vietnamese name or title to prove the layout survives it.
+- Include at least one long Vietnamese name or title to prove the layout survives it (on pages 2 and 3).
+- Page 1 shows no personal names (there is no sign-in): the customer's own message is labelled `Bạn`. The link to the next role sits in the top nav.
+- A disabled chat box keeps its visible `<label>` and carries its short note as a placeholder. The send button sits on the same line, on the right.
 - No lorem ipsum. No demo controls (Màn 1/2/3, Đặt lại demo, Mô phỏng phản hồi của Linh, Mô phỏng thanh toán).
 
 ## Never
