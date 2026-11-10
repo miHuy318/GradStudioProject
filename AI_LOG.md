@@ -2,58 +2,48 @@
 
 One entry per task where an assistant did part of the work. Written as I go.
 
-## [#1] 2026-11-10: rules file and opening brief
+## 2026-11-10: plan, rules file and opening brief
 Tool: Claude (chat).
-Asked for: a `CLAUDE.md` rules file and the opening `brief.md` for the GradStudio PA#2 prototype, from the rubric and the final project brief, with our decisions (plain CSS, static pages, Vietnamese content, own style).
-Kept: the `style.css` file. 
-Changed: TODO after reviewing the files.
-Rejected: TODO after reviewing the files.
+Asked for: an overview and a step plan from the rubric and the GradStudio brief, then `CLAUDE.md`, `brief.md` and this log.
+Kept: the stack (static HTML, one `style.css`, no JavaScript), the spacing scale, the never list and the delivery order (one slice at a time).
+Changed: it first wrote dead items as plain text marked "chưa có". I asked for greyed-out text or fake data instead, and the rule in `CLAUDE.md` was changed.
+Rejected: nothing in this task.
 
-## [#2] 2026-11-10: Deciding the format 
-Tool: Claude (chat)
-Asked for: Draft some possible laylout for the 3 main screen. The layout is in`layouts.html`.
-Kept : The created `layouts.html`.
-Changed: This is a draft. After planning, the following layout was selected :
-- Page 1 : Layout 1B fit perfectly
-- Page 2 : For Desktop, chose 2B but with `Chat` and `Book` switch position. For Mobile, layout 2A but the `Chat` is moved to the bottom.
-- Page 3 : For Desktop chose 3C but swap `Booking` from left to right. For Mobile, layout 3A fit perfectly.
+## 2026-11-10: layout options and `style.css`
+Tool: Claude (chat).
+Asked for: a sketch page with three layout options per page, then `style.css` for the layouts I picked.
+Kept: the mobile-first approach, 44px tap targets, the table wrapper and the tokens.
+Changed: I picked my own mix per page (1B, 2B with chat and form together, 3C with the card on the right) instead of its recommendations (1C, 2C, 3C).
+Rejected: its suggested layouts 1C, 2C and 3C.
 
-## [#3] 2026-11-10: First screen : index.html
-Tool: Claude (chat)
-Asked for: From the [#1] css and [#2] layouts, make the first prototype of `index.html`.
-Kept: Edit to `style.css` and `index.html`.
-Changed:
-- Move the "Thao" section to the navigation bar on top.
-- Highlighted service in conversation.
-- Minimized the chat space.
-- Navigation bar being underlined twice (bug) (fixed)
-Rejected: 
-- Removed the client name since this is not a website has an account.
+## 2026-11-10: `index.html`
+Tool: Claude (chat).
+Asked for: page 1 (services and chat) in the 1B layout.
+Kept: the three service cards, the chat in normal page flow, the disabled send button.
+Changed: (1) the nav links had the browser underline plus the blue bar under the current page; found by looking at the page, removed the underline. (2) The layout ratio switched at 1280px, so the chat jumped bigger when I shrank the window; found by resizing the window, fixed by keeping one ratio from 768px up. (3) It put a customer name and subject above the chat although there is no sign-in at that point; I asked to remove them. (4) The chat box was only as tall as its two messages; I asked for it to stretch to the bottom of the row. (5) The send button was on its own line; moved onto the input line. (6) I asked for the next-role link to move into the chat reply, and for an account box in the nav.
+Rejected: its long "Chưa gửi được…" paragraph under the chat; replaced by a greyed-out input. It also warned me that removing the note and the label completely would break the rubric, so I kept the visible label and the short note as placeholder.
 
-## [#4] 2026-11-10 : Second screen : admin.html
-Tool: Claude (chat)
-Asked for: From the updated css and [#2] layouts, create `admin.html`
-Kept: Edit to `style.css` and `admin.html`
-Changed
-- Move "Gợi ý giờ trống" group inside of Booking box.
-- Booking box should use information from Conversation
-- Chat box and Conversation should be grouped.
-- 2 Box stack horizontal instead of vertical in the same group.
-- Fields in Booking size is inconsistence. (fixed)
+## 2026-11-10: `admin.html`
+Tool: Claude (chat).
+Asked for: page 2 (conversation list, chat, Booking mới form, resource timetable) in my chosen layout.
+Kept: the conversation statuses, the clash note wording, the disabled send button, the table inside a scrolling wrapper.
+Changed: (1) the list/chat and form/timetable were separate boxes; I asked to group them into two boxes and later side by side at 1280px. (2) Status badges had different widths; found by looking, the cause was the grid stretching them to the longest line, fixed with `justify-items: start`. (3) Form fields had different heights (one field looked huge); found by looking at the desktop width, the cause was grid items stretching to the tallest one, fixed with `align-items: start`. (4) The "Gợi ý giờ trống" box stuck out on desktop and made the page longer; I asked to remove it, and it kept the suggested time as one sentence in the clash note to keep the feature. (5) The timetable had hours down the side; I asked for hours fixed across the top. (6) The booking was asking for a customer; I asked to link it to the open conversation instead. (7) I asked to move the clash warning into the Booking form. (8) I asked for an admin account box in the nav and to link back to Linh through her name in the conversation list instead of a nav link.
+Rejected: the separate suggested-times section, and the "Phân công" input field (turned into one line of text).
 
-## [#5] 2026-11-10 : Third screen : booking.html
-Tool: Claude (chat)
-Asked for: From the update css and [#2] layouts, create `booking.html`
-Kept: Edit to `style.css` and `booking.html`
-Changed
-- Make the "Date Display" center and highlighted.
-- Add additional navigation bar for the "Date Display" as the customer may order more than once.
-- Add an account display which is forgot during planning
+## 2026-11-10: `bookings.html`
+Tool: Claude (chat).
+Asked for: page 3 (review the appointment and pay the deposit).
+Kept: the timeline with 09:00 struck out, the booking card with price, deposit and remaining, the disabled pay button with its note.
+Changed: (1) it used a week strip that copies the brief too closely; I asked for a date row with the selected date in the middle, enlarged, the others smaller and fainter, plus previous/next buttons (greyed out, noted). (2) I asked for booking status steps in the card. (3) I asked for an account box (avatar, name, role) in the nav. (4) I asked to remove all comments from the code, since `PROTOTYPE.md` explains the choices.
+Rejected: the map, "Xem đường đi" and the status filter tabs (they lead nowhere).
 
-## [#6] 2026-11-10 : Adding account box in others screens.
-Tool: Claude (chat)
-Asked for: Go back to others screen and use account box.
-Kept: Edit to `admin.html` and `index.html`
-Changed
-- Add an additional role below their name.
+## 2026-11-10: `PROTOTYPE.md`
+Tool: Claude (chat).
+Asked for: the six sections from the rubric, filled from our decisions.
+Kept: TODO after I read it against the pages.
+Changed: TODO (team names and IDs are still TBD).
+Rejected: TODO.
 
+## Checks I ran
+- W3C checker (validator.w3.org/nu, file upload) on all three pages: reported 0 errors. Result saved in `checks/`: TODO.
+- Widths 360 / 768 / 1280 with JavaScript off, the two Console lines and `clientWidth`: TODO, write what each page printed and what I fixed.

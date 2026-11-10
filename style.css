@@ -93,6 +93,8 @@ textarea:focus-visible,
 }
 
 .brand {
+  flex: none;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -101,6 +103,8 @@ textarea:focus-visible,
   color: var(--color-text);
   text-decoration: none;
 }
+
+.site-nav { min-width: 0; }
 
 .site-nav ul {
   list-style: none;
@@ -414,6 +418,7 @@ input:disabled::placeholder {
 }
 
 th, td {
+  overflow-wrap: normal;
   padding: var(--space-2);
   border: 1px solid var(--color-border);
   text-align: left;
@@ -537,7 +542,7 @@ tbody th { background: var(--color-surface); }
 .price-list {
   margin: 0 0 var(--space-3);
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   gap: var(--space-1) var(--space-3);
 }
 
