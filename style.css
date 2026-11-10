@@ -359,6 +359,13 @@ legend { padding: 0; font-weight: 600; }
 
 .msg__who { display: block; font-weight: 700; }
 
+.msg__link,
+.convo__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .chat-form { display: grid; gap: var(--space-1); }
 .chat-form label { font-weight: 600; }
 

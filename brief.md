@@ -105,3 +105,30 @@ That my review. Check if any of it violate anything or any questions if needed. 
 1. Same Box should stack horizontally instead vertically. Which mean the Conversation and Box chat should be side by side. Same with Booking and timetable. (timetable on the right). Keep the mobile UI though.
 2. On point 8, if that violate the rubric then I think your doing is fine.
 3. Fields in Booking still has weirdly sizes. Some of them large, some of them small.
+
+---
+
+## Prompt 7: review of bookings.html (2026-11-10)
+
+1. The timetable is in week for some reason ? You are properly micmic the project in the assignment brief. Here is I think a much better way : Make the selected date in the middle and highlighted/ enlarged. Any outside dated is smaller and slightly hidden (not to the point of invisible). Add some kind of navigation for the date since the customer might make more orders than once.
+2. Additionally hide all comments. Isn't we going to make a PROTOTYPE.md ? Additionally, can we add some kind of status ?
+
+* Okay I going back about the website has no account. Indeed it does has account. We will make this change later for others screen.
+
+---
+
+## Prompt 8: account box in the nav (2026-11-10)
+
+Make the account box has these section : The round avatar on the left ( which just left as default) The bold top of the box Is the name and bottom of the box is the role (muted).
+
+---
+
+## Prompt 9: account box and Thảo link on index.html (2026-11-10)
+
+Now go back to index.html and removed the "Thao (quad ly studio)" and replace them with account similar to the bookings.html. Thao hyperlink temporary move to the chat box in index.html. Replace "GradStudio " with her name in the chat box. Clicking her name will reference to the "admin.html" is this fine ?
+
+---
+
+## Prompt 10: account box and link back to Linh on admin.html (2026-11-10)
+
+No need to do that. Now go to admin.html do the same with what I said : remove "Linh(khanh hang)..." then replace with the ADMIN account. And the reference back to Linh is either GradStudio logo or just click on Linh name on the conversation. Is this fine ?

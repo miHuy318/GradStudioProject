@@ -30,7 +30,7 @@ Changed:
 Rejected: 
 - Removed the client name since this is not a website has an account.
 
-# [#4] 2026-11-10 : Second screen : admin.html
+## [#4] 2026-11-10 : Second screen : admin.html
 Tool: Claude (chat)
 Asked for: From the updated css and [#2] layouts, create `admin.html`
 Kept: Edit to `style.css` and `admin.html`
@@ -41,7 +41,7 @@ Changed
 - 2 Box stack horizontal instead of vertical in the same group.
 - Fields in Booking size is inconsistence. (fixed)
 
-# [#5] 2026-11-10 : Third screen : booking.html
+## [#5] 2026-11-10 : Third screen : booking.html
 Tool: Claude (chat)
 Asked for: From the update css and [#2] layouts, create `booking.html`
 Kept: Edit to `style.css` and `booking.html`
@@ -50,5 +50,10 @@ Changed
 - Add additional navigation bar for the "Date Display" as the customer may order more than once.
 - Add an account display which is forgot during planning
 
-
+## [#6] 2026-11-10 : Adding account box in others screens.
+Tool: Claude (chat)
+Asked for: Go back to others screen and use account box.
+Kept: Edit to `admin.html` and `index.html`
+Changed
+- Add an additional role below their name.
 

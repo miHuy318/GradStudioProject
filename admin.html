@@ -18,7 +18,15 @@
         <li><span class="is-disabled">Lịch studio</span></li>
         <li><span class="is-disabled">Tài nguyên</span></li>
         <li><span class="is-disabled">Nhân sự</span></li>
-        <li><a class="nav-flow" href="bookings.html">Linh (khách hàng): xem lịch chụp của tôi</a></li>
+        <li>
+          <span class="nav-account">
+            <span class="avatar avatar--small" aria-hidden="true">T</span>
+            <span class="nav-account__text">
+              <strong class="nav-account__name">Thảo</strong>
+              <span class="nav-account__role">Quản lý studio</span>
+            </span>
+          </span>
+        </li>
       </ul>
     </nav>
   </div>
@@ -29,7 +37,6 @@
 
   <div class="admin">
 
-    <!-- Box 1: conversations + chat -->
     <section class="panel admin-inbox stack-lg" aria-labelledby="inbox-title">
       <h2 id="inbox-title">Hội thoại</h2>
 
@@ -39,7 +46,7 @@
           <li class="convo convo--active">
             <span class="avatar" aria-hidden="true">NL</span>
             <div class="convo__body">
-              <strong>Nguyễn Thùy Linh</strong>
+              <strong><a class="convo__link" href="bookings.html">Nguyễn Thùy Linh<span class="sr-only"> (khách hàng): xem lịch chụp của tôi</span></a></strong>
               <span class="muted">Dạ ổn ạ, mình chọn 14:00 nhé.</span>
               <span class="badge badge--accent">Đã chốt lịch</span>
             </div>
@@ -112,7 +119,6 @@
       </section>
     </section>
 
-    <!-- Box 2: new booking + resource timetable -->
     <section class="panel panel--primary admin-booking stack-lg" aria-labelledby="booking-title">
       <h2 id="booking-title">Booking mới</h2>
 

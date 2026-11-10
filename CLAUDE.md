@@ -59,7 +59,7 @@ Three static pages for the GradStudio main flow (services and chat -> advice and
   - Bookings: `Chờ cọc 30%` (page 3 may show `Đã thống nhất lịch · Chờ cọc 30%`), `Đã đặt lịch`, `Hoàn thành`.
 - The slot is held only after the deposit succeeds. Never write that the studio holds the slot ("giữ lịch") at the agree step.
 - Include at least one long Vietnamese name or title to prove the layout survives it (on pages 2 and 3).
-- Page 1 shows no personal names (there is no sign-in): the customer's own message is labelled `Bạn`. The link to the next role sits in the top nav.
+- The site has accounts (decision of 2026-11-10): the signed-in name appears in the nav as plain text (done on page 3: `Linh`). Pages 1 and 2 still use `Bạn` labels and no name in the nav; they will be changed later. The link to the next role sits in the top nav.
 - A disabled chat box keeps its visible `<label>` and carries its short note as a placeholder. The send button sits on the same line, on the right.
 - No lorem ipsum. No demo controls (Màn 1/2/3, Đặt lại demo, Mô phỏng phản hồi của Linh, Mô phỏng thanh toán).
 
