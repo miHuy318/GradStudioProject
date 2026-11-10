@@ -420,7 +420,8 @@ th, td {
   vertical-align: top;
 }
 
-thead th { background: var(--color-surface); }
+thead th,
+tbody th { background: var(--color-surface); }
 
 .slot--busy { background: var(--color-warning-bg); color: var(--color-warning-text); }
 .slot--chosen { background: var(--color-accent-soft); color: var(--color-accent-strong); font-weight: 700; }

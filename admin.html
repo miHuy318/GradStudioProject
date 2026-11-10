@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GradStudio · Tư vấn và kiểm tra lịch</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="index.html">GradStudio</a>
+    <nav class="site-nav" aria-label="Chính">
+      <ul>
+        <li><a href="admin.html" aria-current="page">Hội thoại</a></li>
+        <li><span class="is-disabled">Booking</span></li>
+        <li><span class="is-disabled">Lịch studio</span></li>
+        <li><span class="is-disabled">Tài nguyên</span></li>
+        <li><span class="is-disabled">Nhân sự</span></li>
+        <li><a class="nav-flow" href="bookings.html">Linh (khách hàng): xem lịch chụp của tôi</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>Tư vấn và kiểm tra lịch</h1>
+
+  <div class="admin">
+
+    <div class="admin-side">
+
+      <section class="panel admin-list stack" aria-labelledby="list-title">
+        <h2 id="list-title">Khách đang chờ</h2>
+        <ul class="convo-list">
+          <li class="convo convo--active">
+            <span class="avatar" aria-hidden="true">NL</span>
+            <div class="convo__body">
+              <strong>Nguyễn Thùy Linh</strong>
+              <span class="muted">Dạ ổn ạ, mình chọn 14:00 nhé.</span>
+              <span class="badge badge--accent">Đã chốt lịch</span>
+            </div>
+          </li>
+          <li class="convo">
+            <span class="avatar" aria-hidden="true">TK</span>
+            <div class="convo__body">
+              <strong>Trần Minh Khoa</strong>
+              <span class="muted">Chụp chân dung CV mất bao lâu ạ?</span>
+              <span class="badge">Chưa trả lời</span>
+            </div>
+          </li>
+          <li class="convo">
+            <span class="avatar" aria-hidden="true">HB</span>
+            <div class="convo__body">
+              <strong>Hồ Gia Bảo · đại diện lớp 12A3 Trường THPT Chuyên Lê Hồng Phong</strong>
+              <span class="muted">Lớp mình có 42 bạn, muốn chụp kỷ yếu ngày 31/10 được không studio?</span>
+              <span class="badge">Đang tư vấn</span>
+            </div>
+          </li>
+          <li class="convo">
+            <span class="avatar" aria-hidden="true">LH</span>
+            <div class="convo__body">
+              <strong>Lê Ngọc Hân</strong>
+              <span class="muted">Chụp nhóm 4 bạn thì giá thế nào ạ?</span>
+              <span class="badge">Chưa trả lời</span>
+            </div>
+          </li>
+          <li class="convo">
+            <span class="avatar" aria-hidden="true">PA</span>
+            <div class="convo__body">
+              <strong>Phạm Hoàng Anh</strong>
+              <span class="muted">Cảm ơn studio, ảnh đẹp lắm!</span>
+              <span class="badge">Hoàn thành</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel admin-calendar stack" aria-labelledby="cal-title">
+        <h2 id="cal-title">Lịch tài nguyên · Thứ Bảy, 24/10/2026</h2>
+        <p class="note">Bảng cuộn ngang trong khung nếu màn hình hẹp.</p>
+        <div class="table-wrap" role="region" aria-label="Lịch tài nguyên ngày 24/10/2026" tabindex="0">
+          <table>
+            <caption class="sr-only">Lịch nhân sự và phòng chụp theo từng giờ, Thứ Bảy 24/10/2026</caption>
+            <thead>
+              <tr>
+                <th scope="col">Giờ</th>
+                <th scope="col">Mai (makeup)</th>
+                <th scope="col">Tuấn (thợ chụp)</th>
+                <th scope="col">Hà (thợ chụp)</th>
+                <th scope="col">Phòng A</th>
+                <th scope="col">Phòng B</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">08:00</th>
+                <td class="slot--busy">Bận</td><td>Trống</td><td>Trống</td><td>Trống</td><td>Trống</td>
+              </tr>
+              <tr>
+                <th scope="row">09:00 (trùng lịch)</th>
+                <td class="slot--busy">Bận</td><td>Trống</td><td>Trống</td><td>Trống</td><td>Trống</td>
+              </tr>
+              <tr>
+                <th scope="row">10:00</th>
+                <td class="slot--busy">Bận</td><td>Trống</td><td class="slot--busy">Bận</td><td>Trống</td><td>Trống</td>
+              </tr>
+              <tr>
+                <th scope="row">11:00</th>
+                <td class="slot--busy">Bận</td><td>Trống</td><td class="slot--busy">Bận</td><td>Trống</td><td>Trống</td>
+              </tr>
+              <tr>
+                <th scope="row">12:00</th>
+                <td>Trống</td><td>Trống</td><td>Trống</td><td>Trống</td><td>Trống</td>
+              </tr>
+              <tr>
+                <th scope="row">13:00</th>
+                <td class="slot--chosen">Makeup · Linh</td><td>Trống</td><td>Trống</td><td>Trống</td><td>Trống</td>
+              </tr>
+              <tr>
+                <th scope="row">14:00</th>
+                <td>Trống</td><td class="slot--chosen">Chụp · Linh</td><td>Trống</td><td class="slot--busy">Bận</td><td class="slot--chosen">Chụp · Linh</td>
+              </tr>
+              <tr>
+                <th scope="row">15:00</th>
+                <td>Trống</td><td class="slot--chosen">Chụp · Linh</td><td>Trống</td><td class="slot--busy">Bận</td><td class="slot--chosen">Chụp · Linh</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="alert">
+          <p><strong>Trùng lịch lúc 09:00:</strong> thợ makeup Mai bận 08:00–12:00, studio không đủ nhân sự cho khung 09:00.</p>
+          <p>Đã chuyển sang makeup 13:00–14:00 và chụp 14:00–16:00.</p>
+        </div>
+      </section>
+
+      <section class="panel admin-suggest stack" aria-labelledby="sug-title">
+        <h2 id="sug-title">Gợi ý giờ trống</h2>
+        <ul class="option-list">
+          <li class="option option--chosen">
+            <strong>14:00 · đã chọn</strong><br>
+            Makeup 13:00–14:00 · Mai<br>
+            Chụp 14:00–16:00 · Tuấn · Phòng B
+          </li>
+          <li class="option">
+            <strong>15:00</strong><br>
+            Makeup 14:00–15:00 · Mai<br>
+            Chụp 15:00–17:00 · Tuấn · Phòng B
+          </li>
+          <li class="option">
+            <strong>25/10 · 09:00</strong><br>
+            Ngày khác, đủ nhân sự
+          </li>
+        </ul>
+      </section>
+
+    </div>
+
+    <div class="admin-main">
+
+      <section class="panel admin-chat chat" aria-labelledby="chat-title">
+        <h2 id="chat-title">Trò chuyện với Nguyễn Thùy Linh</h2>
+        <p><span class="badge badge--accent">Đã chốt lịch</span></p>
+
+        <ul class="chat-log" aria-label="Tin nhắn">
+          <li class="msg">
+            <span class="msg__who">Nguyễn Thùy Linh · 17:20</span>
+            Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?
+          </li>
+          <li class="msg msg--self">
+            <span class="msg__who">Bạn · 17:21</span>
+            Để mình kiểm tra lịch cho bạn nhé.
+          </li>
+          <li class="msg msg--self">
+            <span class="msg__who">Bạn · 17:25</span>
+            Lúc 09:00 thợ makeup Mai bận đến 12:00. Studio đề xuất makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn ở Phòng B. Bạn thấy ổn không?
+          </li>
+          <li class="msg">
+            <span class="msg__who">Nguyễn Thùy Linh · 17:27</span>
+            Dạ ổn ạ, mình chọn 14:00 nhé.
+          </li>
+        </ul>
+
+        <form class="chat-form">
+          <label for="message">Nhập tin nhắn</label>
+          <div class="chat-form__row">
+            <input id="message" name="message" type="text" placeholder="Chưa gửi được trong bản mẫu này" disabled>
+            <button class="btn" type="button" disabled>Gửi</button>
+          </div>
+        </form>
+      </section>
+
+      <form class="panel panel--primary admin-form stack" action="bookings.html" method="get" aria-labelledby="form-title">
+        <h2 id="form-title">Booking mới: Chụp ảnh tốt nghiệp</h2>
+        <p class="note">Booking liên kết với cuộc trò chuyện của Nguyễn Thùy Linh và sẽ hiện trong Lịch chụp của tôi của khách.</p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="customer">Khách hàng</label>
+            <input id="customer" name="customer" type="text" value="Nguyễn Thùy Linh" readonly>
+          </div>
+          <div class="field">
+            <label for="shoot-type">Loại buổi chụp</label>
+            <select id="shoot-type" name="shoot-type">
+              <option selected>Tốt nghiệp cá nhân</option>
+              <option>Kỷ yếu lớp</option>
+              <option>Chân dung/CV</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="package">Gói</label>
+            <select id="package" name="package">
+              <option selected>Gói Tốt nghiệp Premium · 2 giờ · 30 ảnh chỉnh</option>
+              <option>Gói Tốt nghiệp Cơ bản · 1 giờ · 15 ảnh chỉnh</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="date">Ngày chụp</label>
+            <input id="date" name="date" type="date" value="2026-10-24">
+          </div>
+          <div class="field">
+            <label for="start-time">Giờ bắt đầu chụp</label>
+            <select id="start-time" name="start-time">
+              <option selected>14:00</option>
+              <option>15:00</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="price">Giá gói</label>
+            <input id="price" name="price" type="text" value="1.800.000đ" readonly>
+          </div>
+          <div class="field">
+            <label for="assign">Phân công</label>
+            <input id="assign" name="assign" type="text" value="Makeup: Mai · Thợ chụp: Tuấn · Phòng B" readonly>
+          </div>
+          <fieldset>
+            <legend>Dịch vụ thêm</legend>
+            <label class="check"><input type="checkbox" name="extras" value="makeup" checked> Makeup (60 phút trước giờ chụp)</label>
+            <label class="check"><input type="checkbox" name="extras" value="costume"> Thuê áo cử nhân</label>
+          </fieldset>
+        </div>
+
+        <button class="btn" type="submit">Tạo booking</button>
+        <p class="note">Linh đã đồng ý lịch trong chat nên có thể tạo booking. Booking ở trạng thái Chờ cọc 30% và chưa giữ lịch cho đến khi khách thanh toán cọc.</p>
+      </form>
+
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <ul>
+      <li class="is-disabled">Liên hệ</li>
+      <li class="is-disabled">Chính sách bảo mật</li>
+      <li class="is-disabled">Điều khoản sử dụng</li>
+    </ul>
+    <p>© 2026 GradStudio</p>
+  </div>
+</footer>
+
+</body>
+</html>
