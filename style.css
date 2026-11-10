@@ -1,10 +1,4 @@
-/* GradStudio: style.css
-   Plain CSS, mobile first (base styles = 360 px).
-   Breakpoints: min-width 768px and min-width 1280px.
-   Spacing only from --space-1 .. --space-6. Theme colours only from the tokens below. */
-
 :root {
-  /* spacing scale */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 16px;
@@ -12,7 +6,6 @@
   --space-5: 32px;
   --space-6: 48px;
 
-  /* colours (change the theme here) */
   --color-text: #111827;
   --color-muted: #4b5563;
   --color-bg: #ffffff;
@@ -33,8 +26,6 @@
   --content-max: 75rem;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
-
-/* ---------- base ---------- */
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -90,8 +81,6 @@ textarea:focus-visible,
 .stack-lg { display: grid; gap: var(--space-4); }
 .row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 
-/* ---------- header, nav, footer ---------- */
-
 .site-header { border-bottom: 1px solid var(--color-border); }
 
 .site-header__inner {
@@ -133,7 +122,6 @@ textarea:focus-visible,
 .site-nav a { text-decoration: none; }
 .site-nav a:hover { text-decoration: underline; }
 
-/* link that moves the flow to the next role */
 .site-nav a.nav-flow {
   border: 2px solid var(--color-accent);
   border-radius: var(--radius);
@@ -145,11 +133,32 @@ textarea:focus-visible,
   border-bottom: 3px solid var(--color-accent);
 }
 
-/* not available yet: plain greyed-out text, never a link */
 .is-disabled {
   color: var(--color-muted);
   font-style: italic;
   cursor: not-allowed;
+}
+
+.site-nav .nav-account {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-2);
+}
+
+.nav-account__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.nav-account__name { font-weight: 700; }
+.nav-account__role { color: var(--color-muted); }
+
+.avatar--small {
+  width: var(--space-5);
+  height: var(--space-5);
 }
 
 .site-footer {
@@ -172,8 +181,6 @@ textarea:focus-visible,
   gap: var(--space-1) var(--space-3);
 }
 
-/* ---------- page container ---------- */
-
 main {
   max-width: var(--content-max);
   margin: 0 auto;
@@ -183,8 +190,6 @@ main {
 }
 
 .intro p { max-width: 40rem; }
-
-/* ---------- components ---------- */
 
 .card,
 .panel {
@@ -196,10 +201,8 @@ main {
 .card { background: var(--color-surface); }
 .panel { background: var(--color-bg); }
 
-/* the one most important block on a page */
 .panel--primary { border: 2px solid var(--color-accent); }
 
-/* the service the customer is asking about in the chat */
 .card--chosen {
   background: var(--color-accent-soft);
   border: 2px solid var(--color-accent);
@@ -210,7 +213,6 @@ main {
 
 .price { font-weight: 700; }
 
-/* buttons and links styled as buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -241,7 +243,6 @@ main {
   cursor: not-allowed;
 }
 
-/* status badge: always text, never colour alone */
 .badge {
   display: inline-block;
   padding: var(--space-1) var(--space-2);
@@ -258,7 +259,6 @@ main {
   color: var(--color-accent-strong);
 }
 
-/* alert with a text label (for example "Trùng lịch:") */
 .alert {
   padding: var(--space-3);
   border-left: var(--space-2) solid var(--color-warning-border);
@@ -281,8 +281,6 @@ main {
   color: var(--color-accent-strong);
   font-weight: 700;
 }
-
-/* ---------- forms ---------- */
 
 .field { display: grid; gap: var(--space-1); align-content: start; }
 .field label { font-weight: 600; }
@@ -330,11 +328,8 @@ legend { padding: 0; font-weight: 600; }
 
 .form-grid .field--wide { grid-column: 1 / -1; }
 
-/* ---------- chat ---------- */
-
 .chat { display: flex; flex-direction: column; gap: var(--space-3); }
 
-/* the message list takes all spare height, so the input row sits at the bottom */
 .chat-log {
   flex: 1 1 auto;
   min-height: calc(var(--space-6) * 5);
@@ -367,7 +362,6 @@ legend { padding: 0; font-weight: 600; }
 .chat-form { display: grid; gap: var(--space-1); }
 .chat-form label { font-weight: 600; }
 
-/* input and send button on one line, button on the right */
 .chat-form__row { display: flex; gap: var(--space-2); }
 .chat-form__row input { flex: 1 1 auto; width: auto; min-width: 0; }
 .chat-form__row .btn { flex: none; }
@@ -376,8 +370,6 @@ input:disabled::placeholder {
   color: var(--color-disabled-text);
   opacity: 1;
 }
-
-/* ---------- conversation list ---------- */
 
 .convo-list {
   list-style: none;
@@ -401,8 +393,6 @@ input:disabled::placeholder {
 }
 
 .convo__body { min-width: 0; display: grid; gap: var(--space-1); justify-items: start; }
-
-/* ---------- resource calendar (table scrolls inside its own wrapper) ---------- */
 
 .table-wrap {
   overflow-x: auto;
@@ -429,8 +419,6 @@ tbody th { background: var(--color-surface); }
 .slot--busy { background: var(--color-warning-bg); color: var(--color-warning-text); }
 .slot--chosen { background: var(--color-accent-soft); color: var(--color-accent-strong); font-weight: 700; }
 
-/* ---------- suggested times, week strip, timeline, price list ---------- */
-
 .option-list {
   list-style: none;
   margin: 0;
@@ -451,24 +439,68 @@ tbody th { background: var(--color-surface); }
   color: var(--color-accent-strong);
 }
 
-.week {
+.dates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.dates li {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--space-2) var(--space-1);
+  border: 3px solid transparent;
+  border-radius: var(--radius);
+  text-align: center;
+  color: var(--color-border-strong);
+}
+
+.dates .date--near { color: var(--color-muted); }
+
+.dates .date--selected {
+  flex: 1.8 1 0;
+  padding: var(--space-3) var(--space-1);
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-weight: 700;
+}
+
+.dates__day { display: block; }
+.dates__num { display: block; font-size: 1rem; }
+.dates .date--near .dates__num { font-size: 1.25rem; }
+.dates .date--selected .dates__num { font-size: 2rem; line-height: 1.1; }
+
+.dates-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.status-steps {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
-.week li {
-  padding: var(--space-2) var(--space-1);
+.status-steps li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  text-align: center;
+  color: var(--color-muted);
 }
 
-.week .is-marked {
-  border: 3px solid var(--color-accent);
+.status-steps .step--current {
+  border: 2px solid var(--color-accent);
   background: var(--color-accent-soft);
   color: var(--color-accent-strong);
   font-weight: 700;
@@ -505,26 +537,17 @@ tbody th { background: var(--color-surface); }
 .price-list dt { color: var(--color-muted); }
 .price-list dd { margin: 0; text-align: right; font-weight: 700; }
 
-/* ---------- page layouts ---------- */
-
-/* pages 1 and 3: one column on a phone, two columns from 768 px.
-   The ratio stays the same from 768 px up, so nothing jumps when resizing. */
 .split { display: grid; gap: var(--space-4); }
 .split > * { min-width: 0; }
 
-/* page 2: two boxes (conversations + chat, booking + timetable).
-   Stacked until 1280 px, then side by side. */
 .admin { display: grid; gap: var(--space-4); }
 .admin > * { min-width: 0; }
 
-/* sections inside one box, separated by a line */
 .box-section + .box-section {
   border-top: 1px solid var(--color-border);
   padding-top: var(--space-4);
 }
 
-/* from 1280 px each box puts its two sections side by side:
-   conversations | chat, and booking form | timetable */
 @media (min-width: 1280px) {
   .admin-inbox,
   .admin-booking {
@@ -543,8 +566,6 @@ tbody th { background: var(--color-surface); }
   }
 }
 
-/* ---------- 768 px and up ---------- */
-
 @media (min-width: 768px) {
   .site-header__inner {
     flex-direction: row;
@@ -560,7 +581,6 @@ tbody th { background: var(--color-surface); }
     align-items: start;
   }
 
-  /* page 1: the chat stretches to the bottom of the row, as tall as the services */
   .split--wide-right { grid-template-columns: 2fr 3fr; align-items: stretch; }
 
   .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

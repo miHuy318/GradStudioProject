@@ -41,3 +41,14 @@ Changed
 - 2 Box stack horizontal instead of vertical in the same group.
 - Fields in Booking size is inconsistence. (fixed)
 
+# [#5] 2026-11-10 : Third screen : booking.html
+Tool: Claude (chat)
+Asked for: From the update css and [#2] layouts, create `booking.html`
+Kept: Edit to `style.css` and `booking.html`
+Changed
+- Make the "Date Display" center and highlighted.
+- Add additional navigation bar for the "Date Display" as the customer may order more than once.
+- Add an account display which is forgot during planning
+
+
+

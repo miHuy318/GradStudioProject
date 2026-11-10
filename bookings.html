@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GradStudio · Lịch chụp của tôi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="index.html">GradStudio</a>
+    <nav class="site-nav" aria-label="Chính">
+      <ul>
+        <li><a href="index.html">Dịch vụ</a></li>
+        <li><a href="bookings.html" aria-current="page">Lịch chụp của tôi</a></li>
+        <li>
+          <span class="nav-account">
+            <span class="avatar avatar--small" aria-hidden="true">L</span>
+            <span class="nav-account__text">
+              <strong class="nav-account__name">Linh</strong>
+              <span class="nav-account__role">Khách hàng</span>
+            </span>
+          </span>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>Lịch chụp của tôi</h1>
+    <p>Xem lịch đã thống nhất với studio và thanh toán cọc để giữ lịch.</p>
+  </section>
+
+  <div class="split">
+
+    <div class="stack-lg">
+
+      <section class="panel stack" aria-labelledby="week-title">
+        <h2 id="week-title">Tháng 10/2026</h2>
+        <ul class="dates" aria-label="Chọn ngày">
+          <li><span class="dates__day">T5</span><span class="dates__num">22</span></li>
+          <li class="date--near"><span class="dates__day">T6</span><span class="dates__num">23</span></li>
+          <li class="date--selected" aria-current="date"><span class="dates__day">T7</span><span class="dates__num">24</span><span class="sr-only"> (ngày chụp)</span></li>
+          <li class="date--near"><span class="dates__day">CN</span><span class="dates__num">25</span></li>
+          <li><span class="dates__day">T2</span><span class="dates__num">26</span></li>
+        </ul>
+        <div class="dates-nav">
+          <button class="btn" type="button" disabled>‹ Ngày trước</button>
+          <button class="btn" type="button" disabled>Ngày sau ›</button>
+        </div>
+        <p class="note">Chưa đổi ngày được trong bản mẫu này.</p>
+      </section>
+
+      <section class="panel stack" aria-labelledby="day-title">
+        <h2 id="day-title">Thứ Bảy, 24/10/2026 · ngày của Linh</h2>
+        <ol class="timeline">
+          <li>
+            <span class="timeline__time is-struck">09:00</span>
+            <div>
+              <p class="is-struck">Giờ bạn yêu cầu ban đầu</p>
+              <p class="note">Đã đổi vì trùng lịch: thợ makeup bận 08:00–12:00.</p>
+            </div>
+          </li>
+          <li>
+            <span class="timeline__time">13:00–14:00</span>
+            <div>
+              <strong>Makeup với Mai</strong>
+              <p class="note">Có mặt sớm 10 phút để chuẩn bị.</p>
+            </div>
+          </li>
+          <li>
+            <span class="timeline__time">14:00–16:00</span>
+            <div>
+              <strong>Chụp ảnh với Tuấn</strong>
+              <p class="note">Phòng B</p>
+            </div>
+          </li>
+        </ol>
+        <p class="note">Địa chỉ studio sẽ được gửi sau khi bạn thanh toán cọc.</p>
+      </section>
+
+    </div>
+
+    <section class="panel panel--primary stack" aria-labelledby="booking-title">
+      <h2 id="booking-title">Chụp ảnh tốt nghiệp</h2>
+      <p><strong>GS-1024</strong></p>
+      <p><span class="badge badge--accent">Đã thống nhất lịch · Chờ cọc 30%</span></p>
+
+      <ol class="status-steps" aria-label="Trạng thái booking">
+        <li class="step--current" aria-current="step"><span class="step__name">Chờ cọc 30%</span><span class="step__state">Hiện tại</span></li>
+        <li><span class="step__name">Đã đặt lịch</span><span class="step__state">Sau khi cọc thành công</span></li>
+        <li><span class="step__name">Hoàn thành</span><span class="step__state">Sau khi nhận ảnh</span></li>
+      </ol>
+
+      <dl class="price-list">
+        <dt>Gói</dt>
+        <dd>Gói Tốt nghiệp Premium</dd>
+        <dt>Bao gồm</dt>
+        <dd>Makeup · 2 giờ chụp · 30 ảnh chỉnh</dd>
+        <dt>Ngày</dt>
+        <dd>Thứ Bảy, 24/10/2026</dd>
+        <dt>Bắt đầu</dt>
+        <dd>13:00 (makeup)</dd>
+      </dl>
+
+      <dl class="price-list">
+        <dt>Giá gói</dt>
+        <dd>1.800.000đ</dd>
+        <dt>Cọc 30%</dt>
+        <dd>540.000đ</dd>
+        <dt>Còn lại 70% (thanh toán sau buổi chụp)</dt>
+        <dd>1.260.000đ</dd>
+      </dl>
+
+      <p>Giờ đã thống nhất trong chat, bạn không cần xác nhận lại. Lịch chỉ được giữ sau khi thanh toán cọc thành công.</p>
+
+      <button class="btn" type="button" disabled>Thanh toán cọc 30%</button>
+      <p class="note">Chưa thanh toán được trong bản mẫu này.</p>
+    </section>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <ul>
+      <li class="is-disabled">Liên hệ</li>
+      <li class="is-disabled">Chính sách bảo mật</li>
+      <li class="is-disabled">Điều khoản sử dụng</li>
+    </ul>
+    <p>© 2026 GradStudio</p>
+  </div>
+</footer>
+
+</body>
+</html>
