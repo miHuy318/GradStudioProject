@@ -1,6 +1,6 @@
 # Self-assessment: PA#2 responsive prototype
 
-Submitted by: 24120321 (student ID) — Bùi Ngọc Minh Huy (full name)
+Submitted by: 24120321 — Bùi Ngọc Minh Huy
 Total I claim: 83 / 100
 
 | Criterion | Max | I claim | Evidence |
