@@ -47,3 +47,12 @@ Rejected: TODO.
 ## Checks I ran
 - W3C checker (validator.w3.org/nu, file upload) on all three pages: reported 0 errors. Result saved in `checks/`: TODO.
 - Widths 360 / 768 / 1280 with JavaScript off, the two Console lines and `clientWidth`: TODO, write what each page printed and what I fixed.
+
+## PA#3
+
+### 2026-11-30: Slice 0, plan and setup files
+Tool: Claude (chat).
+Asked for: a summary of the PA#3 rubric, a plan split into slices, then the rules file, brief and FRONTEND.md skeleton.
+Kept: the contract-first slice order, the stack (React, Vite, React Router, plain CSS), the routes draft and decisions D1-D6.
+Changed: I told it to record our own product owner decisions instead of searching the course posts, and to keep names and IDs as TBD.
+Rejected: nothing yet. Checks: none, these are documents only.
