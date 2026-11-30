@@ -1,0 +1,50 @@
+{
+  "settings": {"openingHours": {"open": "08:00", "close": "18:00"}, "reminderLeadHours": 24},
+  "busy": [
+    {"date": "2026-10-24", "staffId": "u-mai", "start": "08:00", "end": "12:00"},
+    {"date": "2026-10-24", "roomId": "room-a", "start": "14:00", "end": "16:00"}
+  ],
+  "conversations": [
+    {"id": "c-1001", "customerId": "u-linh", "shootType": "Tốt nghiệp cá nhân", "status": "Đang tư vấn", "bookingId": null, "updatedAt": "2026-10-20T17:21:00+07:00", "proposals": [], "messages": [
+      {"id": "m-1", "sender": {"id": "u-linh", "name": "Linh", "role": "customer"}, "kind": "text", "text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?", "payload": null, "sentAt": "2026-10-20T17:20:00+07:00"},
+      {"id": "m-2", "sender": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "kind": "text", "text": "Để mình kiểm tra lịch cho bạn nhé.", "payload": null, "sentAt": "2026-10-20T17:21:00+07:00"}
+    ]},
+    {"id": "c-1002", "customerId": "u-khoa", "shootType": "Chân dung CV", "status": "Chưa trả lời", "bookingId": null, "updatedAt": "2026-10-20T16:40:00+07:00", "proposals": [], "messages": [
+      {"id": "m-3", "sender": {"id": "u-khoa", "name": "Trần Minh Khoa", "role": "customer"}, "kind": "text", "text": "Chụp chân dung CV mất bao lâu ạ?", "payload": null, "sentAt": "2026-10-20T16:40:00+07:00"}
+    ]},
+    {"id": "c-1003", "customerId": "u-bao", "shootType": "Kỷ yếu cả lớp", "status": "Đang tư vấn", "bookingId": null, "updatedAt": "2026-10-19T09:15:00+07:00", "proposals": [], "messages": [
+      {"id": "m-4", "sender": {"id": "u-bao", "name": "Hồ Gia Bảo (đại diện lớp 12A3 Trường THPT Chuyên Lê Hồng Phong)", "role": "customer"}, "kind": "text", "text": "Lớp mình có 42 bạn, muốn chụp kỷ yếu ngày 31/10 được không studio?", "payload": null, "sentAt": "2026-10-19T09:15:00+07:00"}
+    ]},
+    {"id": "c-1004", "customerId": "u-han", "shootType": "Tốt nghiệp nhóm nhỏ", "status": "Chưa trả lời", "bookingId": null, "updatedAt": "2026-10-18T20:05:00+07:00", "proposals": [], "messages": [
+      {"id": "m-5", "sender": {"id": "u-han", "name": "Lê Ngọc Hân", "role": "customer"}, "kind": "text", "text": "Chụp nhóm 4 bạn thì giá thế nào ạ?", "payload": null, "sentAt": "2026-10-18T20:05:00+07:00"}
+    ]},
+    {"id": "c-1005", "customerId": "u-hoanganh", "shootType": "Tốt nghiệp cá nhân", "status": "Hoàn thành", "bookingId": null, "updatedAt": "2026-10-12T14:30:00+07:00", "proposals": [], "messages": [
+      {"id": "m-6", "sender": {"id": "u-hoanganh", "name": "Phạm Hoàng Anh", "role": "customer"}, "kind": "text", "text": "Cảm ơn studio, ảnh đẹp lắm!", "payload": null, "sentAt": "2026-10-12T14:30:00+07:00"}
+    ]}
+  ],
+  "bookings": [
+    {"id": "GS-1023", "conversationId": null, "customerId": "u-linh", "packageId": "pk-grad-premium", "shootType": "Tốt nghiệp cá nhân", "date": "2026-10-17", "slots": [
+      {"kind": "makeup", "staffId": "u-mai", "roomId": null, "start": "09:00", "end": "10:00"},
+      {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "start": "10:00", "end": "12:00"}
+    ], "extraIds": [], "status": "Đã đặt lịch", "price": 1800000, "depositPaid": true, "remainingPaid": false, "finalLink": null, "selection": [], "previews": [
+      {"id": "ph-1", "title": "Xem trước 1", "url": "/samples/preview-01.svg"},
+      {"id": "ph-2", "title": "Xem trước 2", "url": "/samples/preview-02.svg"},
+      {"id": "ph-3", "title": "Xem trước 3", "url": "/samples/preview-03.svg"},
+      {"id": "ph-4", "title": "Xem trước 4", "url": "/samples/preview-04.svg"},
+      {"id": "ph-5", "title": "Xem trước 5", "url": "/samples/preview-05.svg"},
+      {"id": "ph-6", "title": "Xem trước 6", "url": "/samples/preview-06.svg"}
+    ]},
+    {"id": "GS-1021", "conversationId": null, "customerId": "u-minh", "packageId": "pk-portrait-cv", "shootType": "Chân dung CV", "date": "2026-10-28", "slots": [
+      {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-a", "start": "09:00", "end": "10:00"}
+    ], "extraIds": [], "status": "Đã đặt lịch", "price": 690000, "depositPaid": true, "remainingPaid": false, "finalLink": null, "selection": [], "previews": []}
+  ],
+  "jobs": [
+    {"id": "j-2001", "bookingId": "GS-1023", "kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "date": "2026-10-17", "start": "10:00", "end": "12:00", "status": "Đang thực hiện"},
+    {"id": "j-2002", "bookingId": "GS-1023", "kind": "makeup", "staffId": "u-mai", "roomId": null, "date": "2026-10-17", "start": "09:00", "end": "10:00", "status": "Hoàn thành"},
+    {"id": "j-2003", "bookingId": "GS-1021", "kind": "shoot", "staffId": "u-tuan", "roomId": "room-a", "date": "2026-10-28", "start": "09:00", "end": "10:00", "status": "Chưa bắt đầu"}
+  ],
+  "reminders": [
+    {"id": "r-1", "bookingId": "GS-1023", "customerId": "u-linh", "label": "Nhắc thanh toán 70% còn lại của booking GS-1023.", "sendAt": "2026-10-18T09:00:00+07:00", "channels": ["email"], "emailStatus": "Đã gửi"}
+  ],
+  "counters": {"conversation": 1006, "message": 7, "proposal": 1, "booking": 1024, "payment": 3001, "photo": 7, "job": 2004, "reminder": 2}
+}

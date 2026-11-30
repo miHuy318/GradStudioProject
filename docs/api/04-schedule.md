@@ -2,7 +2,7 @@
 
 The people and rooms the studio can book, and the clash check (steps G5 and G10). Both endpoints are for the admin.
 
-The check looks at three things: the opening hours (see `GET /api/settings`, 08:00 to 18:00 by default), the time a person or room is already busy (fixed busy times and bookings that are not `Đã hủy`), and the order of the slots. A proposal that is still waiting for the customer does not block anything: only a booking holds a time, and only after its deposit is paid.
+The check looks at three things: the opening hours (see `GET /api/settings`, 08:00 to 18:00 by default), the time a person or room is already busy (fixed busy times, and bookings whose deposit is paid: `Đã đặt lịch` or `Hoàn thành`), and that the same person or room is not used twice at the same time. A proposal that is still waiting for the customer does not block anything: only a booking holds a time, and only after its deposit is paid.
 
 ## GET /api/resources
 
@@ -81,7 +81,7 @@ Content-Type: application/json
   "clash": true,
   "reasons": ["Mai bận từ 08:00 đến 12:00 ngày 24/10/2026."],
   "alternative": …,
-  "message": "Trùng lịch: Mai bận từ 08:00 đến 12:00. Thời gian trống gần nhất: makeup 12:00-13:00, chụp 13:00-15:00."
+  "message": "Trùng lịch: Mai bận từ 08:00 đến 12:00 ngày 24/10/2026. Thời gian trống gần nhất: makeup 12:00-13:00, chụp 13:00-15:00."
 }
 ```
 
@@ -144,3 +144,4 @@ Content-Type: application/json
 ## Changes
 
 - 2026-11-30: first version.
+- 2026-11-30: said which bookings block a time (only those with the deposit paid) and that the order of slots is not checked.

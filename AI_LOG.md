@@ -61,7 +61,7 @@ Rejected: nothing yet. Checks: none, these are documents only.
 Tool: Claude.
 Asked for: the API contract written first, in numbered per-resource files so the checker sends examples in flow order.
 Kept: the full endpoint table up front; one error shape; … for fields that can be an object or null.
-Changed: the draft for `03-chat.md` had a garbled sentence about the `Đang tư vấn` status. I caught it on rereading and fixed it.
+Changed: the draft for `03-chat.md` had a garbled sentence about the `Đang tư vấn` status. I caught it on rereading and the assistance fixed it.
 Rejected: nothing.
 Checks run: No contract-check was ran because nothing will listen to it.
 
@@ -69,6 +69,14 @@ Checks run: No contract-check was ran because nothing will listen to it.
 Tool: Claude
 Asked for: the remaining resource files, written so the examples run in flow order on one fresh mock, plus the Routes table with its endpoints.
 Kept: the endpoint table from Slice 1 unchanged (36 rows); examples ordered so the story runs end to end: proposal declined, then agreed, then booking GS-1024, then failed deposit, then retried deposit, then remaining paid, then received.
-Changed: I added a seeded booking GS-1021 so the cancel and change-time examples do not break the later G9 examples; I also stated the rule that a booking's jobs disappear when it is cancelled.
+Changed: Assistance added a seeded booking GS-1021 so the cancel and change-time examples do not break the later G9 examples; I also stated the rule that a booking's jobs disappear when it is cancelled.
 Rejected: nothing.
 Checks run: Outside of format check, no contract-check was ran.
+
+### 2026-11-30: Slice 3 – mock server.
+Tool: Claude
+Asked for: a Node-only mock with four modes that answers exactly as docs/api/ says.
+Kept: one in-memory state, tokens token-<user id>, one log line per request.
+Changed: the first checker run had 17 failures, all caused by one example in the wrong order in 03-chat.md; the checker's notes also showed that three sentences in the contract did not match the examples (bookings holding time, reminder timing, message with both text and request). Assistance fixed the contract, each fix with a ## Changes line.
+Rejected: nothing.
+Checks run: contract-check on a fresh mock (92/92, 0 FAIL) for both I and the assitance; the four modes with curl.

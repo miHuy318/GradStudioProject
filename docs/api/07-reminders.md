@@ -1,6 +1,6 @@
 # Reminders
 
-What the studio will remind the customer about, and when (step G7). A reminder is made for a booking when its deposit is paid. The time it goes out is the number of hours before the earliest time of the booking that `GET /api/settings` gives as `reminderLeadHours` (24 by default). The prototype sends no real e-mail: `emailStatus` says what would have happened.
+What the studio will remind the customer about, and when (step G7). A reminder is made for a booking when its deposit is paid. One reminder is made for each slot of the booking. It goes out `reminderLeadHours` (from `GET /api/settings`, 24 by default) before the start of that slot. The prototype sends no real e-mail: `emailStatus` says what would have happened.
 
 ## GET /api/reminders
 
@@ -35,8 +35,8 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 [
-  {"id": "r-3", "bookingId": "GS-1024", "label": "Nhắc lịch chụp: Tốt nghiệp cá nhân, 14:00 ngày 24/10/2026, Phòng B.", "sendAt": "2026-10-23T14:00:00+07:00", "channels": ["email", "app"], "emailStatus": "Chờ gửi"},
-  {"id": "r-2", "bookingId": "GS-1024", "label": "Nhắc lịch makeup với Mai, 13:00 ngày 24/10/2026.", "sendAt": "2026-10-23T13:00:00+07:00", "channels": ["email", "app"], "emailStatus": "Chờ gửi"},
+  {"id": "r-4", "bookingId": "GS-1024", "label": "Nhắc lịch chụp: Tốt nghiệp cá nhân, 14:00 ngày 24/10/2026, Phòng B.", "sendAt": "2026-10-23T14:00:00+07:00", "channels": ["email", "app"], "emailStatus": "Chờ gửi"},
+  {"id": "r-3", "bookingId": "GS-1024", "label": "Nhắc lịch makeup với Mai, 13:00 ngày 24/10/2026.", "sendAt": "2026-10-23T13:00:00+07:00", "channels": ["email", "app"], "emailStatus": "Chờ gửi"},
   {"id": "r-1", "bookingId": "GS-1023", "label": "Nhắc thanh toán 70% còn lại của booking GS-1023.", "sendAt": "2026-10-18T09:00:00+07:00", "channels": ["email"], "emailStatus": "Đã gửi"}
 ]
 ```
@@ -58,3 +58,4 @@ Content-Type: application/json
 ## Changes
 
 - 2026-11-30: first version.
+- 2026-11-30: said that one reminder is made per slot, each `reminderLeadHours` before its slot (the text said "the earliest time of the booking", the examples showed per slot).

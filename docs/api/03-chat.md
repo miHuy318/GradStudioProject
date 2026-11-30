@@ -214,7 +214,7 @@ Content-Type: application/json
 
 Who may call it: the customer of that conversation, or an admin. Sends a text message, or (customer) a booking request.
 
-Body: the same `message` and `request` fields as `POST /api/conversations`; one of them is required.
+Body: the same `message` and `request` fields as `POST /api/conversations`; one of them is required. When both are sent, two messages are created (the text first) and `message` in the answer is the second. Only a customer may send a `request`.
 
 Answers:
 
@@ -365,26 +365,6 @@ Content-Type: application/json
 {"error": {"code": "validation_failed", "message": "Dữ liệu chưa hợp lệ.", "fields": {"slots": "Chọn ít nhất một khung giờ."}}}
 ```
 
-After the customer declined the first one (see the agreement below), the second proposal, the one the customer agrees to (make-up 13:00-14:00 with Mai, shoot 14:00-16:00 with Tuấn in Phòng B):
-
-```http
-POST /api/conversations/c-1001/proposals
-Authorization: Bearer {{token:thao}}
-Content-Type: application/json
-
-{"date": "2026-10-24", "slots": [{"kind": "makeup", "staffId": "u-mai", "roomId": null, "start": "13:00", "end": "14:00"}, {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "start": "14:00", "end": "16:00"}]}
-```
-
-```http
-HTTP/1.1 201 Created
-Content-Type: application/json
-
-{
-  "proposal": {"id": "pr-2", "status": "open", "date": "2026-10-24", "slots": [{"kind": "makeup", "staffId": "u-mai", "roomId": null, "start": "13:00", "end": "14:00"}, {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "start": "14:00", "end": "16:00"}], "proposedAt": "2026-10-20T18:20:00+07:00"},
-  "message": {"id": "m-26", "sender": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "kind": "proposal", "text": "Đề xuất: makeup 13:00-14:00 với Mai, chụp 14:00-16:00 với Tuấn ở Phòng B, thứ Bảy 24/10/2026.", "payload": …, "sentAt": "2026-10-20T18:20:00+07:00"}
-}
-```
-
 A customer may not propose:
 
 ```http
@@ -444,7 +424,27 @@ Content-Type: application/json
 }
 ```
 
-Later, after the second proposal above, the customer agrees:
+The studio proposes again, the time Linh agrees to below (make-up 13:00-14:00 with Mai, shoot 14:00-16:00 with Tuấn in Phòng B). It is the same endpoint as above, shown here because it only makes sense after the decline:
+
+```http
+POST /api/conversations/c-1001/proposals
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date": "2026-10-24", "slots": [{"kind": "makeup", "staffId": "u-mai", "roomId": null, "start": "13:00", "end": "14:00"}, {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "start": "14:00", "end": "16:00"}]}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "proposal": {"id": "pr-2", "status": "open", "date": "2026-10-24", "slots": [{"kind": "makeup", "staffId": "u-mai", "roomId": null, "start": "13:00", "end": "14:00"}, {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "start": "14:00", "end": "16:00"}], "proposedAt": "2026-10-20T18:20:00+07:00"},
+  "message": {"id": "m-26", "sender": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "kind": "proposal", "text": "Đề xuất: makeup 13:00-14:00 với Mai, chụp 14:00-16:00 với Tuấn ở Phòng B, thứ Bảy 24/10/2026.", "payload": …, "sentAt": "2026-10-20T18:20:00+07:00"}
+}
+```
+
+The customer agrees to this second proposal:
 
 ```http
 POST /api/conversations/c-1001/agreement
@@ -461,7 +461,7 @@ Content-Type: application/json
 {
   "status": "Đã chốt lịch",
   "proposal": {"id": "pr-2", "status": "agreed", "date": "2026-10-24", "slots": [{"kind": "makeup", "staffId": "u-mai", "roomId": null, "start": "13:00", "end": "14:00"}, {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "start": "14:00", "end": "16:00"}], "proposedAt": "2026-10-20T18:20:00+07:00"},
-  "message": {"id": "m-27", "sender": {"id": "u-linh", "name": "Linh", "role": "customer"}, "kind": "agreement", "text": "Dạ ổn ạ, mình chọn 14:00 nhé.", "payload": …, "sentAt": "2026-10-20T18:22:00+07:00"}
+  "message": {"id": "m-27", "sender": {"id": "u-linh", "name": "Linh", "role": "customer"}, "kind": "agreement", "text": "Dạ ổn ạ, mình chọn khung giờ này nhé.", "payload": …, "sentAt": "2026-10-20T18:22:00+07:00"}
 }
 ```
 
@@ -485,3 +485,4 @@ Content-Type: application/json
 ## Changes
 
 - 2026-11-30: first version.
+- 2026-11-30: said what happens when a message has both `message` and `request`, and that only a customer sends a `request`.

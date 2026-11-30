@@ -236,7 +236,7 @@ Authorization: Bearer {{token:linh}}
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "invalid_state", "message": "Chưa thể nhận ảnh: cần thanh toán phần còn lại và chọn ảnh, và studio cần gửi liên kết ảnh."}}
+{"error": {"code": "invalid_state", "message": "Chưa thể nhận ảnh: còn thiếu thanh toán phần còn lại, chọn ít nhất một ảnh, studio gửi liên kết ảnh."}}
 ```
 
 GS-1023 has all four:

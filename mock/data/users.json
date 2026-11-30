@@ -1,0 +1,12 @@
+[
+  {"id": "u-linh", "name": "Linh", "role": "customer", "email": "linh@gradstudio.test", "password": "linh-demo", "createdAt": "2026-09-01T09:00:00+07:00"},
+  {"id": "u-thao", "name": "Thảo", "role": "admin", "email": "thao@gradstudio.test", "password": "thao-demo", "createdAt": "2026-09-01T09:00:00+07:00"},
+  {"id": "u-mai", "name": "Mai", "role": "staff", "skill": "makeup", "email": "mai@gradstudio.test", "password": "mai-demo", "createdAt": "2026-09-01T09:00:00+07:00"},
+  {"id": "u-tuan", "name": "Tuấn", "role": "staff", "skill": "photographer", "email": "tuan@gradstudio.test", "password": "tuan-demo", "createdAt": "2026-09-01T09:00:00+07:00"},
+  {"id": "u-superadmin", "name": "Superadmin", "role": "superadmin", "email": "superadmin@gradstudio.test", "password": "superadmin-demo", "createdAt": "2026-09-01T09:00:00+07:00"},
+  {"id": "u-khoa", "name": "Trần Minh Khoa", "role": "customer", "createdAt": "2026-10-01T09:00:00+07:00"},
+  {"id": "u-bao", "name": "Hồ Gia Bảo (đại diện lớp 12A3 Trường THPT Chuyên Lê Hồng Phong)", "role": "customer", "createdAt": "2026-10-01T09:00:00+07:00"},
+  {"id": "u-han", "name": "Lê Ngọc Hân", "role": "customer", "createdAt": "2026-10-01T09:00:00+07:00"},
+  {"id": "u-hoanganh", "name": "Phạm Hoàng Anh", "role": "customer", "createdAt": "2026-10-01T09:00:00+07:00"},
+  {"id": "u-minh", "name": "Nguyễn Quốc Minh", "role": "customer", "createdAt": "2026-10-01T09:00:00+07:00"}
+]
