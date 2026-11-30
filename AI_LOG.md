@@ -57,10 +57,18 @@ Kept: the contract-first slice order, the stack (React, Vite, React Router, plai
 Changed: I told it to record our own product owner decisions instead of searching the course posts, and to keep names and IDs as TBD.
 Rejected: nothing yet. Checks: none, these are documents only.
 
-### Slice 1 – contract part 1 (README, auth, catalogue, chat).
+### 2026-11-30: Slice 1 – contract part 1 (README, auth, catalogue, chat).
 Tool: Claude.
 Asked for: the API contract written first, in numbered per-resource files so the checker sends examples in flow order.
 Kept: the full endpoint table up front; one error shape; … for fields that can be an object or null.
 Changed: the draft for `03-chat.md` had a garbled sentence about the `Đang tư vấn` status. I caught it on rereading and fixed it.
 Rejected: nothing.
-Checks run: No contract-check was run because nothing will listen to it.
+Checks run: No contract-check was ran because nothing will listen to it.
+
+### 2026-11-30: Slice 2 – contract part 2 (04–10) and FRONTEND.md routes and decisions.
+Tool: Claude
+Asked for: the remaining resource files, written so the examples run in flow order on one fresh mock, plus the Routes table with its endpoints.
+Kept: the endpoint table from Slice 1 unchanged (36 rows); examples ordered so the story runs end to end: proposal declined, then agreed, then booking GS-1024, then failed deposit, then retried deposit, then remaining paid, then received.
+Changed: I added a seeded booking GS-1021 so the cancel and change-time examples do not break the later G9 examples; I also stated the rule that a booking's jobs disappear when it is cancelled.
+Rejected: nothing.
+Checks run: Outside of format check, no contract-check was ran.

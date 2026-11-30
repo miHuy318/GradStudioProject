@@ -54,7 +54,7 @@ A React front end for the whole GradStudio main flow (steps G1-G11, four roles: 
 - Customer Linh, Admin Thảo, make-up artist Mai, photographer Tuấn, Phòng B.
 - Linh asks for a graduation shoot with make-up on Saturday 24/10/2026 at 09:00. Mai is busy 08:00-12:00, so the studio proposes make-up 13:00-14:00 with Mai and the shoot 14:00-16:00 with Tuấn in Phòng B. Linh agrees in chat. Admin Thảo creates booking `GS-1024`, package Gói Tốt nghiệp Premium (2 giờ, 30 ảnh chỉnh), shoot type Tốt nghiệp cá nhân.
 - Price 1.800.000đ, deposit 30% 540.000đ, remainder 70% 1.260.000đ. Services: Kỷ yếu lớp (từ 350.000đ/người), Tốt nghiệp (từ 1.800.000đ), Chân dung/CV (từ 690.000đ).
-- Status names, exactly. Conversations: `Chưa trả lời`, `Đang tư vấn`, `Đã chốt lịch`, `Hoàn thành`. Bookings: `Chờ cọc 30%`, `Đã đặt lịch`, `Hoàn thành`.
+- Status names, exactly. Conversations: `Chưa trả lời`, `Đang tư vấn`, `Đã chốt lịch`, `Hoàn thành`. Bookings: `Chờ cọc 30%`, `Đã đặt lịch`, `Hoàn thành`, `Đã hủy` (cancelled by the admin, decision D7 in `FRONTEND.md`).
 - Button and link names the marker looks for, exactly: `Tạo booking`, `Thanh toán cọc 30%`, `Nhận ảnh`.
 - The slot is held only after the deposit succeeds and the resources are re-checked. Never say the studio holds the slot at the "agree" step.
 - Screen text is Vietnamese. Documentation files are English.

@@ -112,4 +112,5 @@ One file per resource, numbered so the checker sends the examples in the order o
 
 ## Changes
 
-- 2026-11-30: first version of this file, with the full endpoint table, the conventions and the error shape. The resource files `01` to `03` come with it; `04` to `10` follow before any client code calls them.
+- 2026-11-30: first version of this file, with the full endpoint table, the conventions and the error shape. The resource files `01` to `03` come with it.
+- 2026-11-30: resource files `04` to `10` added (schedule, bookings, payments, reminders, jobs, gallery, admin). The endpoint table did not change.
