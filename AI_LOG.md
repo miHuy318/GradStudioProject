@@ -56,3 +56,11 @@ Asked for: a summary of the PA#3 rubric, a plan split into slices, then the rule
 Kept: the contract-first slice order, the stack (React, Vite, React Router, plain CSS), the routes draft and decisions D1-D6.
 Changed: I told it to record our own product owner decisions instead of searching the course posts, and to keep names and IDs as TBD.
 Rejected: nothing yet. Checks: none, these are documents only.
+
+### Slice 1 – contract part 1 (README, auth, catalogue, chat).
+Tool: Claude.
+Asked for: the API contract written first, in numbered per-resource files so the checker sends examples in flow order.
+Kept: the full endpoint table up front; one error shape; … for fields that can be an object or null.
+Changed: the draft for `03-chat.md` had a garbled sentence about the `Đang tư vấn` status. I caught it on rereading and fixed it.
+Rejected: nothing.
+Checks run: No contract-check was run because nothing will listen to it.

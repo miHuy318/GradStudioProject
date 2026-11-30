@@ -1,93 +1,94 @@
-# CLAUDE.md: GradStudio PA#2 (CSC13008)
+# CLAUDE.md: GradStudio PA#3 (CSC13008)
 
 Rules file for every assistant and every team member. Read it before changing anything.
 
+The PA#2 static pages (`index.html`, `admin.html`, `bookings.html`, `style.css` at the repository root) are finished. Do not edit them and do not re-render them as the React app. Reuse only the look (the tokens in `style.css`).
+
 ## Project
 
-Three static pages for the GradStudio main flow (services and chat -> advice and clash handling -> review and pay deposit). Must work at 360, 768 and 1280 px with JavaScript off.
+A React front end for the whole GradStudio main flow (steps G1-G11, four roles: customer, admin, staff, superadmin), built against a written API contract and a mock server.
 
-| File | Screen | Who is viewing |
-|---|---|---|
-| `index.html` | Services and chat | Linh (customer) |
-| `admin.html` | Advice and clash handling | Thảo (admin) |
-| `bookings.html` | Review the appointment and pay the deposit | Linh (customer) |
+| Location | What it is |
+|---|---|
+| `docs/api/` | The API contract: `README.md` plus one file per resource. This is the thing to follow. |
+| `mock/server.mjs`, `mock/data/` | The mock server. Node built-in modules only, no `npm install`. |
+| `client/` | The React app (Vite). Source in `client/src/`, build in `client/dist/`. |
+| `tools/contract-check.mjs` | The course's contract checker. Do not edit it. |
+| `FRONTEND.md` | Team, how to run, demo accounts, routes, product owner decisions, libraries, not done. |
+| `brief.md`, `AI-LOG.md`, `SELF_ASSESSMENT_REPORT.md` | What we gave the assistant, what it got wrong, our own marks. |
 
-## Stack
+## Order of work (never reversed)
 
-- Static HTML + one stylesheet: `style.css` (plain CSS, no framework, no build step).
-- No JavaScript. No new dependency. No React.
-- No images from the web, no photos of real people. Use initials in circles, inline SVG or CSS shapes.
-- Fonts: system font stack only. No web fonts, no CDN.
-- Page content is in **Vietnamese**. Documentation files (`PROTOTYPE.md`, `AI-LOG.md`, this file) are in **English**.
+1. The contract in `docs/api/` is written and committed.
+2. The mock is written and committed. `node tools/contract-check.mjs --base http://localhost:3001` passes on a freshly started mock.
+3. Only then do screens call the API.
 
-## CSS rules
+## Rules for the assistant
 
-- Mobile first. Base styles are for 360 px. Use only `@media (min-width: 768px)` and `@media (min-width: 1280px)`.
-- Spacing scale via custom properties, nothing outside it:
-  `--space-1: 4px; --space-2: 8px; --space-3: 16px; --space-4: 24px; --space-5: 32px; --space-6: 48px;`
-- Colours via custom properties on `:root` so the theme can be changed in one place. Provisional values:
-  `--color-text: #111827; --color-muted: #4b5563; --color-bg: #ffffff; --color-surface: #f3f4f6; --color-border: #d1d5db; --color-accent: #1d4ed8; --color-on-accent: #ffffff; --color-warning-bg: #fef3c7; --color-warning-text: #7c2d12;`
-- Body text 16 px or larger. Body text and buttons must pass 4.5:1 contrast (check in the DevTools colour picker).
-- Every button and standalone link is at least 44 px tall (`min-height: 44px`).
-- Images, tables and long text must not widen the page: `max-width: 100%`, `overflow-wrap: anywhere` on long names.
-- Layout changes at the breakpoints (one column at 360, more columns at 1280). Do not stretch the phone column across a laptop.
-- Each page has one clearly most important thing (the primary action or element).
+- **Follow `docs/api/`.** Call only endpoints that are in it, with the fields it names.
+- **If an endpoint or a field is missing, stop and say so.** Do not invent it. Do not change the mock or the contract to match your code. The team changes `docs/api/` first (with a line in that file's `## Changes`), then `mock/`, then asks again.
+- **Never edit `docs/api/` or `mock/` unless the request says so.** The team reads `git diff -- docs/api mock` after every request, and a change there that was not asked for is rejected.
+- **Relative paths only:** `/api/...`, never `http://localhost:3001/...`. `client/vite.config.js` forwards `/api` to `http://localhost:3001` in both `server.proxy` and `preview.proxy`.
+- **No data written into components.** Every package, conversation, booking, staff member, photo and reminder on a main-flow screen comes from the API.
+- **Every screen that loads data has three states:** loading, error with a Retry button (loads again without reloading the page), and empty (a message, not a blank area). One request per thing the screen loads; none repeated while waiting.
+- **One auth context** (`AuthProvider`, read through `useAuth`) holds the signed-in user and the token. The token is also kept in `localStorage` (`gradstudio.token`) so a reload or a direct open keeps the user; the user is restored through `GET /api/auth/me`. Signing out clears both. Every request after sign-in sends `Authorization: Bearer <token>`.
+- **The role comes from the user the API returns,** never from the URL, a checkbox or a link.
+- **Routing:** React Router with `BrowserRouter`. Moving between screens is a `<Link>` (`<a href>`) or a form's submit button. An unknown path shows a not-found screen. A protected route, signed out, goes to `/login` and, after sign-in, back to that route. A route of another role shows a "no permission" screen. After an action (sending a message, creating a booking, paying) the screen updates from the API's answer, without a page reload.
+- **Forms:** every input has a visible `<label>`. Validate before sending, using what the contract requires (required, type, limits). After the first try show one message per field, next to it and tied to it (`aria-describedby`), so `Tab` reaches the message with the field. A `400` from the API shows its field messages on the matching fields. What the user typed stays after an error. The submit button is disabled while a request is out (no double submit). A file input checks type and size against the contract's limits before sending.
+- **Stack:** React, Vite, React Router, plain CSS (tokens from `style.css`). No form library (small own helper), no data library (own `useApi` hook), no CSS framework, no Next.js, no Remix. **No new dependency without asking the team.** Every library is listed in `FRONTEND.md`.
+- **The mock:** Node built-ins only. `MOCK_MODE` is `normal` (about 150 ms), `slow` (2 s), `error` (`500` with our error shape, for every request except sign-in) or `empty` (every list in an answer is `[]`, including a list inside an object). It starts from `mock/data/`, keeps changes in memory, and prints one line per request: method, path, status. Tokens look like `token-<user id>` and must still work after the mock restarts.
 
-## HTML rules
+## Semantic and responsive rules (from PA#2, still apply)
 
-- Landmarks on every page: `<header>`, `<nav>`, `<main>`, `<footer>`.
-- One `<h1>` per page, no skipped heading levels.
-- Every input has a visible `<label>` (with `for`/`id`). A placeholder is not a label.
-- Every `<img>` has `alt` (decorative: `alt=""`).
-- An action is a `<button>`. Going to another page is an `<a href>`.
-- Links are **relative files** (`admin.html`), never `/admin.html`, never a folder, never `#`.
-- Actions with no next page (send message, pay deposit) are `<button type="button" disabled>` plus a short visible note next to them.
-- Things that lead nowhere yet (Booking, Lịch studio, Tài nguyên, Nhân sự, Xem đường đi, Ảnh đã chọn, footer links) are plain greyed-out text (class `is-disabled`), not marked "chưa có". Never a link, never `#`. Anything interactive that cannot work yet uses fake data or is greyed out.
-- Chat and the whole Booking mới form are in normal page flow and readable by scrolling the page. No inner scrollbar, no fixed height, no floating chat box.
-- The resource calendar is a `<table>` inside its own scrolling wrapper. Every booking label is fully readable. A clash is stated in words, not by colour or hatching alone.
+- Usable at 360, 768 and 1280 px with no horizontal scroll and nothing cut off. Mobile first; breakpoints `min-width: 768px` and `min-width: 1280px`.
+- Landmarks on every screen: `header`, `nav`, `main`, `footer`. One `<h1>` per screen, no skipped heading level.
+- Actions are `<button>`, moving is `<a href>` (`<Link>`). No `<div>` or `<span>` acting as a button or a link.
+- Buttons and standalone links at least 44 px tall at 360 px. Body text 16 px or larger, contrast 4.5:1.
+- Spacing only from the `--space-*` scale, colours only from the tokens. No `!important`, no fixed widths, no `overflow-x: hidden`.
+- A clash or a status is said in words, never by colour or hatching alone.
+- No photos of real people: illustrations or initials only. Sample photos are local SVG files in `client/public/samples/`, named by the API's answers.
+- Everything must work with no network: no CDN, no web font, no external image.
 
-## Content rules (one story on all pages)
+## Content rules (one story on every screen)
 
-- Customer Linh, admin Thảo, make-up artist Mai, photographer Tuấn, Phòng B.
-- Linh wants a graduation shoot with make-up on Saturday 24/10/2026 at 09:00. Mai is busy 08:00-12:00, so make-up 13:00-14:00 with Mai, shoot 14:00-16:00 with Tuấn in Phòng B. Linh agrees in chat.
-- Booking `GS-1024`, package Gói Tốt nghiệp Premium (2 giờ, 30 ảnh chỉnh), shoot type Tốt nghiệp cá nhân.
-- Price 1.800.000đ, deposit 30% 540.000đ, remaining 70% 1.260.000đ.
-- Services on page 1: Kỷ yếu lớp (từ 350.000đ/người), Tốt nghiệp (từ 1.800.000đ), Chân dung/CV (từ 690.000đ).
-- Chat message on page 1: "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?" and the studio reply that it will check.
-- Status names, exactly:
-  - Conversations: `Chưa trả lời`, `Đang tư vấn`, `Đã chốt lịch`, `Hoàn thành`.
-  - Bookings: `Chờ cọc 30%` (page 3 may show `Đã thống nhất lịch · Chờ cọc 30%`), `Đã đặt lịch`, `Hoàn thành`.
-- The slot is held only after the deposit succeeds. Never write that the studio holds the slot ("giữ lịch") at the agree step.
-- Include at least one long Vietnamese name or title to prove the layout survives it (on pages 2 and 3).
-- The site has accounts (decision of 2026-11-10): the signed-in name appears in the nav as plain text (done on page 3: `Linh`). Pages 1 and 2 still use `Bạn` labels and no name in the nav; they will be changed later. The link to the next role sits in the top nav.
-- A disabled chat box keeps its visible `<label>` and carries its short note as a placeholder. The send button sits on the same line, on the right.
-- No lorem ipsum. No demo controls (Màn 1/2/3, Đặt lại demo, Mô phỏng phản hồi của Linh, Mô phỏng thanh toán).
+- Customer Linh, Admin Thảo, make-up artist Mai, photographer Tuấn, Phòng B.
+- Linh asks for a graduation shoot with make-up on Saturday 24/10/2026 at 09:00. Mai is busy 08:00-12:00, so the studio proposes make-up 13:00-14:00 with Mai and the shoot 14:00-16:00 with Tuấn in Phòng B. Linh agrees in chat. Admin Thảo creates booking `GS-1024`, package Gói Tốt nghiệp Premium (2 giờ, 30 ảnh chỉnh), shoot type Tốt nghiệp cá nhân.
+- Price 1.800.000đ, deposit 30% 540.000đ, remainder 70% 1.260.000đ. Services: Kỷ yếu lớp (từ 350.000đ/người), Tốt nghiệp (từ 1.800.000đ), Chân dung/CV (từ 690.000đ).
+- Status names, exactly. Conversations: `Chưa trả lời`, `Đang tư vấn`, `Đã chốt lịch`, `Hoàn thành`. Bookings: `Chờ cọc 30%`, `Đã đặt lịch`, `Hoàn thành`.
+- Button and link names the marker looks for, exactly: `Tạo booking`, `Thanh toán cọc 30%`, `Nhận ảnh`.
+- The slot is held only after the deposit succeeds and the resources are re-checked. Never say the studio holds the slot at the "agree" step.
+- Screen text is Vietnamese. Documentation files are English.
+
+## Fix these (PA#3 reading of the brief's list)
+
+- No demo controls. Changing role is signing out and signing in as someone else, never a link.
+- No action that leads nowhere. A disabled button is allowed only where the flow itself disables it (`Tạo booking` before the customer agrees), with the reason on screen.
+- A screen shows the current state from the API, and every route opened directly after sign-in shows it.
+- Also still forbidden: photos of real people, a chat box covering the page at 360 px, a form or calendar label cut off, the early promise to hold the slot, wrong status names, things that lead nowhere, a second story.
 
 ## Never
 
-- `!important` in our CSS.
-- Fixed widths (`width: 600px`). Use `max-width` and fluid units.
-- `overflow-x: hidden` on `html`, `body` or a wrapper (it hides the problem). A scrolling wrapper on a table only is fine.
-- `onclick` or any JavaScript for navigation.
-- `<a href="#">`, missing files, root-absolute links.
-- A `<div>` or `<span>` acting as a button or link.
-- Colour-only meaning.
-- Arbitrary spacing values outside the scale.
-- A second CSS file from outside, a CDN, a framework, an icon font.
+- Data written into a component, or an array/file of the app's own standing in for the API.
+- An endpoint that is not in `docs/api/`.
+- `http://localhost:3001/...` or any absolute URL in the client.
+- Role read from the URL or a checkbox.
+- `<a href="#">`, a missing route, navigation through `onClick` + `window.location`.
+- Changing `docs/api/`, `mock/` or `tools/` to make the code pass.
+- A dependency nobody asked for. A second CSS source from outside.
 - Secrets or real personal data in prompts or files.
 
 ## Definition of done (run before every commit)
 
-1. DevTools device toolbar at 360, 768, 1280 with JavaScript off (Ctrl+Shift+P -> Disable JavaScript).
-2. Console: `document.documentElement.scrollWidth > document.documentElement.clientWidth` prints `false`.
-3. Console: `[...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > document.documentElement.clientWidth)` prints `[]` (inside a table wrapper is fine).
-4. Console: `document.documentElement.clientWidth` equals the width you set (viewport meta present).
-5. W3C checker (validator.w3.org/nu, file upload): 0 errors. Save the result in `checks/`.
-6. DevTools -> Elements -> Accessibility: landmarks, one h1, labels, alt look right.
-7. Every link opens a real file.
+1. `node mock/server.mjs` in one terminal; `node tools/contract-check.mjs --base http://localhost:3001` on a freshly started mock: no FAIL.
+2. In `client/`: `npm run build` succeeds; `npx vite preview` serves the build.
+3. Sign in as each demo account (`FRONTEND.md`) and open every route of the *Routes* table directly, at 360, 768 and 1280 px.
+4. Restart the mock with `MOCK_MODE=slow`, `error` and `empty`, and open the data screens: loading, error + Retry, empty message. Back in `normal`, Retry loads the data.
+5. The two Console lines of PA#2 print `false` and `[]` at each width; the W3C checker has 0 errors on the rendered HTML.
+6. `git diff -- docs/api mock` shows only what was asked for, and each change has its line in `## Changes`.
 
 ## Workflow
 
-- Commit order: rules file first, then one commit per page, then one for the responsive pass. Message says what changed.
-- Add an `AI-LOG.md` entry as you go, including what the assistant got wrong and which check caught it.
-- Send only changed files, not the whole project.
+- One slice per request. Commit before every request to the assistant, so each of its changes is its own diff.
+- Commit order: contract, then mock, then front-end code; at least one commit per step or group of steps; each message says what changed.
+- Add an `AI-LOG.md` entry under `## PA#3` for every slice, including what the assistant got wrong and which check caught it.
+- Send only the files that changed, and say where each one goes in the repository.
