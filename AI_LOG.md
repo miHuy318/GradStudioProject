@@ -80,3 +80,18 @@ Kept: one in-memory state, tokens token-<user id>, one log line per request.
 Changed: the first checker run had 17 failures, all caused by one example in the wrong order in 03-chat.md; the checker's notes also showed that three sentences in the contract did not match the examples (bookings holding time, reminder timing, message with both text and request). Assistance fixed the contract, each fix with a ## Changes line.
 Rejected: nothing.
 Checks run: contract-check on a fresh mock (92/92, 0 FAIL) for both I and the assitance; the four modes with curl.
+
+### 2026-12-1 Slice 4 – client scaffold. 
+Asked for: Vite app, proxy, auth context, route guards, login, navigation, not-found, shared hooks and form helpers, PA#2 tokens, sample SVGs. 
+Kept: all of it. 
+Changed: Small mistake about loading the SVGs (wrong path), move to the correct folder.
+Rejected: nothing. 
+Checks run: `npm run build` success and `npm run dev` run as expected
+
+### 2026-12-1 Slice 5 – G1 home and G2 sign-in. 
+Asked for: the public catalogue with the three data states and the sign-in screen.
+Kept: five separate requests on the home page. 
+Changed: The `Đăng Xuất` button is a inside tab in the AccountMenu (new) instead of a dedicated tab it self. This is to avoid pressing the button by accident.
+Rejected: nothing.
+Checks run: `npm run build` success and `npm run dev` run as expected
+TODO : Add a conformation pop ups. 
