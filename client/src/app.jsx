@@ -3,6 +3,11 @@ import Layout from './components/Layout.jsx';
 import Protected from './auth/Protected.jsx';
 import AdminConversation from './pages/AdminConversation.jsx';
 import AdminInbox from './pages/AdminInbox.jsx';
+import Account from './pages/Account.jsx';
+import BookingDetail from './pages/BookingDetail.jsx';
+import Gallery from './pages/Gallery.jsx';
+import MyBookings from './pages/MyBookings.jsx';
+import Pay from './pages/Pay.jsx';
 import Chat from './pages/Chat.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
@@ -21,11 +26,11 @@ export default function App() {
         <Route path="/login" element={<Login />} />
 
         <Route path="/chat" element={guard(['customer'], <Chat />)} />
-        <Route path="/my-bookings" element={guard(['customer'], <Placeholder title="Lịch chụp của tôi" step="G7" />)} />
-        <Route path="/my-bookings/:id" element={guard(['customer'], <Placeholder title="Chi tiết booking" step="G7" />)} />
-        <Route path="/my-bookings/:id/gallery" element={guard(['customer'], <Placeholder title="Chọn ảnh" step="G9" />)} />
-        <Route path="/pay/:paymentId" element={guard(['customer'], <Placeholder title="Thanh toán thử" step="G7" />)} />
-        <Route path="/account" element={guard(['customer'], <Placeholder title="Nhắc lịch" step="G7" />)} />
+        <Route path="/my-bookings" element={guard(['customer'], <MyBookings />)} />
+        <Route path="/my-bookings/:id" element={guard(['customer'], <BookingDetail />)} />
+        <Route path="/my-bookings/:id/gallery" element={guard(['customer'], <Gallery />)} />
+        <Route path="/pay/:paymentId" element={guard(['customer'], <Pay />)} />
+        <Route path="/account" element={guard(['customer'], <Account />)} />
 
         <Route path="/admin" element={guard(['admin'], <AdminInbox />)} />
         <Route path="/admin/conversations/:id" element={guard(['admin'], <AdminConversation />)} />

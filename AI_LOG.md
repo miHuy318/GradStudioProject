@@ -102,8 +102,16 @@ Changed : (1) the message list grew the page instead of scrolling in its own box
 Rejected: nothing.
 Checks run: `npm run build` success and the changes also applied correctly.
 
-### Slice A – admin chat, schedule check, proposal, booking (G4, G5, G6). 
+### 2026-12-2 Slice A – admin chat, schedule check, proposal, booking (G4, G5, G6). 
 Asked for: inbox, conversation screen with reply, clash check, propose a time, and Tạo booking disabled until the customer agrees. 
 Kept: the pre-fill from the customer's request; the booking uses the agreed proposal's date and slots. Changed: useForm got a second-button handler for "Kiểm tra lịch". Also fix incorrect path to the samples SVGs.
 Rejected: nothing. 
 Checks run: build and run normally.
+
+### 2026-12-2 Slice B – customer bookings, payment, reminders, gallery (G7, G9).
+Asked for: booking list and detail, test payment page with failure and retry, reminders, photo selection, remaining payment and Nhận ảnh. 
+Kept: one shared useStartPayment hook for both payments; failed payment keeps Chờ cọc 30%. 
+Changed: nothing.
+Rejected: nothing.
+Checks run: build and run normally
+
