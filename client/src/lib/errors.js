@@ -9,3 +9,10 @@ export function stripPrefix(err, prefix) {
   );
   return new ApiError(err.status, err.code, err.message, fields);
 }
+
+// A 400 message for a field the form does not show (for example "slots", which is
+// built from several inputs) becomes the form's own message.
+export function fieldToMessage(err, key) {
+  if (!(err instanceof ApiError) || !err.fields || !err.fields[key]) return err;
+  return new ApiError(err.status, err.code, err.fields[key], null);
+}

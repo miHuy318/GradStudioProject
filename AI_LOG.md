@@ -101,3 +101,9 @@ Asked for: the customer's conversation, message form, booking request form, and 
 Changed : (1) the message list grew the page instead of scrolling in its own box; it now has a fixed-height scrolling box. (2) Enter added a new line instead of sending; Enter now sends, Shift + Enter adds a line, and Enter is ignored while an input method is composing. (3) The list did not move to the newest message; it now scrolls to it on open and after each message.
 Rejected: nothing.
 Checks run: `npm run build` success and the changes also applied correctly.
+
+### Slice A – admin chat, schedule check, proposal, booking (G4, G5, G6). 
+Asked for: inbox, conversation screen with reply, clash check, propose a time, and Tạo booking disabled until the customer agrees. 
+Kept: the pre-fill from the customer's request; the booking uses the agreed proposal's date and slots. Changed: useForm got a second-button handler for "Kiểm tra lịch". Also fix incorrect path to the samples SVGs.
+Rejected: nothing. 
+Checks run: build and run normally.

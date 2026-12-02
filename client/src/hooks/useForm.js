@@ -55,8 +55,9 @@ export function useForm({ initial, validate, onSubmit }) {
     onChange: (e) => setValue(name, e.target.value),
   });
 
-  const handleSubmit = async (e) => {
-    if (e && e.preventDefault) e.preventDefault();
+  // Runs `action(values)` after validating, with the same rules for every button of the form:
+  // one request at a time, 400 messages on their fields, other errors in the form's message.
+  const run = async (action) => {
     if (busy.current) return;
     setSubmitted(true);
     setFormError('');
@@ -70,7 +71,7 @@ export function useForm({ initial, validate, onSubmit }) {
     busy.current = true;
     setSubmitting(true);
     try {
-      await onSubmit(values);
+      await action(values);
     } catch (err) {
       if (alive.current) {
         if (err instanceof ApiError && err.fields) {
@@ -86,6 +87,17 @@ export function useForm({ initial, validate, onSubmit }) {
     }
   };
 
+  const handleSubmit = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    return run(onSubmit);
+  };
+
+  // For a second button on the same form (for example "Kiểm tra lịch" next to "Gửi đề xuất").
+  const handleAction = (action) => (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    return run(action);
+  };
+
   const reset = useCallback(() => {
     setValues(initial);
     setErrors({});
@@ -93,5 +105,5 @@ export function useForm({ initial, validate, onSubmit }) {
     setFormError('');
   }, [initial]);
 
-  return { values, errors, formError, submitting, setValue, bind, handleSubmit, formRef, reset, setValues };
+  return { values, errors, formError, submitting, setValue, bind, handleSubmit, handleAction, formRef, reset, setValues };
 }

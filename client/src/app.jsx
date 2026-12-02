@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import Protected from './auth/Protected.jsx';
+import AdminConversation from './pages/AdminConversation.jsx';
+import AdminInbox from './pages/AdminInbox.jsx';
 import Chat from './pages/Chat.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
@@ -25,8 +27,8 @@ export default function App() {
         <Route path="/pay/:paymentId" element={guard(['customer'], <Placeholder title="Thanh toán thử" step="G7" />)} />
         <Route path="/account" element={guard(['customer'], <Placeholder title="Nhắc lịch" step="G7" />)} />
 
-        <Route path="/admin" element={guard(['admin'], <Placeholder title="Hội thoại" step="G4" />)} />
-        <Route path="/admin/conversations/:id" element={guard(['admin'], <Placeholder title="Cuộc trò chuyện" step="G5" />)} />
+        <Route path="/admin" element={guard(['admin'], <AdminInbox />)} />
+        <Route path="/admin/conversations/:id" element={guard(['admin'], <AdminConversation />)} />
         <Route path="/admin/bookings" element={guard(['admin'], <Placeholder title="Booking" step="G10" />)} />
         <Route path="/admin/bookings/:id" element={guard(['admin'], <Placeholder title="Chi tiết booking" step="G10" />)} />
 
