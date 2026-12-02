@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import Protected from './auth/Protected.jsx';
+import Chat from './pages/Chat.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import NotFound from './pages/NotFound.jsx';
@@ -17,7 +18,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
 
-        <Route path="/chat" element={guard(['customer'], <Placeholder title="Trò chuyện với studio" step="G3" />)} />
+        <Route path="/chat" element={guard(['customer'], <Chat />)} />
         <Route path="/my-bookings" element={guard(['customer'], <Placeholder title="Lịch chụp của tôi" step="G7" />)} />
         <Route path="/my-bookings/:id" element={guard(['customer'], <Placeholder title="Chi tiết booking" step="G7" />)} />
         <Route path="/my-bookings/:id/gallery" element={guard(['customer'], <Placeholder title="Chọn ảnh" step="G9" />)} />

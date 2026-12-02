@@ -95,3 +95,9 @@ Changed: The `Đăng Xuất` button is a inside tab in the AccountMenu (new) ins
 Rejected: nothing.
 Checks run: `npm run build` success and `npm run dev` run as expected
 TODO : Add a conformation pop ups. 
+
+### 2026-12-2 Slice 6 – customer chat (G3, G6). 
+Asked for: the customer's conversation, message form, booking request form, and answering a proposal. Kept: separate requests for conversations, services and extras, each with its own three states.
+Changed : (1) the message list grew the page instead of scrolling in its own box; it now has a fixed-height scrolling box. (2) Enter added a new line instead of sending; Enter now sends, Shift + Enter adds a line, and Enter is ignored while an input method is composing. (3) The list did not move to the newest message; it now scrolls to it on open and after each message.
+Rejected: nothing.
+Checks run: `npm run build` success and the changes also applied correctly.

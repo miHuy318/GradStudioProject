@@ -354,6 +354,68 @@ legend { padding: 0; font-weight: 600; }
 
 .form-grid .field--wide { grid-column: 1 / -1; }
 
+/* ---------- chat ---------- */
+
+.split { display: grid; gap: var(--space-4); align-items: start; }
+.split > * { min-width: 0; }
+
+.chat-box {
+  max-height: 24rem;
+  overflow-y: auto;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+
+.chat-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.msg {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 85%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.msg--self {
+  align-self: flex-end;
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-strong);
+}
+
+.msg__who { font-weight: 700; }
+.msg__time { color: var(--color-muted); }
+
+.conv-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.conv {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.conv--active { border: 2px solid var(--color-accent); }
+
+.conv__body { min-width: 0; display: grid; gap: var(--space-1); justify-items: start; }
+
+.conv__body a { display: inline-flex; align-items: center; min-height: 44px; }
+
 /* ---------- lists of cards, photos, reviews ---------- */
 
 .card-grid {
@@ -423,6 +485,7 @@ legend { padding: 0; font-weight: 600; }
   .site-footer__inner { padding: var(--space-4); }
 
   .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
