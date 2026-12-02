@@ -115,3 +115,10 @@ Changed: nothing.
 Rejected: nothing.
 Checks run: build and run normally
 
+### 2026-12-2 Slice C - admin bookings, staff jobs and superadmin screens (G8, G10, G11)
+Asked: staff job screens with status advance and preview upload, admin booking list and detail (change time, cancel, final link), and superadmin admins and settings, all against docs/api/ with no contract or mock edits.
+Changed: SchedulePanel was refactored into a shared ScheduleForm so the booking change-time reuses it, and this is a regression risk for the G5 proposal screen. Two bugs caught by my browser check were asked to fixed:
+- The "saved" message on the final-link form disappeared because a key remounted it.
+- The clash-check result printed "Không trùng lịch." twice.
+Rejected: a first draft passed update functions to setData, but our useApi only accepts a value, so it was rewritten.
+- Check run: build and run normally

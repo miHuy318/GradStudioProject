@@ -8,16 +8,30 @@ const HOLD_TEXT = {
   'Đã hủy': 'Booking đã bị hủy.',
 };
 
-// What a customer sees about one booking: package, times, price, deposit and remainder.
-export default function BookingSummary({ b }) {
+const HOLD_TEXT_ADMIN = {
+  'Chờ cọc 30%': 'Lịch chưa được giữ cho đến khi khách đặt cọc 30% thành công.',
+  'Đã đặt lịch': 'Lịch đã được giữ.',
+  'Hoàn thành': 'Booking đã hoàn thành.',
+  'Đã hủy': 'Booking đã bị hủy; lịch đã được trả lại.',
+};
+
+// One booking: package, times, price, deposit and remainder. `admin` changes the wording
+// for the studio's side and adds the customer's name.
+export default function BookingSummary({ b, admin = false }) {
   return (
     <div className="panel stack">
       <div className="row">
         <StatusBadge status={b.status} />
         <StatusBadge status={b.paymentStatus} />
       </div>
-      <p>{HOLD_TEXT[b.status]}</p>
+      <p>{(admin ? HOLD_TEXT_ADMIN : HOLD_TEXT)[b.status]}</p>
       <dl className="price-list">
+        {admin ? (
+          <>
+            <dt>Khách</dt>
+            <dd>{b.customer.name}</dd>
+          </>
+        ) : null}
         <dt>Gói</dt>
         <dd>{b.package.name}</dd>
         <dt>Loại chụp</dt>

@@ -12,7 +12,12 @@ import Chat from './pages/Chat.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import NotFound from './pages/NotFound.jsx';
-import Placeholder from './pages/Placeholder.jsx';
+import AdminBookingDetail from './pages/AdminBookingDetail.jsx';
+import AdminBookings from './pages/AdminBookings.jsx';
+import StaffHome from './pages/StaffHome.jsx';
+import StaffJob from './pages/StaffJob.jsx';
+import SuperadminAdmins from './pages/SuperadminAdmins.jsx';
+import SuperadminSettings from './pages/SuperadminSettings.jsx';
 
 // One place for every route. FRONTEND.md section 4 is the same table in words.
 // A screen is wrapped in <Protected roles={[...]}> unless it is public.
@@ -34,14 +39,14 @@ export default function App() {
 
         <Route path="/admin" element={guard(['admin'], <AdminInbox />)} />
         <Route path="/admin/conversations/:id" element={guard(['admin'], <AdminConversation />)} />
-        <Route path="/admin/bookings" element={guard(['admin'], <Placeholder title="Booking" step="G10" />)} />
-        <Route path="/admin/bookings/:id" element={guard(['admin'], <Placeholder title="Chi tiết booking" step="G10" />)} />
+        <Route path="/admin/bookings" element={guard(['admin'], <AdminBookings />)} />
+        <Route path="/admin/bookings/:id" element={guard(['admin'], <AdminBookingDetail />)} />
 
-        <Route path="/staff" element={guard(['staff'], <Placeholder title="Công việc của tôi" step="G8" />)} />
-        <Route path="/staff/jobs/:id" element={guard(['staff'], <Placeholder title="Chi tiết công việc" step="G8" />)} />
+        <Route path="/staff" element={guard(['staff'], <StaffHome />)} />
+        <Route path="/staff/jobs/:id" element={guard(['staff'], <StaffJob />)} />
 
-        <Route path="/superadmin" element={guard(['superadmin'], <Placeholder title="Tài khoản admin" step="G11" />)} />
-        <Route path="/superadmin/settings" element={guard(['superadmin'], <Placeholder title="Cài đặt hệ thống" step="G11" />)} />
+        <Route path="/superadmin" element={guard(['superadmin'], <SuperadminAdmins />)} />
+        <Route path="/superadmin/settings" element={guard(['superadmin'], <SuperadminSettings />)} />
 
         <Route path="*" element={<NotFound />} />
       </Route>
