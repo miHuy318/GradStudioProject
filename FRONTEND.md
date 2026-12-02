@@ -4,7 +4,7 @@
 
 | Full name | Student ID |
 |---|---|
-| TBD | TBD |
+| Bùi Ngọc Minh Huy | 24120321 |
 
 ## 2. How to run it
 
