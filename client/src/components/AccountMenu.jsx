@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ROLE_LABELS, initials } from '../lib/format.js';
 
-// The signed-in user's box in the header. Pressing it opens a small panel below it
+// Signed out: a "Đăng nhập" button that goes to /login.
+// Signed in: the user's box in the header. Pressing it opens a small panel below it
 // with the account options (for now only "Đăng xuất"). It closes on Escape (focus
 // goes back to the box), on a press outside, and when focus leaves it.
 export default function AccountMenu({ user, onSignOut }) {
@@ -38,6 +40,14 @@ export default function AccountMenu({ user, onSignOut }) {
     setOpen(false);
     onSignOut();
   };
+
+  if (!user) {
+    return (
+      <Link className="btn" to="/login">
+        Đăng nhập
+      </Link>
+    );
+  }
 
   return (
     <div className="account-menu" ref={wrapRef} onKeyDown={onKeyDown} onBlur={onBlur}>

@@ -82,6 +82,7 @@ Rejected: nothing.
 Checks run: contract-check on a fresh mock (92/92, 0 FAIL) for both I and the assitance; the four modes with curl.
 
 ### 2026-12-1 Slice 4 – client scaffold. 
+Tool: Claude
 Asked for: Vite app, proxy, auth context, route guards, login, navigation, not-found, shared hooks and form helpers, PA#2 tokens, sample SVGs. 
 Kept: all of it. 
 Changed: Small mistake about loading the SVGs (wrong path), move to the correct folder.
@@ -89,6 +90,7 @@ Rejected: nothing.
 Checks run: `npm run build` success and `npm run dev` run as expected
 
 ### 2026-12-1 Slice 5 – G1 home and G2 sign-in. 
+Tool: Claude
 Asked for: the public catalogue with the three data states and the sign-in screen.
 Kept: five separate requests on the home page. 
 Changed: The `Đăng Xuất` button is a inside tab in the AccountMenu (new) instead of a dedicated tab it self. This is to avoid pressing the button by accident.
@@ -97,18 +99,21 @@ Checks run: `npm run build` success and `npm run dev` run as expected
 TODO : Add a conformation pop ups. 
 
 ### 2026-12-2 Slice 6 – customer chat (G3, G6). 
+Tool: Claude
 Asked for: the customer's conversation, message form, booking request form, and answering a proposal. Kept: separate requests for conversations, services and extras, each with its own three states.
 Changed : (1) the message list grew the page instead of scrolling in its own box; it now has a fixed-height scrolling box. (2) Enter added a new line instead of sending; Enter now sends, Shift + Enter adds a line, and Enter is ignored while an input method is composing. (3) The list did not move to the newest message; it now scrolls to it on open and after each message.
 Rejected: nothing.
 Checks run: `npm run build` success and the changes also applied correctly.
 
 ### 2026-12-2 Slice A – admin chat, schedule check, proposal, booking (G4, G5, G6). 
+Tool: Claude
 Asked for: inbox, conversation screen with reply, clash check, propose a time, and Tạo booking disabled until the customer agrees. 
 Kept: the pre-fill from the customer's request; the booking uses the agreed proposal's date and slots. Changed: useForm got a second-button handler for "Kiểm tra lịch". Also fix incorrect path to the samples SVGs.
 Rejected: nothing. 
 Checks run: build and run normally.
 
 ### 2026-12-2 Slice B – customer bookings, payment, reminders, gallery (G7, G9).
+Tool: Claude
 Asked for: booking list and detail, test payment page with failure and retry, reminders, photo selection, remaining payment and Nhận ảnh. 
 Kept: one shared useStartPayment hook for both payments; failed payment keeps Chờ cọc 30%. 
 Changed: nothing.
@@ -116,9 +121,16 @@ Rejected: nothing.
 Checks run: build and run normally
 
 ### 2026-12-2 Slice C - admin bookings, staff jobs and superadmin screens (G8, G10, G11)
+Tool: Claude
 Asked: staff job screens with status advance and preview upload, admin booking list and detail (change time, cancel, final link), and superadmin admins and settings, all against docs/api/ with no contract or mock edits.
 Changed: SchedulePanel was refactored into a shared ScheduleForm so the booking change-time reuses it, and this is a regression risk for the G5 proposal screen. Two bugs caught by my browser check were asked to fixed:
 - The "saved" message on the final-link form disappeared because a key remounted it.
 - The clash-check result printed "Không trùng lịch." twice.
 Rejected: a first draft passed update functions to setData, but our useApi only accepts a value, so it was rewritten.
 - Check run: build and run normally
+
+### 2026-12-8 : Update the HomePage
+Tool: Claude
+Asked for: All section in the HomePage tab merged into one components so you don't have to retry multiple times. `AccountMenu` also now at the same line as the logo "Gradstudio" on smaller screen sizes. Replacing the `Đăng Nhập` tab (removing it) to AccountMenu.  
+Kept : All the updated files
+Changed : The above fact is considered changes to the frontend.

@@ -95,9 +95,15 @@ textarea:focus-visible,
   margin: 0 auto;
   padding: var(--space-3);
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
 }
+
+/* Small screens: the logo and the account box share the first line, the links go below. */
+.brand { order: 1; margin-right: auto; }
+.site-header__account { order: 2; min-width: 0; }
+.site-nav { order: 3; flex-basis: 100%; }
 
 .brand {
   flex: none;
@@ -138,11 +144,11 @@ textarea:focus-visible,
   border-bottom: 3px solid var(--color-accent);
 }
 
-.nav-account__text { display: flex; flex-direction: column; line-height: 1.25; }
-.nav-account__name { font-weight: 700; }
+.nav-account__text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.nav-account__name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav-account__role { color: var(--color-muted); }
 
-.account-menu { position: relative; }
+.account-menu { position: relative; max-width: 100%; }
 
 .account-menu__toggle {
   display: inline-flex;
@@ -157,6 +163,7 @@ textarea:focus-visible,
   font: inherit;
   text-align: left;
   cursor: pointer;
+  max-width: 100%;
 }
 
 .account-menu__toggle[aria-expanded="true"] {
@@ -167,6 +174,10 @@ textarea:focus-visible,
 .account-menu__caret { flex: none; }
 
 .account-menu__panel {
+  position: absolute;
+  right: 0;
+  z-index: 10;
+  min-width: 12rem;
   margin-top: var(--space-1);
   padding: var(--space-1);
   border: 1px solid var(--color-border-strong);
@@ -416,6 +427,11 @@ legend { padding: 0; font-weight: 600; }
 
 .conv__body a { display: inline-flex; align-items: center; min-height: 44px; }
 
+/* A link that stands on its own line (back link, card title, a link alone in a paragraph) is a 44px target. */
+main p > a:only-child,
+main h2 > a,
+main h3 > a { display: inline-flex; align-items: center; min-height: 44px; }
+
 /* ---------- lists of cards, photos, reviews ---------- */
 
 .card-grid {
@@ -457,7 +473,17 @@ legend { padding: 0; font-weight: 600; }
 
 .photo-grid figcaption { color: var(--color-muted); }
 
-.section-box { display: grid; gap: var(--space-3); align-content: start; }
+.section-box { display: grid; gap: var(--space-3); align-content: start; scroll-margin-top: var(--space-6); }
+
+.page-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.page-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
 
 .price-list {
   margin: 0 0 var(--space-3);
@@ -470,18 +496,10 @@ legend { padding: 0; font-weight: 600; }
 .price-list dd { margin: 0; text-align: right; font-weight: 700; }
 
 @media (min-width: 768px) {
-  .site-header__inner {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .account-menu__panel {
-    position: absolute;
-    right: 0;
-    z-index: 10;
-    min-width: 12rem;
-  }
+  /* Wide screens: logo, links, account box on one line. */
+  .site-nav { order: 2; flex-basis: auto; margin-left: auto; }
+  .site-header__account { order: 3; }
+  .brand { margin-right: 0; }
 
   main { padding: var(--space-4) var(--space-4) var(--space-6); }
   .site-footer__inner { padding: var(--space-4); }

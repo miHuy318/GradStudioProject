@@ -37,6 +37,9 @@ export default function Layout() {
           <Link className="brand" to="/">
             GradStudio
           </Link>
+          <div className="site-header__account">
+            <AccountMenu user={user} onSignOut={signOut} />
+          </div>
           <nav className="site-nav" aria-label="Điều hướng chính">
             <ul>
               <li>
@@ -51,15 +54,6 @@ export default function Layout() {
                   </NavLink>
                 </li>
               ))}
-              {user ? (
-                <li>
-                  <AccountMenu user={user} onSignOut={signOut} />
-                </li>
-              ) : (
-                <li>
-                  <NavLink to="/login">Đăng nhập</NavLink>
-                </li>
-              )}
             </ul>
           </nav>
         </div>

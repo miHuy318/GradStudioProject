@@ -26,21 +26,27 @@ export default function Protected({ roles, children }) {
 
   if (status === 'loading') {
     return (
-      <p role="status" className="note">
-        Đang tải…
-      </p>
+      <section className="stack">
+        <h1>Đang khôi phục phiên đăng nhập</h1>
+        <p role="status" className="note">
+          Đang tải…
+        </p>
+      </section>
     );
   }
   if (status === 'error') {
     return (
-      <div role="alert" className="alert stack">
-        <p>Chưa khôi phục được phiên đăng nhập. Hãy thử lại.</p>
-        <p>
-          <button type="button" className="btn" onClick={retry}>
-            Thử lại
-          </button>
-        </p>
-      </div>
+      <section className="stack">
+        <h1>Chưa khôi phục được phiên đăng nhập</h1>
+        <div role="alert" className="alert stack">
+          <p>Hãy thử lại.</p>
+          <p>
+            <button type="button" className="btn" onClick={retry}>
+              Thử lại
+            </button>
+          </p>
+        </div>
+      </section>
     );
   }
   if (!user) {
