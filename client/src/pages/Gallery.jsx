@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
-import DataState from '../components/DataState.jsx';
+import PageData from '../components/PageData.jsx';
 import { FormError } from '../components/Field.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import { useApi } from '../hooks/useApi.js';
@@ -198,13 +198,9 @@ export default function Gallery() {
         <Link to={`/my-bookings/${id}`}>Quay lại booking {id}</Link>
       </p>
       <h1>Ảnh của booking {id}</h1>
-      <DataState request={booking} isEmpty={() => false}>
-        {(b) => (
-          <DataState request={photos} isEmpty={() => false}>
-            {(g) => <Body b={b} booking={booking} g={g} photos={photos} />}
-          </DataState>
-        )}
-      </DataState>
+      <PageData requests={[booking, photos]}>
+        {() => <Body b={booking.data} booking={booking} g={photos.data} photos={photos} />}
+      </PageData>
     </div>
   );
 }

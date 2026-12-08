@@ -1,8 +1,6 @@
 import { Link } from 'react-router-dom';
 import { api } from '../../api/client.js';
-import DataState from '../DataState.jsx';
 import { FormError, SelectField } from '../Field.jsx';
-import { useApi } from '../../hooks/useApi.js';
 import { useForm } from '../../hooks/useForm.js';
 import { formatDate, formatVnd } from '../../lib/format.js';
 
@@ -112,10 +110,8 @@ function Form({ c, request, services, packages, extras, onConversation }) {
 }
 
 // G6: after the customer agrees, the admin creates the booking.
-export default function BookingPanel({ c, request, onConversation }) {
-  const services = useApi('/api/services');
-  const packages = useApi('/api/packages');
-  const extras = useApi('/api/extras');
+export default function BookingPanel({ c, request, catalogue, onConversation }) {
+  const { services, packages, extras } = catalogue;
 
   return (
     <section className="stack" aria-labelledby="booking-title">
@@ -132,17 +128,11 @@ export default function BookingPanel({ c, request, onConversation }) {
           </p>
         </div>
       ) : (
-        <DataState request={services} empty="Studio chưa có dịch vụ nào.">
-          {(sv) => (
-            <DataState request={packages} empty="Studio chưa có gói chụp nào.">
-              {(pk) => (
-                <DataState request={extras} isEmpty={() => false}>
-                  {(ex) => <Form c={c} request={request} services={sv} packages={pk} extras={ex} onConversation={onConversation} />}
-                </DataState>
-              )}
-            </DataState>
-          )}
-        </DataState>
+        services.length === 0 || packages.length === 0 ? (
+          <p className="note">Studio chưa có dịch vụ hoặc gói chụp để tạo booking.</p>
+        ) : (
+          <Form c={c} request={request} services={services} packages={packages} extras={extras} onConversation={onConversation} />
+        )
       )}
     </section>
   );

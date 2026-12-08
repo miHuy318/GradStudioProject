@@ -7,10 +7,11 @@ import MessageForm from './MessageForm.jsx';
 import MessageLog from './MessageLog.jsx';
 import RequestForm from './RequestForm.jsx';
 import { useApi } from '../../hooks/useApi.js';
+import { usePolling } from '../../hooks/usePolling.js';
 
 // The customer's side of one conversation (steps G3 and G6): read the messages, write,
 // send a booking request, and answer the studio's proposed time.
-function Body({ conv, c, user }) {
+function Body({ conv, c, user, services, extras }) {
   const [answering, setAnswering] = useState(false);
   const [answerError, setAnswerError] = useState('');
   const busy = useRef(false);
@@ -42,7 +43,7 @@ function Body({ conv, c, user }) {
 
   return (
     <div className="split">
-      <section className="stack" aria-labelledby="log-title">
+      <section className="stack chat-pane" aria-labelledby="log-title">
         <div className="row">
           <h2 id="log-title">Tin nhắn</h2>
           <StatusBadge status={c.status} />
@@ -98,18 +99,20 @@ function Body({ conv, c, user }) {
         <section className="stack" aria-labelledby="request-title">
           <h2 id="request-title">Yêu cầu đặt lịch</h2>
           <p className="note">Chọn loại chụp, ngày giờ mong muốn và dịch vụ thêm. Studio sẽ kiểm tra lịch rồi đề xuất khung giờ.</p>
-          <RequestForm onSend={send} />
+          <RequestForm onSend={send} services={services} extras={extras} />
         </section>
       )}
     </div>
   );
 }
 
-export default function ConversationView({ id, user }) {
+export default function ConversationView({ id, user, services, extras }) {
   const conv = useApi(`/api/conversations/${id}`);
+  // New messages from the studio appear without pressing anything.
+  usePolling(conv.refresh, 5000, conv.status === 'ready');
   return (
     <DataState request={conv} isEmpty={() => false}>
-      {(c) => <Body conv={conv} c={c} user={user} />}
+      {(c) => <Body conv={conv} c={c} user={user} services={services} extras={extras} />}
     </DataState>
   );
 }

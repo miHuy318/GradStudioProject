@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import DataState from '../components/DataState.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import { useApi } from '../hooks/useApi.js';
+import { usePolling } from '../hooks/usePolling.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { formatDateTime } from '../lib/format.js';
 
@@ -9,6 +10,7 @@ import { formatDateTime } from '../lib/format.js';
 export default function AdminInbox() {
   usePageTitle('Hội thoại');
   const list = useApi('/api/conversations');
+  usePolling(list.refresh, 10000, list.status === 'ready');
   return (
     <div className="stack-lg">
       <h1>Hội thoại với khách</h1>

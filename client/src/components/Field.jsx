@@ -33,10 +33,10 @@ export function TextField({ label, error, hint, type = 'text', ...props }) {
   );
 }
 
-export function TextArea({ label, error, hint, rows = 3, ...props }) {
+export function TextArea({ label, error, hint, rows = 3, inputRef, ...props }) {
   return (
     <Field label={label} error={error} hint={hint}>
-      {(a11y) => <textarea rows={rows} {...a11y} {...props} />}
+      {(a11y) => <textarea ref={inputRef} rows={rows} {...a11y} {...props} />}
     </Field>
   );
 }

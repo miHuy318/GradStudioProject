@@ -134,3 +134,13 @@ Tool: Claude
 Asked for: All section in the HomePage tab merged into one components so you don't have to retry multiple times. `AccountMenu` also now at the same line as the logo "Gradstudio" on smaller screen sizes. Replacing the `Đăng Nhập` tab (removing it) to AccountMenu.  
 Kept : All the updated files
 Changed : The above fact is considered changes to the frontend.
+
+### 2026-12-8 : Improve the UX
+Tool: Claude
+Asked for: 
+- Merge-retry : Any pages that required you to retry multiple times will be merged into 1.
+- Chat : Now regularly refresh every 6 seconds instead of manually pressing the update button.
+- ChatBox : Remove the resize feature for the input field. Chatbox now expand to match it adjacent section on bigger screen.
+- Removed `PlaceHolder.jsx`
+Kept : All the updated file. 
+Changed : The above fact is considered changes to the frontend.

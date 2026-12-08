@@ -1,12 +1,13 @@
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../auth/AuthContext.jsx';
-import DataState from '../components/DataState.jsx';
+import PageData from '../components/PageData.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import ConversationView from '../components/chat/ConversationView.jsx';
 import MessageForm from '../components/chat/MessageForm.jsx';
 import RequestForm from '../components/chat/RequestForm.jsx';
 import { useApi } from '../hooks/useApi.js';
+import { usePolling } from '../hooks/usePolling.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 
 // G3 and G6: the customer's chat with the studio, at /chat.
@@ -14,6 +15,9 @@ export default function Chat() {
   usePageTitle('Trò chuyện với studio');
   const { user } = useAuth();
   const list = useApi('/api/conversations');
+  const services = useApi('/api/services');
+  const extras = useApi('/api/extras');
+  usePolling(list.refresh, 10000, list.status === 'ready');
   const [params] = useSearchParams();
   const navigate = useNavigate();
 
@@ -33,7 +37,7 @@ export default function Chat() {
         </section>
         <section className="stack" aria-labelledby="first-request-title">
           <h2 id="first-request-title">Yêu cầu đặt lịch</h2>
-          <RequestForm onSend={create} />
+          <RequestForm onSend={create} services={services.data} extras={extras.data} />
         </section>
       </div>
     </div>
@@ -42,8 +46,9 @@ export default function Chat() {
   return (
     <div className="stack-lg">
       <h1>Trò chuyện với studio</h1>
-      <DataState request={list} isEmpty={() => false}>
-        {(items) => {
+      <PageData requests={[list, services, extras]}>
+        {() => {
+          const items = list.data;
           if (items.length === 0) {
             return compose('Bạn chưa có cuộc trò chuyện nào. Gửi tin nhắn hoặc yêu cầu đặt lịch để bắt đầu.');
           }
@@ -78,11 +83,11 @@ export default function Chat() {
                   <Link to="/chat?new=1">Bắt đầu cuộc trò chuyện mới</Link>
                 </p>
               </nav>
-              <ConversationView key={selected.id} id={selected.id} user={user} />
+              <ConversationView key={selected.id} id={selected.id} user={user} services={services.data} extras={extras.data} />
             </div>
           );
         }}
-      </DataState>
+      </PageData>
     </div>
   );
 }

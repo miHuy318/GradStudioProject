@@ -1,6 +1,4 @@
-import DataState from '../DataState.jsx';
 import { FormError, SelectField, TextField } from '../Field.jsx';
-import { useApi } from '../../hooks/useApi.js';
 import { useForm } from '../../hooks/useForm.js';
 import { stripPrefix } from '../../lib/errors.js';
 import { formatVnd } from '../../lib/format.js';
@@ -85,21 +83,10 @@ function Form({ shootTypes, extras, onSend }) {
   );
 }
 
-// onSend({ request }) sends it. Loads the shoot types and the extras itself (two requests,
-// each with its own loading and error state).
-export default function RequestForm({ onSend }) {
-  const services = useApi('/api/services');
-  const extras = useApi('/api/extras');
-  return (
-    <DataState request={services} empty="Studio chưa có loại chụp nào để chọn.">
-      {(list) => {
-        const shootTypes = list.flatMap((s) => s.shootTypes);
-        return (
-          <DataState request={extras} isEmpty={() => false}>
-            {(ex) => <Form shootTypes={shootTypes} extras={ex} onSend={onSend} />}
-          </DataState>
-        );
-      }}
-    </DataState>
-  );
+// onSend({ request }) sends it. The shoot types (from `services`) and the extras come from the
+// screen, which loads them together with its other data (one loading, one Retry).
+export default function RequestForm({ onSend, services, extras }) {
+  const shootTypes = services.flatMap((s) => s.shootTypes);
+  if (shootTypes.length === 0) return <p className="note">Studio chưa có loại chụp nào để chọn.</p>;
+  return <Form shootTypes={shootTypes} extras={extras} onSend={onSend} />;
 }

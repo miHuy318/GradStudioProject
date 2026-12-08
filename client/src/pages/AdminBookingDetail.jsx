@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
-import DataState from '../components/DataState.jsx';
+import PageData from '../components/PageData.jsx';
 import { FormError, TextField } from '../components/Field.jsx';
 import BookingSummary from '../components/BookingSummary.jsx';
 import ScheduleForm, { valuesFromBooking } from '../components/admin/ScheduleForm.jsx';
@@ -9,8 +9,7 @@ import { useApi } from '../hooks/useApi.js';
 import { useForm } from '../hooks/useForm.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 
-function ChangeTime({ b, onBooking }) {
-  const resources = useApi('/api/resources');
+function ChangeTime({ b, resources, onBooking }) {
   const open = b.status === 'Chờ cọc 30%' || b.status === 'Đã đặt lịch';
   const save = async (date, slots) => {
     onBooking(await api(`/api/bookings/${b.id}`, { method: 'PATCH', body: { date, slots } }));
@@ -18,21 +17,21 @@ function ChangeTime({ b, onBooking }) {
   return (
     <section className="stack" aria-labelledby="time-title">
       <h2 id="time-title">Đổi giờ chụp</h2>
-      <DataState request={resources} isEmpty={(d) => d.staff.length === 0 || d.rooms.length === 0} empty="Chưa có nhân viên hoặc phòng để xếp lịch.">
-        {(d) => (
-          <ScheduleForm
-            key={`${b.date}-${JSON.stringify(b.slots)}`}
-            initial={valuesFromBooking(b, d.staff, d.rooms)}
-            staff={d.staff}
-            rooms={d.rooms}
-            submitLabel="Lưu giờ mới"
-            locked={!open}
-            lockedNote="Booking đã hoàn thành hoặc đã hủy nên không đổi giờ được."
-            ignoreBookingId={b.id}
-            onSubmit={save}
-          />
-        )}
-      </DataState>
+      {resources.staff.length === 0 || resources.rooms.length === 0 ? (
+        <p className="note">Chưa có nhân viên hoặc phòng để xếp lịch.</p>
+      ) : (
+        <ScheduleForm
+          key={`${b.date}-${JSON.stringify(b.slots)}`}
+          initial={valuesFromBooking(b, resources.staff, resources.rooms)}
+          staff={resources.staff}
+          rooms={resources.rooms}
+          submitLabel="Lưu giờ mới"
+          locked={!open}
+          lockedNote="Booking đã hoàn thành hoặc đã hủy nên không đổi giờ được."
+          ignoreBookingId={b.id}
+          onSubmit={save}
+        />
+      )}
     </section>
   );
 }
@@ -120,27 +119,28 @@ export default function AdminBookingDetail() {
   const { id } = useParams();
   usePageTitle(`Booking ${id}`);
   const booking = useApi(`/api/bookings/${id}`);
+  const resources = useApi('/api/resources');
   return (
     <div className="stack-lg">
       <p>
         <Link to="/admin/bookings">Quay lại danh sách booking</Link>
       </p>
       <h1>Booking {id}</h1>
-      <DataState request={booking} isEmpty={() => false}>
-        {(b) => (
+      <PageData requests={[booking, resources]}>
+        {() => (
           <>
-            <BookingSummary b={b} admin />
-            {b.conversationId ? (
+            <BookingSummary b={booking.data} admin />
+            {booking.data.conversationId ? (
               <p>
-                <Link to={`/admin/conversations/${b.conversationId}`}>Mở cuộc trò chuyện</Link>
+                <Link to={`/admin/conversations/${booking.data.conversationId}`}>Mở cuộc trò chuyện</Link>
               </p>
             ) : null}
-            <ChangeTime b={b} onBooking={booking.setData} />
-            <FinalLink b={b} onBooking={booking.setData} />
-            <Cancel b={b} onBooking={booking.setData} />
+            <ChangeTime b={booking.data} resources={resources.data} onBooking={booking.setData} />
+            <FinalLink b={booking.data} onBooking={booking.setData} />
+            <Cancel b={booking.data} onBooking={booking.setData} />
           </>
         )}
-      </DataState>
+      </PageData>
     </div>
   );
 }

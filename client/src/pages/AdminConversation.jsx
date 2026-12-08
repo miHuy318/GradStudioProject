@@ -1,16 +1,17 @@
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../auth/AuthContext.jsx';
-import DataState from '../components/DataState.jsx';
+import PageData from '../components/PageData.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import BookingPanel from '../components/admin/BookingPanel.jsx';
 import SchedulePanel from '../components/admin/SchedulePanel.jsx';
 import MessageForm from '../components/chat/MessageForm.jsx';
 import MessageLog from '../components/chat/MessageLog.jsx';
 import { useApi } from '../hooks/useApi.js';
+import { usePolling } from '../hooks/usePolling.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 
-function Body({ conv, c, user }) {
+function Body({ conv, c, user, catalogue }) {
   const done = c.status === 'Hoàn thành';
   const lastRequest = [...c.messages].reverse().find((m) => m.kind === 'request');
   const request = lastRequest ? lastRequest.payload : null;
@@ -22,13 +23,10 @@ function Body({ conv, c, user }) {
 
   return (
     <div className="split">
-      <section className="stack" aria-labelledby="log-title">
+      <section className="stack chat-pane" aria-labelledby="log-title">
         <div className="row">
           <h2 id="log-title">Tin nhắn</h2>
           <StatusBadge status={c.status} />
-          <button type="button" className="btn btn--secondary" onClick={conv.reload}>
-            Cập nhật
-          </button>
         </div>
         <MessageLog messages={c.messages} selfId={user.id} />
         {done ? (
@@ -38,8 +36,8 @@ function Body({ conv, c, user }) {
         )}
       </section>
       <div className="stack-lg">
-        <SchedulePanel c={c} request={request} onConversation={conv.setData} />
-        <BookingPanel c={c} request={request} onConversation={conv.setData} />
+        <SchedulePanel c={c} request={request} resources={catalogue.resources} onConversation={conv.setData} />
+        <BookingPanel c={c} request={request} catalogue={catalogue} onConversation={conv.setData} />
       </div>
     </div>
   );
@@ -50,6 +48,12 @@ export default function AdminConversation() {
   const { id } = useParams();
   const { user } = useAuth();
   const conv = useApi(`/api/conversations/${id}`);
+  const resources = useApi('/api/resources');
+  const services = useApi('/api/services');
+  const packages = useApi('/api/packages');
+  const extras = useApi('/api/extras');
+  // New messages from the customer appear without pressing anything.
+  usePolling(conv.refresh, 5000, conv.status === 'ready');
   usePageTitle(conv.data ? `Cuộc trò chuyện với ${conv.data.customer.name}` : 'Cuộc trò chuyện');
   return (
     <div className="stack-lg">
@@ -57,9 +61,16 @@ export default function AdminConversation() {
         <Link to="/admin">Quay lại danh sách hội thoại</Link>
       </p>
       <h1>{conv.data ? `Cuộc trò chuyện với ${conv.data.customer.name}` : 'Cuộc trò chuyện'}</h1>
-      <DataState request={conv} isEmpty={() => false}>
-        {(c) => <Body conv={conv} c={c} user={user} />}
-      </DataState>
+      <PageData requests={[conv, resources, services, packages, extras]}>
+        {() => (
+          <Body
+            conv={conv}
+            c={conv.data}
+            user={user}
+            catalogue={{ resources: resources.data, services: services.data, packages: packages.data, extras: extras.data }}
+          />
+        )}
+      </PageData>
     </div>
   );
 }
