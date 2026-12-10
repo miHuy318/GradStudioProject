@@ -162,3 +162,8 @@ Tool: Claude
 Asked for: create temporary template or bases for the backend lies.
 Kept: The `server/` folder.
 Changes: Certain .env aspect was slightly changed.
+
+### 2026-12-10 : Slice 1A, The test case for backend, no code yet
+Tool: Claude
+Asked for: create test case for the backend, watch out for the S1-S5 in the rubric.
+- All failed since no code yet.

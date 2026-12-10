@@ -1,9 +1,61 @@
-import { createApp } from '../src/app.js';
+import crypto from 'node:crypto';
+import jwt from 'jsonwebtoken';
+import pg from 'pg';
+
+// A key that only the tests use. The app under test reads JWT_SECRET from the environment like
+// the real server does; if the machine has none, the tests make one up for this run.
+if (!process.env.JWT_SECRET) process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
+export const SECRET = process.env.JWT_SECRET;
+
+// The demo accounts of BACKEND.md section 3.
+export const ACCOUNTS = {
+  linh: { email: 'linh@gradstudio.test', password: 'linh-demo', id: 'u-linh', role: 'customer' },
+  customer2: { email: 'khoa@gradstudio.test', password: 'khoa-demo', id: 'u-khoa', role: 'customer' },
+  thao: { email: 'thao@gradstudio.test', password: 'thao-demo', id: 'u-thao', role: 'admin' },
+  mai: { email: 'mai@gradstudio.test', password: 'mai-demo', id: 'u-mai', role: 'staff' },
+  tuan: { email: 'tuan@gradstudio.test', password: 'tuan-demo', id: 'u-tuan', role: 'staff' },
+  staff3: { email: 'phuong@gradstudio.test', password: 'phuong-demo', id: 'u-phuong', role: 'staff' },
+  superadmin: { email: 'superadmin@gradstudio.test', password: 'superadmin-demo', id: 'u-superadmin', role: 'superadmin' },
+};
+
+export function testPool() {
+  if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not set: the tests need an empty database to use.');
+  return new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 4 });
+}
+
+// Starts the seed exactly as `npm run seed` does (the same function), on the test database.
+export async function resetDatabase(pool) {
+  const { seed } = await import('../src/db/seed.js');
+  await seed(pool);
+}
+
+// Every table with a fingerprint of its rows; password hashes are salted, so they are left out
+// (their correctness is tested on its own).
+export async function snapshotDatabase(pool) {
+  const tables = (
+    await pool.query("select table_name from information_schema.tables where table_schema = 'public' order by table_name")
+  ).rows.map((r) => r.table_name);
+  const out = {};
+  for (const name of tables) {
+    const cols = (
+      await pool.query(
+        "select column_name from information_schema.columns where table_schema = 'public' and table_name = $1 and column_name <> 'password_hash' order by ordinal_position",
+        [name],
+      )
+    ).rows.map((r) => `"${r.column_name}"`);
+    const r = await pool.query(
+      `select count(*)::int as n, coalesce(md5(string_agg(t::text, ',' order by t::text)), '') as hash from (select ${cols.join(', ')} from "${name}") t`,
+    );
+    out[name] = r.rows[0];
+  }
+  return out;
+}
 
 // Starts the app on a free port and returns a small client for real HTTP requests.
-//   const t = await startApp();  const r = await t.request('POST', '/api/auth/login', { body });
+//   const t = await startApp({ pool });  const r = await t.request('POST', '/api/auth/login', { body });
 //   await t.close();
 export async function startApp(deps = {}) {
+  const { createApp } = await import('../src/app.js');
   const app = createApp(deps);
   const server = await new Promise((resolve) => {
     const s = app.listen(0, () => resolve(s));
@@ -32,5 +84,18 @@ export async function startApp(deps = {}) {
     return { status: res.status, headers: res.headers, text, json };
   }
 
-  return { base, request, close: () => new Promise((resolve) => server.close(resolve)) };
+  // Signs in as one of the demo accounts and returns the token.
+  async function login(name) {
+    const a = ACCOUNTS[name];
+    const r = await request('POST', '/api/auth/login', { body: { email: a.email, password: a.password } });
+    if (r.status !== 200) throw new Error(`sign-in as ${name} answered ${r.status}: ${r.text}`);
+    return r.json.token;
+  }
+
+  return { base, request, login, close: () => new Promise((resolve) => server.close(resolve)) };
 }
+
+// Tokens for the sign-in checks.
+export const sign = (payload, secret = SECRET, options = {}) => jwt.sign(payload, secret, { algorithm: 'HS256', ...options });
+
+export const b64 = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url');
