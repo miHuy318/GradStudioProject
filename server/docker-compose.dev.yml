@@ -7,7 +7,7 @@ services:
     image: postgres:17
     environment:
       POSTGRES_USER: gradstudio
-      POSTGRES_PASSWORD: change-me
+      POSTGRES_PASSWORD: demoPassword
       POSTGRES_DB: gradstudio
     ports: ["5432:5432"]
   mail:
