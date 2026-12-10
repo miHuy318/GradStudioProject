@@ -1,0 +1,15 @@
+# For local development only (the marker never uses this file).
+#   docker compose -f docker-compose.dev.yml up -d
+# DATABASE_URL=postgres://gradstudio:change-me@localhost:5432/gradstudio
+# Mail catcher web page: http://localhost:8025 ; SMTP_HOST=localhost SMTP_PORT=1025
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: gradstudio
+      POSTGRES_PASSWORD: change-me
+      POSTGRES_DB: gradstudio
+    ports: ["5432:5432"]
+  mail:
+    image: axllent/mailpit
+    ports: ["1025:1025", "8025:8025"]
