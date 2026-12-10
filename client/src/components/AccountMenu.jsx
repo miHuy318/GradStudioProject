@@ -59,7 +59,7 @@ export default function AccountMenu({ user, onSignOut }) {
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="avatar avatar--small" aria-hidden="true">
+        <span className="avatar" aria-hidden="true">
           {initials(user.name)}
         </span>
         <span className="nav-account__text">

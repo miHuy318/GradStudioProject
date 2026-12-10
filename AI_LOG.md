@@ -144,3 +144,8 @@ Asked for:
 - Removed `PlaceHolder.jsx`
 Kept : All the updated file. 
 Changed : The above fact is considered changes to the frontend.
+
+### 2026-12-10 : Optimize style.css
+Tool: Claude
+Asked for: Shorten the style.css
+Changed : From 524 to 368 lines for style.css and update to the AccountMenu.
