@@ -156,3 +156,9 @@ Changed : From 524 to 368 lines for style.css and update to the AccountMenu.
 Tool: Claude
 Asked for: Update the docs/api to handle new feature and new `BACKEND.md`
 Kept: The updated docs and a template for `BACKEND.md`.
+
+### 2026-12-10 : Slice 0, the root/scaffold for the server folder
+Tool: Claude
+Asked for: create temporary template or bases for the backend lies.
+Kept: The `server/` folder.
+Changes: Certain .env aspect was slightly changed.
