@@ -1,20 +1,22 @@
 # GradStudio API contract
 
-This is the contract for the GradStudio API. The React app in `client/` calls only what is written here. The mock (`mock/server.mjs`) answers exactly as written, and in PA#4 the Express server takes the mock's place on the same port.
+This is the contract for the GradStudio API. The React app in `client/` calls only what is written here. The Express server in `server/` (PA#4) answers exactly as written. The mock (`mock/server.mjs`) is the PA#3 version, kept for front-end work only: it does not implement the PA#4 rules and it is not marked.
 
 ## Base path and port
 
-Every path starts with `/api`. The mock listens on port 3001 (`PORT` changes it). The client calls relative paths such as `/api/bookings`; the dev server and `vite preview` forward `/api` to `http://localhost:3001`.
+Every path starts with `/api`. The server listens on the port in `PORT` (3001 when marked), on every interface. The client calls relative paths such as `/api/bookings`; the dev server and `vite preview` forward `/api` to `http://localhost:3001`.
 
 ## Who is calling
 
-A request that needs sign-in carries the header `Authorization: Bearer <token>`. The token comes from the sign-in endpoint. A request without a token, or with a token the API does not know, gets `401 unauthenticated`. A request with a valid token but the wrong role, or for something that belongs to someone else, gets `403 forbidden`. The catalogue and sign-in need no header.
+A request that needs sign-in carries the header `Authorization: Bearer <token>`. The token comes from the sign-in endpoint. It is a JWT signed with HS256 by the server's `JWT_SECRET`, holding the user id and role, and expiring at most 24 hours after sign-in. The role is read from the token, never from a request body. A request with no token, a malformed token, a token signed with another secret, a token with `alg: none`, an expired token, or a token whose payload was edited gets `401 unauthenticated`. A request with a valid token but the wrong role, or for something that belongs to someone else, gets `403 forbidden`. The catalogue and sign-in need no header.
 
 Roles: `customer`, `admin`, `staff`, `superadmin`.
 
 ## Conventions
 
 - JSON in and out, UTF-8, `Content-Type: application/json`. The one upload endpoint uses `multipart/form-data`.
+- Every field of a body is checked before it is used: required, type, limits. A body field that the contract does not list is refused with `400` and a message on that field (`"Trường này không được dùng."`), never stored and never silently used; a body that is not a JSON object, or is broken JSON, gets `400` with the message on the field `body`.
+- Path values (`:id`) and query values are checked too. An id that matches nothing, in any form, is `404 not_found`. A query value that is not one of the allowed values answers an empty list or `400`, never `500`. A path that is not in this contract is `404 not_found` in the same error shape.
 - Ids are strings (`u-linh`, `c-1001`, `GS-1024`).
 - Dates are `YYYY-MM-DD`, times are `HH:MM` on a 24-hour clock (Asia/Ho_Chi_Minh), timestamps are ISO 8601 with an offset (`2026-10-20T17:20:00+07:00`).
 - Money is a whole number of VND (`1800000`).
@@ -57,8 +59,9 @@ Every error, from every endpoint, has this one shape:
 | 400 | A field is missing or wrong | `validation_failed` |
 | 401 | No token or an unknown token; or wrong e-mail or password | `unauthenticated`, `invalid_credentials` |
 | 403 | The role may not do this, or it belongs to someone else | `forbidden` |
-| 404 | The thing does not exist | `not_found` |
+| 404 | The thing does not exist, or the path is not in this contract | `not_found` |
 | 409 | The request is fine but the state does not allow it | `schedule_clash`, `not_agreed`, `no_open_proposal`, `invalid_state`, `already_exists` |
+| 413 | An upload is over the size limit | `payload_too_large` |
 | 500 | The server failed | `server_error` |
 
 Any endpoint can answer `500 server_error`; it is not repeated in each file.
@@ -114,3 +117,4 @@ One file per resource, numbered so the checker sends the examples in the order o
 
 - 2026-11-30: first version of this file, with the full endpoint table, the conventions and the error shape. The resource files `01` to `03` come with it.
 - 2026-11-30: resource files `04` to `10` added (schedule, bookings, payments, reminders, jobs, gallery, admin). The endpoint table did not change.
+- 2026-12-11 (PA#4): the server replaces the mock as the thing the contract describes; tokens are JWTs (HS256, `exp` within 24 hours, role read from the token); unknown body fields and broken JSON answer `400`; unknown paths answer `404 not_found`; `413 payload_too_large` added for uploads.

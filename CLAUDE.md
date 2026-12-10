@@ -13,6 +13,8 @@ A React front end for the whole GradStudio main flow (steps G1-G11, four roles: 
 | `docs/api/` | The API contract: `README.md` plus one file per resource. This is the thing to follow. |
 | `mock/server.mjs`, `mock/data/` | The mock server. Node built-in modules only, no `npm install`. |
 | `client/` | The React app (Vite). Source in `client/src/`, build in `client/dist/`. |
+| `server/` | The Express API (PA#4). Source in `server/src/`, tests in `server/test/`. See the PA#4 section at the end. |
+| `BACKEND.md` | Team, how to run, demo accounts, data model, rules and checks, uploads, sign-in, payments, decisions, not done. |
 | `tools/contract-check.mjs` | The course's contract checker. Do not edit it. |
 | `FRONTEND.md` | Team, how to run, demo accounts, routes, product owner decisions, libraries, not done. |
 | `brief.md`, `AI-LOG.md`, `SELF_ASSESSMENT_REPORT.md` | What we gave the assistant, what it got wrong, our own marks. |
@@ -92,3 +94,33 @@ A React front end for the whole GradStudio main flow (steps G1-G11, four roles: 
 - Commit order: contract, then mock, then front-end code; at least one commit per step or group of steps; each message says what changed.
 - Add an `AI-LOG.md` entry under `## PA#3` for every slice, including what the assistant got wrong and which check caught it.
 - Send only the files that changed, and say where each one goes in the repository.
+
+## PA#4: the Express server (`server/`)
+
+Everything above still holds for `client/`. This section is the rules for `server/`.
+
+**Stack.** Node 22, Express 5 (ES modules), PostgreSQL through `pg` (plain parameterised queries, no ORM), `bcryptjs`, `jsonwebtoken`, `multer`, `nodemailer`, `node:test` for tests. Database: PostgreSQL, found only through `DATABASE_URL`. Variables: exactly those in `server/.env.example`. **No package with an install script may be added** (the marker runs `npm ci --ignore-scripts`): no native `bcrypt`, `sharp`, `better-sqlite3`, no ORM that downloads an engine. A new dependency needs the team's yes first.
+
+**Constraints the assistant must follow.**
+- Implement `docs/api/` exactly: every endpoint, status code and field name of its examples, with `400` and a message per field on bad input, `404` for a missing id or path, one error shape, no stack trace in any answer.
+- Rules R1-R9 and flaws S1-S5 of the PA#4 rubric are enforced **by the server**, for a request sent straight to the API. Hiding a button is not enforcing a rule.
+- The role comes from the verified token, never from the body. The price, deposit and remainder come from the package, never from the request.
+
+**Order of work for every rule (never reversed).**
+1. Change `docs/api/` first if the behaviour changes, with a line in that file's `## Changes`. Commit.
+2. Write the test, named with the rule id (`R3 deposit amount comes from the package`), sending real HTTP requests. Run it, see it fail for the right reason. Commit.
+3. Only then write the code. Run the tests. Commit.
+4. After every assistant request read `git diff -- server/test docs/api server/src/db`. A change there that was not asked for is rejected.
+
+**Never.**
+- Change a test, the contract or the seed to make something pass. Stop and say so instead.
+- `.skip`, `.only`, `todo` in a test; a test that passes only because its assertion was weakened.
+- Commit `.env`, `marking.env`, a connection string with a password, a JWT key, a gateway secret. No fallback like `process.env.JWT_SECRET || 'secret'`: without `JWT_SECRET` the server stops with a message.
+- `cors()` with no options, or `Access-Control-Allow-Origin: *`, or echoing the request's origin.
+- A query built from strings (template literal or `+`). Request data goes in parameters; a sort or filter field name is checked against a list.
+- `jwt.decode` where `jwt.verify` is needed; accepting `alg: none`; a password stored as text.
+- Trusting the type, name or declared content type of an upload. Check the first bytes and the size; store under a name the server makes up, inside `UPLOAD_DIR`; serve with an image content type.
+- Trusting a payment result that is not signed (`status=success` in a URL).
+- A stack trace, SQL text or a file path in an answer.
+
+**Done is checked like this.** In `server/`: `npm ci --ignore-scripts`; `npm run seed` on an empty database and again on a seeded one gives the same state; `npm start` answers within 30 s; `npm test` passes offline within 5 minutes; every example of `docs/api/` and every check of `BACKEND.md` is sent to a freshly seeded server (`node tools/contract-check.mjs --base http://localhost:3001`); the server started without `JWT_SECRET` stops with a message; `git diff -- server/test` shows only tests that were asked for.

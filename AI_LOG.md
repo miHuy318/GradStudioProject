@@ -149,3 +149,10 @@ Changed : The above fact is considered changes to the frontend.
 Tool: Claude
 Asked for: Shorten the style.css
 Changed : From 524 to 368 lines for style.css and update to the AccountMenu.
+
+## PA#4
+
+### 2026-12-10 : Preparation for PA#4
+Tool: Claude
+Asked for: Update the docs/api to handle new feature and new `BACKEND.md`
+Kept: The updated docs and a template for `BACKEND.md`.
