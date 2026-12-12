@@ -17,8 +17,10 @@ after(async () => {
 
 const makeup = (staffId, start, end) => ({ kind: 'makeup', staffId, roomId: null, start, end });
 const shoot = (staffId, roomId, start, end) => ({ kind: 'shoot', staffId, roomId, start, end });
-const propose = (id, body, token = thao) => t.request('POST', `/api/conversations/${id}/proposals`, { token, body });
-const answer = (id, body, token = linh) => t.request('POST', `/api/conversations/${id}/agreement`, { token, body });
+// A token of null means "no Authorization header" (a default parameter would turn undefined into a token).
+const who = (token, fallback) => (token === null ? undefined : (token ?? fallback));
+const propose = (id, body, token) => t.request('POST', `/api/conversations/${id}/proposals`, { token: who(token, thao), body });
+const answer = (id, body, token) => t.request('POST', `/api/conversations/${id}/agreement`, { token: who(token, linh), body });
 const detail = (id, token = thao) => t.request('GET', `/api/conversations/${id}`, { token });
 
 const DAY = '2026-10-24';
@@ -75,7 +77,7 @@ test('S4 only an admin proposes, and only in a conversation that exists', async 
     assert.equal(r.status, 403);
     assert.equal(r.json.error.code, 'forbidden');
   }
-  assert.equal((await propose('c-1002', body, undefined)).status, 401);
+  assert.equal((await propose('c-1002', body, null)).status, 401);
   assert.equal((await propose('c-9999', body)).status, 404);
   assert.equal((await detail('c-1002')).json.proposal, null);
 });
@@ -149,7 +151,7 @@ test('S4 only the customer of the conversation answers a proposal', async () => 
     assert.equal(r.status, 403);
     assert.equal(r.json.error.code, 'forbidden');
   }
-  assert.equal((await answer('c-1004', { decision: 'agreed' }, undefined)).status, 401);
+  assert.equal((await answer('c-1004', { decision: 'agreed' }, null)).status, 401);
   assert.equal((await answer('c-9999', { decision: 'agreed' })).status, 404);
   const d = await detail('c-1004');
   assert.equal(d.json.proposal.status, 'open');

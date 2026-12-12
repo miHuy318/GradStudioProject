@@ -180,4 +180,5 @@ Tool: Claude
 Asked for: create test case for the backend, watch out fot S1-S5 now about catalouge, chat, proposals, agreement and R1 schedule check, follow the docs.
 Kept: All the new file in `server/test`
 Changed: `erros.test.js` was empty and incorretly named. Now it updated to be correct (`errors.test.js`). New .env.example for template. `03-chat.md` was updated to the a certain part of the PA#04 differ the contract.
+While creating new file, Assitance notice 2 test cases was incorrect and weak. All those 2 has been updated to be more stricter.
 Test: All new 38 test cases failed as expected.

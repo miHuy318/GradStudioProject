@@ -17,7 +17,8 @@ after(async () => {
 
 const makeup = (staffId, start, end) => ({ kind: 'makeup', staffId, roomId: null, start, end });
 const shoot = (staffId, roomId, start, end) => ({ kind: 'shoot', staffId, roomId, start, end });
-const check = (body, token = thao) => t.request('POST', '/api/schedule/check', { token, body });
+// A token of null means "no Authorization header" (a default parameter would turn undefined into a token).
+const check = (body, token) => t.request('POST', '/api/schedule/check', { token: token === null ? undefined : (token ?? thao), body });
 
 // The brief's story: Mai is busy 08:00-12:00 and Phòng A 14:00-16:00 on 2026-10-24.
 const DAY = '2026-10-24';
@@ -37,7 +38,7 @@ test('resources: the admin gets the staff and the rooms; nobody else does', asyn
 
 test('R1 the check is for the admin only', async () => {
   const body = { date: DAY, slots: [shoot('u-tuan', 'room-b', '14:00', '16:00')] };
-  assert.equal((await check(body, undefined)).status, 401);
+  assert.equal((await check(body, null)).status, 401);
   for (const token of [linh, mai]) {
     const r = await check(body, token);
     assert.equal(r.status, 403);
