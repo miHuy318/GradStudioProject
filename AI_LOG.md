@@ -174,3 +174,10 @@ Asked for: A runnable backend with simple security (token based) and a seeded da
 Kept: All the new file in `server/src`.
 Test: All test case but the .env cases passed. .env case failed due to no actual file exists not actual flaws.
 ProductionTest : run the backend, using `curl` and return the expected result.
+
+### 2026-12-12 : Slice 2A, The test case for backend 2, catalogue, chat, proposals, agreement and the R1 schedule check.
+Tool: Claude
+Asked for: create test case for the backend, watch out fot S1-S5 now about catalouge, chat, proposals, agreement and R1 schedule check, follow the docs.
+Kept: All the new file in `server/test`
+Changed: `erros.test.js` was empty and incorretly named. Now it updated to be correct (`errors.test.js`). New .env.example for template. `03-chat.md` was updated to the a certain part of the PA#04 differ the contract.
+Test: All new 38 test cases failed as expected.

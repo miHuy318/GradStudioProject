@@ -214,7 +214,7 @@ Content-Type: application/json
 
 Who may call it: the customer of that conversation, or an admin. Sends a text message, or (customer) a booking request.
 
-Body: the same `message` and `request` fields as `POST /api/conversations`; one of them is required. When both are sent, two messages are created (the text first) and `message` in the answer is the second. Only a customer may send a `request`.
+Body: the same `message` and `request` fields as `POST /api/conversations`; one of them is required. When both are sent, two messages are created (the text first) and `message` in the answer is the second. Only a customer may send a `request`. An admin who sends a `request` gets `403 forbidden`, and nothing is stored.
 
 Answers:
 
@@ -486,3 +486,4 @@ Content-Type: application/json
 
 - 2026-11-30: first version.
 - 2026-11-30: said what happens when a message has both `message` and `request`, and that only a customer sends a `request`.
+- 2026-12-12 (PA#4): said that an admin who sends a `request` gets `403 forbidden`.
