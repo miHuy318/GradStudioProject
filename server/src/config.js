@@ -10,3 +10,15 @@ export function readDatabaseUrl() {
   if (!url) throw new Error('DATABASE_URL is not set. Copy .env.example to .env and fill it in.');
   return url;
 }
+
+// No fallback: a server without a signing key must not start.
+export function readJwtSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error('JWT_SECRET is not set. Copy .env.example to .env and give it a long random value.');
+  return secret;
+}
+
+// The one browser origin allowed to call the API; empty means none.
+export function readCorsOrigin() {
+  return process.env.CORS_ORIGIN || '';
+}

@@ -1,0 +1,35 @@
+{
+  "services": [
+    {"id": "sv-yearbook", "name": "Kỷ yếu lớp", "description": "Chụp cả lớp, nhóm bạn thân và từng bạn.", "fromPrice": 350000, "priceUnit": "person", "shootTypes": ["Kỷ yếu cả lớp", "Kỷ yếu nhóm bạn thân"]},
+    {"id": "sv-graduation", "name": "Tốt nghiệp", "description": "Chụp cá nhân hoặc nhóm nhỏ, có thể thêm makeup và thuê trang phục.", "fromPrice": 1800000, "priceUnit": "package", "shootTypes": ["Tốt nghiệp cá nhân", "Tốt nghiệp nhóm nhỏ"]},
+    {"id": "sv-portrait", "name": "Chân dung/CV", "description": "Ảnh chân dung nhanh gọn cho hồ sơ xin việc.", "fromPrice": 690000, "priceUnit": "package", "shootTypes": ["Chân dung CV"]}
+  ],
+  "packages": [
+    {"id": "pk-year-class", "serviceId": "sv-yearbook", "name": "Gói Kỷ yếu cả lớp", "description": "Chụp cả lớp và nhóm bạn thân, tính theo đầu người.", "durationHours": 4, "maxPhotos": 10, "price": 350000, "priceUnit": "person", "includes": ["4 giờ chụp", "10 ảnh chỉnh mỗi bạn"]},
+    {"id": "pk-grad-premium", "serviceId": "sv-graduation", "name": "Gói Tốt nghiệp Premium", "description": "Chụp cá nhân có makeup, 2 giờ.", "durationHours": 2, "maxPhotos": 30, "price": 1800000, "priceUnit": "package", "includes": ["Makeup", "2 giờ chụp", "30 ảnh chỉnh"]},
+    {"id": "pk-grad-family", "serviceId": "sv-graduation", "name": "Gói Tốt nghiệp Gia đình", "description": "Chụp cùng gia đình, 3 giờ.", "durationHours": 3, "maxPhotos": 50, "price": 2600000, "priceUnit": "package", "includes": ["Makeup", "3 giờ chụp", "50 ảnh chỉnh"]},
+    {"id": "pk-portrait-cv", "serviceId": "sv-portrait", "name": "Gói Chân dung CV", "description": "Một bộ trang phục, 1 giờ.", "durationHours": 1, "maxPhotos": 5, "price": 690000, "priceUnit": "package", "includes": ["1 giờ chụp", "5 ảnh chỉnh"]}
+  ],
+  "extras": [
+    {"id": "ex-makeup", "name": "Makeup", "description": "Trang điểm 60 phút trước giờ chụp.", "price": 400000},
+    {"id": "ex-costume", "name": "Thuê áo cử nhân", "description": "Áo và mũ cử nhân cho buổi chụp.", "price": 150000}
+  ],
+  "photos": [
+    {"id": "sp-grad-01", "serviceId": "sv-graduation", "title": "Chân dung áo cử nhân", "url": "/samples/graduation-01.svg"},
+    {"id": "sp-grad-02", "serviceId": "sv-graduation", "title": "Mũ cử nhân tung lên", "url": "/samples/graduation-02.svg"},
+    {"id": "sp-year-01", "serviceId": "sv-yearbook", "title": "Cả lớp trên sân trường", "url": "/samples/yearbook-01.svg"},
+    {"id": "sp-year-02", "serviceId": "sv-yearbook", "title": "Nhóm bạn thân dưới hàng cây", "url": "/samples/yearbook-02.svg"},
+    {"id": "sp-port-01", "serviceId": "sv-portrait", "title": "Chân dung hồ sơ nền sáng", "url": "/samples/portrait-01.svg"},
+    {"id": "sp-port-02", "serviceId": "sv-portrait", "title": "Chân dung hồ sơ nền xám", "url": "/samples/portrait-02.svg"}
+  ],
+  "reviews": [
+    {"id": "rv-01", "serviceId": "sv-graduation", "author": "Phạm Hoàng Anh", "rating": 5, "text": "Ảnh đẹp, studio nhiệt tình.", "date": "2026-10-12"},
+    {"id": "rv-02", "serviceId": "sv-graduation", "author": "Lê Ngọc Hân", "rating": 4, "text": "Makeup tự nhiên, nhận ảnh đúng hẹn.", "date": "2026-10-03"},
+    {"id": "rv-03", "serviceId": "sv-yearbook", "author": "Hồ Gia Bảo", "rating": 5, "text": "Cả lớp 42 bạn chụp gọn trong một buổi sáng.", "date": "2026-09-28"},
+    {"id": "rv-04", "serviceId": "sv-portrait", "author": "Trần Minh Khoa", "rating": 5, "text": "Ảnh CV nhận trong ngày, rất nhanh.", "date": "2026-10-08"}
+  ],
+  "rooms": [
+    {"id": "room-a", "name": "Phòng A"},
+    {"id": "room-b", "name": "Phòng B"}
+  ]
+}

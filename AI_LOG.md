@@ -167,3 +167,10 @@ Changes: Certain .env aspect was slightly changed.
 Tool: Claude
 Asked for: create test case for the backend, watch out for the S1-S5 in the rubric.
 - All failed since no code yet.
+
+### 2026-12-12 : Slice 1B, The backend with Postgres database.
+Tool: Claude
+Asked for: A runnable backend with simple security (token based) and a seeded data script
+Kept: All the new file in `server/src`.
+Test: All test case but the .env cases passed. .env case failed due to no actual file exists not actual flaws.
+ProductionTest : run the backend, using `curl` and return the expected result.
