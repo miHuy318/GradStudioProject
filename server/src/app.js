@@ -1,17 +1,22 @@
 import express from 'express';
 import { authenticate } from './auth.js';
-import { readJwtSecret } from './config.js';
+import { readAppNow, readJwtSecret } from './config.js';
 import { cors } from './cors.js';
 import { errorHandler, notFoundHandler } from './errors.js';
 import { adminRoutes } from './routes/admins.js';
 import { authRoutes } from './routes/auth.js';
+import { catalogueRoutes } from './routes/catalogue.js';
+import { conversationRoutes } from './routes/conversations.js';
+import { scheduleRoutes } from './routes/schedule.js';
+import { createClock } from './time.js';
 
 // Builds the Express app. `deps` carries what routes need: the database pool, the JWT key and the
-// allowed CORS origin. Tests pass their own; the server passes values read from the environment.
+// allowed CORS origin, and optionally the clock. Tests pass their own; the server passes values read from the environment.
 export function createApp(deps = {}) {
   const secret = deps.jwtSecret ?? readJwtSecret();
   const { pool } = deps;
   const auth = authenticate(secret);
+  const clock = deps.clock ?? createClock(readAppNow());
 
   const app = express();
   app.disable('x-powered-by');
@@ -20,6 +25,9 @@ export function createApp(deps = {}) {
   app.use(express.json());
 
   app.use('/api/auth', authRoutes({ pool, secret, authenticate: auth }));
+  app.use('/api', catalogueRoutes({ pool }));
+  app.use('/api/conversations', conversationRoutes({ pool, authenticate: auth, clock }));
+  app.use('/api', scheduleRoutes({ pool, authenticate: auth }));
   app.use('/api/admins', adminRoutes({ pool, authenticate: auth }));
 
   app.use(notFoundHandler);

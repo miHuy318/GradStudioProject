@@ -182,3 +182,10 @@ Kept: All the new file in `server/test`
 Changed: `erros.test.js` was empty and incorretly named. Now it updated to be correct (`errors.test.js`). New .env.example for template. `03-chat.md` was updated to the a certain part of the PA#04 differ the contract.
 While creating new file, Assitance notice 2 test cases was incorrect and weak. All those 2 has been updated to be more stricter.
 Test: All new 38 test cases failed as expected.
+
+### 2026-12-13 : Slice 2B, Implement follow the test case 2.
+Tool: Claude
+Asked for: From the test case 2, implement/ create feature for the server source.
+Kept: All the new files and update to the server source folder.
+Changed: some of the test cases above found to be incorrect. Token related error now fixed.
+Test: All test cases (59) passed.

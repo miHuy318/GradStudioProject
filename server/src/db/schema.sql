@@ -1,5 +1,6 @@
 -- The whole schema. `npm run seed` runs this file, then inserts the starting data, so the same
 -- command gives the same state on an empty and on a seeded database.
+drop sequence if exists conversation_seq, message_seq, proposal_seq;
 drop table if exists reminders, jobs, bookings, messages, conversations, busy_blocks, settings,
   reviews, sample_photos, extras, packages, services, rooms, users cascade;
 
@@ -14,6 +15,7 @@ create table users (
 );
 
 create table services (
+  pos serial,                      -- the order the catalogue is shown in
   id text primary key,
   name text not null,
   description text not null,
@@ -23,6 +25,7 @@ create table services (
 );
 
 create table packages (
+  pos serial,                      -- the order the catalogue is shown in
   id text primary key,
   service_id text not null references services (id),
   name text not null,
@@ -35,6 +38,7 @@ create table packages (
 );
 
 create table extras (
+  pos serial,                      -- the order the catalogue is shown in
   id text primary key,
   name text not null,
   description text not null,
@@ -42,6 +46,7 @@ create table extras (
 );
 
 create table sample_photos (
+  pos serial,                      -- the order the catalogue is shown in
   id text primary key,
   service_id text not null references services (id),
   title text not null,
@@ -49,6 +54,7 @@ create table sample_photos (
 );
 
 create table reviews (
+  pos serial,                      -- the order the catalogue is shown in
   id text primary key,
   service_id text not null references services (id),
   author text not null,
@@ -58,6 +64,7 @@ create table reviews (
 );
 
 create table rooms (
+  pos serial,                      -- the order the catalogue is shown in
   id text primary key,
   name text not null
 );
@@ -81,7 +88,7 @@ create table busy_blocks (
 create table conversations (
   id text primary key,
   customer_id text not null references users (id),
-  shoot_type text not null,
+  shoot_type text,                 -- null until the customer names one
   status text not null check (status in ('Chưa trả lời', 'Đang tư vấn', 'Đã chốt lịch', 'Hoàn thành')),
   booking_id text,
   updated_at timestamptz not null,
@@ -144,3 +151,7 @@ create index on messages (conversation_id, sent_at);
 create index on bookings (customer_id);
 create index on jobs (booking_id);
 create index on jobs (staff_id, date);
+-- The next ids of the chat: c-1006, m-7, pr-1 (the numbers after the seeded ones).
+create sequence conversation_seq start 1006;
+create sequence message_seq start 7;
+create sequence proposal_seq start 1;

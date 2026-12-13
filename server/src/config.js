@@ -22,3 +22,7 @@ export function readJwtSecret() {
 export function readCorsOrigin() {
   return process.env.CORS_ORIGIN || '';
 }
+// "Today" for the brief's story, e.g. 2026-10-23T14:00 (Vietnam time); empty means the real time.
+export function readAppNow() {
+  return process.env.APP_NOW || '';
+}
