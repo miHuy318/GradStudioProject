@@ -1,7 +1,7 @@
 -- The whole schema. `npm run seed` runs this file, then inserts the starting data, so the same
 -- command gives the same state on an empty and on a seeded database.
-drop sequence if exists conversation_seq, message_seq, proposal_seq, booking_seq, job_seq;
-drop table if exists reminders, jobs, bookings, messages, conversations, busy_blocks, settings,
+drop sequence if exists conversation_seq, message_seq, proposal_seq, booking_seq, job_seq, payment_seq, reminder_seq;
+drop table if exists payments, reminders, jobs, bookings, messages, conversations, busy_blocks, settings,
   reviews, sample_photos, extras, packages, services, rooms, users cascade;
 
 create table users (
@@ -147,13 +147,28 @@ create table reminders (
   email_status text not null
 );
 
+create table payments (
+  id text primary key,
+  booking_id text not null references bookings (id),
+  kind text not null check (kind in ('deposit', 'remaining')),
+  amount integer not null check (amount > 0),
+  status text not null check (status in ('pending', 'succeeded', 'failed')),
+  created_at timestamptz not null,
+  decided_at timestamptz,
+  txn_no text,
+  response_code text
+);
+
 create index on messages (conversation_id, sent_at);
 create index on bookings (customer_id);
 create index on jobs (booking_id);
+create index on payments (booking_id);
 create index on jobs (staff_id, date);
--- The next ids: c-1006, m-7, pr-1, GS-1024, j-2004 (the numbers after the seeded ones).
+-- The next ids: c-1006, m-7, pr-1, GS-1024, j-2004, p-3001, r-2 (the numbers after the seeded ones).
 create sequence conversation_seq start 1006;
 create sequence message_seq start 7;
 create sequence proposal_seq start 1;
 create sequence booking_seq start 1024;
 create sequence job_seq start 2004;
+create sequence payment_seq start 3001;
+create sequence reminder_seq start 2;

@@ -1,6 +1,6 @@
 import express from 'express';
 import { authenticate } from './auth.js';
-import { readAppNow, readJwtSecret } from './config.js';
+import { readAppNow, readJwtSecret, readVnpay } from './config.js';
 import { cors } from './cors.js';
 import { errorHandler, notFoundHandler } from './errors.js';
 import { adminRoutes } from './routes/admins.js';
@@ -9,6 +9,7 @@ import { bookingRoutes } from './routes/bookings.js';
 import { catalogueRoutes } from './routes/catalogue.js';
 import { conversationRoutes } from './routes/conversations.js';
 import { jobRoutes } from './routes/jobs.js';
+import { paymentRoutes } from './routes/payments.js';
 import { scheduleRoutes } from './routes/schedule.js';
 import { createClock } from './time.js';
 
@@ -18,6 +19,7 @@ export function createApp(deps = {}) {
   const secret = deps.jwtSecret ?? readJwtSecret();
   const { pool } = deps;
   const auth = authenticate(secret);
+  const vnpay = 'vnpay' in deps ? deps.vnpay : readVnpay(); // null: no gateway settings, payments answer 503
   const clock = deps.clock ?? createClock(readAppNow());
 
   const app = express();
@@ -30,6 +32,7 @@ export function createApp(deps = {}) {
   app.use('/api', catalogueRoutes({ pool }));
   app.use('/api/conversations', conversationRoutes({ pool, authenticate: auth, clock }));
   app.use('/api/bookings', bookingRoutes({ pool, authenticate: auth }));
+  app.use('/api', paymentRoutes({ pool, authenticate: auth, vnpay }));
   app.use('/api/jobs', jobRoutes({ pool, authenticate: auth }));
   app.use('/api', scheduleRoutes({ pool, authenticate: auth }));
   app.use('/api/admins', adminRoutes({ pool, authenticate: auth }));

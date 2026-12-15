@@ -26,3 +26,15 @@ export function readCorsOrigin() {
 export function readAppNow() {
   return process.env.APP_NOW || '';
 }
+
+// The payment gateway (VNPay sandbox), all from the environment. Returns null when any of the four
+// values is missing; the payment routes then answer 503 payments_unavailable.
+export function readVnpay() {
+  const cfg = {
+    tmnCode: process.env.VNP_TMN_CODE,
+    hashSecret: process.env.VNP_HASH_SECRET,
+    url: process.env.VNP_URL,
+    returnUrl: process.env.VNP_RETURN_URL,
+  };
+  return Object.values(cfg).every(Boolean) ? cfg : null;
+}

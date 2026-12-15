@@ -210,3 +210,10 @@ Tool: Claude
 Asked for: Updating the contract for payment related function. And from the newly update contract make the tests cases to implement payment and reminder. For now simulated the signed. You can append the real sandbox later
 Kept: All the update to the contract and the tests cases, now go up to 110 tests cases.
 Rejected: The test case was for originally expected a signed from VNPay but has to be postponed and use a simulate signed instead. Assistance was asked to make a way to insert them through .env later.
+
+### 2026-12-15 : Slice 4B, Implement payment and reminder feature to the backend.
+Tool: Claude
+Asked for: From the test cases, implements those features to the source code fo backend.
+Kept: Update the backend source code and new payment file. Additionally new script file for the test cases use to simulate payment.
+Change: The .env section about payment now should link if possible.
+Test: `npm build` show all 110 test cases passed.
