@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 // The only place the server reads process.env. Values come from the environment (.env in
 // development); there are no fallback values for anything secret.
 export function readPort() {
@@ -37,4 +39,9 @@ export function readVnpay() {
     returnUrl: process.env.VNP_RETURN_URL,
   };
   return Object.values(cfg).every(Boolean) ? cfg : null;
+}
+
+// Where uploaded preview photos are stored: UPLOAD_DIR, a folder outside src/ (default ./uploads).
+export function readUploadDir() {
+  return path.resolve(process.env.UPLOAD_DIR || './uploads');
 }

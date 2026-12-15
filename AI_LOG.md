@@ -235,3 +235,9 @@ Tool: Claude
 Asked for: Updating the contract for Gallery which has the upload features, and then create the test case for it.
 Kept : All update to the contract and BACKEND.md, one new test file.
 Test: Now go up to 128 test cases.
+
+### 2026-12-15 : Slice 6B, Implement the Upload features
+Tool: Claude
+Asked for: From the contract and test cases, implement upload to the gallery function in backend.
+Kept: All update file to routes.
+Test: All 128 test passed.

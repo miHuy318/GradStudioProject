@@ -1,6 +1,6 @@
 import express from 'express';
 import { authenticate } from './auth.js';
-import { readAppNow, readJwtSecret, readVnpay } from './config.js';
+import { readAppNow, readJwtSecret, readUploadDir, readVnpay } from './config.js';
 import { cors } from './cors.js';
 import { errorHandler, notFoundHandler } from './errors.js';
 import { adminRoutes } from './routes/admins.js';
@@ -33,7 +33,7 @@ export function createApp(deps = {}) {
   app.use('/api', catalogueRoutes({ pool }));
   app.use('/api/conversations', conversationRoutes({ pool, authenticate: auth, clock }));
   app.use('/api/bookings', bookingRoutes({ pool, authenticate: auth }));
-  app.use('/api/bookings', galleryRoutes({ pool, authenticate: auth }));
+  app.use('/api/bookings', galleryRoutes({ pool, authenticate: auth, uploadDir: deps.uploadDir ?? readUploadDir() }));
   app.use('/api', paymentRoutes({ pool, authenticate: auth, vnpay }));
   app.use('/api/jobs', jobRoutes({ pool, authenticate: auth }));
   app.use('/api', scheduleRoutes({ pool, authenticate: auth }));
