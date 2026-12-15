@@ -103,6 +103,7 @@ Every endpoint of the API. `Step` is the step of the main flow it serves (G1 to 
 | PATCH | `/api/jobs/:id` | staff (own) | G8 | [08-jobs.md](08-jobs.md) |
 | GET | `/api/bookings/:id/photos` | customer (own), staff (assigned), admin | G8, G9 | [09-gallery.md](09-gallery.md) |
 | POST | `/api/bookings/:id/previews` | staff (assigned) | G8 | [09-gallery.md](09-gallery.md) |
+| GET | `/api/bookings/:id/previews/:photoId/file` | customer of the booking, assigned staff, admin | G8, G9 | [09-gallery.md](09-gallery.md) |
 | PUT | `/api/bookings/:id/selection` | customer (own) | G9 | [09-gallery.md](09-gallery.md) |
 | POST | `/api/bookings/:id/receive` | customer (own) | G9 | [09-gallery.md](09-gallery.md) |
 | GET | `/api/admins` | superadmin | G11 | [10-admin.md](10-admin.md) |
@@ -120,3 +121,4 @@ One file per resource, numbered so the checker sends the examples in the order o
 - 2026-11-30: resource files `04` to `10` added (schedule, bookings, payments, reminders, jobs, gallery, admin). The endpoint table did not change.
 - 2026-12-11 (PA#4): the server replaces the mock as the thing the contract describes; tokens are JWTs (HS256, `exp` within 24 hours, role read from the token); unknown body fields and broken JSON answer `400`; unknown paths answer `404 not_found`; `413 payload_too_large` added for uploads.
 - 2026-12-13 (PA#4): `POST /api/payments/:id/result` became `POST /api/payments/result` (VNPay sandbox, signed result); see `06-payments.md`.
+- 2026-12-15 (PA#4): `GET /api/bookings/:id/previews/:photoId/file` added (09-gallery.md).

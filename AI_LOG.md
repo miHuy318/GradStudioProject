@@ -229,3 +229,9 @@ Tool: Claude
 Asked for: For the contract and test cases, implement the gallery features.
 Kept: new routes file and changes to the app.js
 Test: All 119 test passed.
+
+### 2026-12-15 : Slice 6A, Update to the contract and create test case for the Upload features.
+Tool: Claude
+Asked for: Updating the contract for Gallery which has the upload features, and then create the test case for it.
+Kept : All update to the contract and BACKEND.md, one new test file.
+Test: Now go up to 128 test cases.

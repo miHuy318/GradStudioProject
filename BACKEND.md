@@ -78,11 +78,16 @@ Prices are whole dong in `integer` columns. Dates and times are `YYYY-MM-DD` and
 | R5 | `PUT /api/bookings/:id/selection` in `server/src/routes/gallery.js`: customer of that booking only (403 otherwise), ids must be previews of that booking, no repeats, at most the package's `maxPhotos` (400 on `photoIds`), nothing once the booking is `Đã hủy` or `Hoàn thành` (409); `GET .../photos` is limited to the customer, staff with a job on it, and admins | `server/test/gallery.test.js` | `PUT /api/bookings/GS-1023/selection` as Khoa (403), with `ph-99` (400), with `ph-1`..`ph-3` (200) |
 | R6 | `POST /api/bookings/:id/payments` (`routes/payments.js`): remaining only after the shoot jobs are `Hoàn thành` and a photo is chosen; `POST /api/bookings/:id/receive` needs `Đã đặt lịch`, remaining paid, a final link and a choice, then sets `Hoàn thành` (and the conversation); every other status change is refused (409, or 400 for a status in a body) | `server/test/gallery.test.js`, `server/test/payments.test.js` | `POST /api/bookings/GS-1024/receive` (409), `POST /api/bookings/GS-1023/receive` before payment (409 naming what is missing) |
 
+| S5 | `POST /api/bookings/:id/previews` in `server/src/routes/gallery.js`: only staff with a job on the booking (checked before the body is read), `multer` memory storage with a 2 MB limit, then `sniff()` reads the first bytes (JPEG `FF D8 FF`, PNG signature) and only then is the file written, under `<uuid>.jpg` or `<uuid>.png` in `UPLOAD_DIR`; the file is served by `GET /api/bookings/:id/previews/:photoId/file` with the stored image type and `nosniff` | `server/test/uploads.test.js` | `curl` of an HTML file named `photo.jpg` declared `image/jpeg` (400 on `file`), of a 3 MB PNG (400), of a JPEG named `../../index.js` (201, stored under a made-up name) |
+
 (Rows are added slice by slice.)
 
 ## 6. Uploads
 
-TBD (slice 6).
+- **What each upload accepts:** one preview photo per request (`POST /api/bookings/:id/previews`, `multipart/form-data`, field `file`): a JPEG or a PNG, at most 2 MB. The type is decided from the first bytes of the file; its name and the `Content-Type` the client declares are ignored. A file that fails is answered 400 on `fields.file` (too large: "Ảnh tối đa 2 MB.") and is never written, because it is checked in memory before anything goes to disk.
+- **Where files go:** the folder named by `UPLOAD_DIR` (default `./uploads` in `server/`, outside `server/src/`), each under a name the server makes up (`<uuid>.jpg` or `.png`). The name the user gave is kept only as the photo's `title` (without folders or control characters). The folder is not committed (`server/.gitignore`).
+- **Who may open them:** nobody without a token. `GET /api/bookings/:id/previews/:photoId/file` serves a file to the booking's customer, to staff with a job on it and to admins; another customer, other staff and the superadmin get 403, no token 401. It answers with the stored image type (`image/jpeg` or `image/png`) and `X-Content-Type-Options: nosniff`, never HTML. Because the file needs the token, the front end fetches it with the `Authorization` header and shows it from a blob, not as a plain `<img src>`.
+- **Who may add them:** only a staff member with a job on that booking (admins and customers get 403), and not once the booking is `Hoàn thành`.
 
 ## 7. Sign-in
 

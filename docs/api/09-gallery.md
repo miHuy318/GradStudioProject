@@ -2,9 +2,9 @@
 
 The preview photos of a booking: the staff member adds them (step G8), the customer chooses the ones to keep, pays the remaining 70% and receives the finished photos (step G9).
 
-Shape of a photo in the gallery (`photo`): `id`, `title`, `url` (a local path under `/samples/`), `selected` (true when the customer chose it).
+Shape of a photo in the gallery (`photo`): `id`, `title`, `url`, `selected` (true when the customer chose it). The `url` of a photo that came with the seed is a path under `/samples/` (a picture of the web site). The `url` of an uploaded photo is the API path of its file, `/api/bookings/:id/previews/:photoId/file`, which needs the same sign-in as the gallery (see below).
 
-This prototype keeps the name, type and size of an uploaded file, not its content: the server shows a stand-in picture from `/samples/` for each upload. Real storage comes with the real server (PA#4).
+The server stores each uploaded file in a folder (`UPLOAD_DIR`) under a name it makes up; the name the user gave is kept only as the photo's `title`.
 
 ## Setup of the examples
 
@@ -114,7 +114,8 @@ Content-Type: application/json
     {"id": "ph-3", "title": "Xem trước 3", "url": "/samples/preview-03.svg", "selected": false},
     {"id": "ph-4", "title": "Xem trước 4", "url": "/samples/preview-04.svg", "selected": false},
     {"id": "ph-5", "title": "Xem trước 5", "url": "/samples/preview-05.svg", "selected": false},
-    {"id": "ph-6", "title": "Xem trước 6", "url": "/samples/preview-06.svg", "selected": false}
+    {"id": "ph-6", "title": "Xem trước 6", "url": "/samples/preview-06.svg", "selected": false},
+    {"id": "ph-7", "title": "xem-truoc-7.png", "url": "/api/bookings/GS-1023/previews/ph-7/file", "selected": false}
   ]
 }
 ```
@@ -149,7 +150,7 @@ Content-Type: application/json
 
 Who may call it: a staff member who has a job on this booking. Adds one preview photo. The body is `multipart/form-data` with one file in the field `file`.
 
-Limits (decision D5): the file is a JPEG or a PNG (`image/jpeg` or `image/png`) and at most 2 MB. A booking is `Đã hủy` or `Hoàn thành`: no more previews.
+Limits (decision D5): the file is a JPEG or a PNG and at most 2 MB. The server decides the type from the first bytes of the file, not from its name or from the `Content-Type` the client declares, and it refuses a file that is not a JPEG or a PNG. A refused file is not stored. A booking that is `Hoàn thành` takes no more previews (a cancelled booking has no jobs left, so its staff are refused with 403).
 
 | Status | When | Body |
 |---|---|---|
@@ -158,9 +159,9 @@ Limits (decision D5): the file is a JPEG or a PNG (`image/jpeg` or `image/png`) 
 | 401 | no token | error |
 | 403 | not staff with a job on this booking | error |
 | 404 | no such booking | error |
-| 409 | `invalid_state` (the booking is `Đã hủy` or `Hoàn thành`) | error |
+| 409 | `invalid_state` (the booking is `Hoàn thành`) | error |
 
-A good file:
+A good file (the stand-in the checker sends starts with the PNG signature, which is what the server looks at):
 
 ```sh
 curl -i http://localhost:3001/api/bookings/GS-1023/previews \
@@ -172,7 +173,7 @@ curl -i http://localhost:3001/api/bookings/GS-1023/previews \
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"photo": {"id": "ph-7", "title": "xem-truoc-7.png", "url": "/samples/preview-01.svg", "selected": false}, "count": 7}
+{"photo": {"id": "ph-7", "title": "xem-truoc-7.png", "url": "/api/bookings/GS-1023/previews/ph-7/file", "selected": false}, "count": 7}
 ```
 
 A text file:
@@ -190,7 +191,7 @@ Content-Type: application/json
 {"error": {"code": "validation_failed", "message": "Dữ liệu chưa hợp lệ.", "fields": {"file": "Chỉ nhận ảnh JPEG hoặc PNG."}}}
 ```
 
-A file that is too large:
+A missing file, or a body that is not `multipart/form-data`, is also 400 with `fields.file` ("Chọn một ảnh."). A file that is too large:
 
 ```sh
 curl -i http://localhost:3001/api/bookings/GS-1023/previews \
@@ -218,6 +219,56 @@ HTTP/1.1 403 Forbidden
 Content-Type: application/json
 
 {"error": {"code": "forbidden", "message": "Chỉ nhân viên được giao mới thêm ảnh xem trước."}}
+```
+
+## GET /api/bookings/:id/previews/:photoId/file
+
+Who may call it: the same people as `GET /api/bookings/:id/photos` (the customer of that booking, a staff member who has a job on it, an admin). A photo file is private: without a token it is not served.
+
+Answers `200` with the bytes of the photo and an image `Content-Type` (`image/jpeg` or `image/png`, decided by the server when the file was stored, never `text/html`), with `X-Content-Type-Options: nosniff`.
+
+| Status | When |
+|---|---|
+| 200 | found |
+| 401 | no token |
+| 403 | another customer, a staff member with no job on the booking, or a superadmin |
+| 404 | no such booking, or no such uploaded photo (the photos that came with the seed have no file here: their `url` is under `/samples/`) |
+
+```http
+GET /api/bookings/GS-1023/previews/ph-7/file
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: image/png
+```
+
+Another customer:
+
+```http
+GET /api/bookings/GS-1023/previews/ph-7/file
+Authorization: Bearer {{token:customer2}}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error": {"code": "forbidden", "message": "Bạn không có quyền xem ảnh của booking này."}}
+```
+
+No token:
+
+```http
+GET /api/bookings/GS-1023/previews/ph-7/file
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+
+{"error": {"code": "unauthenticated", "message": "Bạn cần đăng nhập."}}
 ```
 
 ## PUT /api/bookings/:id/selection
@@ -278,7 +329,8 @@ Content-Type: application/json
     {"id": "ph-3", "title": "Xem trước 3", "url": "/samples/preview-03.svg", "selected": true},
     {"id": "ph-4", "title": "Xem trước 4", "url": "/samples/preview-04.svg", "selected": false},
     {"id": "ph-5", "title": "Xem trước 5", "url": "/samples/preview-05.svg", "selected": false},
-    {"id": "ph-6", "title": "Xem trước 6", "url": "/samples/preview-06.svg", "selected": false}
+    {"id": "ph-6", "title": "Xem trước 6", "url": "/samples/preview-06.svg", "selected": false},
+    {"id": "ph-7", "title": "xem-truoc-7.png", "url": "/api/bookings/GS-1023/previews/ph-7/file", "selected": false}
   ]
 }
 ```
@@ -335,3 +387,4 @@ The success cannot be shown as an example here: paying the remaining 70% needs a
 
 - 2026-11-30: first version.
 - 2026-12-15 (PA#4): `GET /api/bookings/:id/photos`, `PUT /api/bookings/:id/selection` and `POST /api/bookings/:id/receive` are served by the real back end. The file works on a fresh seed (*Setup of the examples* creates `GS-1024`). The success of `receive` is shown as a note, because only the gateway can produce the payment it needs. `receive` answers 409 with a message that names what is missing. Uploading previews stays as in the prototype until slice 6.
+- 2026-12-15 (PA#4, slice 6): uploads are real. `POST /api/bookings/:id/previews` checks the first bytes (JPEG or PNG) and the size (2 MB), stores the file under a name the server makes up, and refuses anything else without storing it. `url` of an uploaded photo is `/api/bookings/:id/previews/:photoId/file`; new endpoint `GET /api/bookings/:id/previews/:photoId/file` (private, 200 image bytes, 401/403/404). A booking that is `Hoàn thành` answers 409; a cancelled one has no jobs, so its staff get 403.
