@@ -11,6 +11,77 @@ Shapes used below:
 
 Job `status` is `Chưa bắt đầu`, `Đang thực hiện` or `Hoàn thành`, and moves one step forward at a time.
 
+## Setup of the examples
+
+This file works on a fresh seed. The three examples below create the booking `GS-1024` and its jobs `j-2004` and `j-2005` that the later examples use (the same requests as in `03-chat.md` and `05-bookings.md`).
+
+```http
+POST /api/conversations/c-1001/proposals
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date": "2026-10-24", "slots": [{"kind": "makeup", "staffId": "u-mai", "roomId": null, "start": "13:00", "end": "14:00"}, {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "start": "14:00", "end": "16:00"}]}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "proposal": {"id": "pr-1", "status": "open", "date": "2026-10-24", "slots": [{"kind": "makeup", "staffId": "u-mai", "roomId": null, "start": "13:00", "end": "14:00"}, {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "start": "14:00", "end": "16:00"}], "proposedAt": "2026-10-23T14:00:00+07:00"},
+  "message": {"id": "m-7", "sender": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "kind": "proposal", "text": "Đề xuất: makeup 13:00-14:00 với Mai, chụp 14:00-16:00 với Tuấn ở Phòng B, thứ Bảy 24/10/2026.", "payload": …, "sentAt": "2026-10-23T14:00:00+07:00"}
+}
+```
+
+```http
+POST /api/conversations/c-1001/agreement
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"decision": "agreed"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "status": "Đã chốt lịch",
+  "proposal": {"id": "pr-1", "status": "agreed", "date": "2026-10-24", "slots": [{"kind": "makeup", "staffId": "u-mai", "roomId": null, "start": "13:00", "end": "14:00"}, {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "start": "14:00", "end": "16:00"}], "proposedAt": "2026-10-23T14:00:00+07:00"},
+  "message": {"id": "m-8", "sender": {"id": "u-linh", "name": "Linh", "role": "customer"}, "kind": "agreement", "text": "Dạ ổn ạ, mình chọn khung giờ này nhé.", "payload": …, "sentAt": "2026-10-23T14:00:00+07:00"}
+}
+```
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"conversationId": "c-1001", "packageId": "pk-grad-premium", "shootType": "Tốt nghiệp cá nhân", "date": "2026-10-24", "slots": [{"kind": "makeup", "staffId": "u-mai", "roomId": null, "start": "13:00", "end": "14:00"}, {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "start": "14:00", "end": "16:00"}]}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "id": "GS-1024",
+  "customer": {"id": "u-linh", "name": "Linh"},
+  "package": {"id": "pk-grad-premium", "name": "Gói Tốt nghiệp Premium"},
+  "shootType": "Tốt nghiệp cá nhân",
+  "date": "2026-10-24",
+  "status": "Chờ cọc 30%",
+  "paymentStatus": "Chưa cọc",
+  "price": 1800000,
+  "conversationId": "c-1001",
+  "slots": [{"kind": "makeup", "staffId": "u-mai", "roomId": null, "start": "13:00", "end": "14:00"}, {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "start": "14:00", "end": "16:00"}],
+  "extras": [],
+  "deposit": {"percent": 30, "amount": 540000, "status": "Chưa thanh toán"},
+  "remaining": {"percent": 70, "amount": 1260000, "status": "Chưa thanh toán"},
+  "finalLink": …
+}
+```
+
 ## GET /api/jobs
 
 Who may call it: staff (their own jobs), admin (all jobs). Answers `200` with an array ordered by date and start time; `[]` when there is none. A customer or a superadmin gets `403`.
@@ -214,3 +285,4 @@ Content-Type: application/json
 ## Changes
 
 - 2026-11-30: first version.
+- 2026-12-13 (PA#4): the file works on a fresh seed: the examples under *Setup of the examples* create `GS-1024` and its jobs.

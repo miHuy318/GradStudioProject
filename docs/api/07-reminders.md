@@ -23,7 +23,7 @@ Answers `200` with an array, the one that goes out latest first; `[]` when there
 | 401 | no token |
 | 403 | not a customer |
 
-Linh has paid the deposit of GS-1024 (24/10/2026, make-up at 13:00, shoot at 14:00), and an earlier reminder about GS-1023 has been sent:
+Linh's reminders on a fresh seed: an earlier reminder about GS-1023 has been sent.
 
 ```http
 GET /api/reminders
@@ -35,8 +35,16 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 [
-  {"id": "r-4", "bookingId": "GS-1024", "label": "Nhắc lịch chụp: Tốt nghiệp cá nhân, 14:00 ngày 24/10/2026, Phòng B.", "sendAt": "2026-10-23T14:00:00+07:00", "channels": ["email", "app"], "emailStatus": "Chờ gửi"},
-  {"id": "r-3", "bookingId": "GS-1024", "label": "Nhắc lịch makeup với Mai, 13:00 ngày 24/10/2026.", "sendAt": "2026-10-23T13:00:00+07:00", "channels": ["email", "app"], "emailStatus": "Chờ gửi"},
+  {"id": "r-1", "bookingId": "GS-1023", "label": "Nhắc thanh toán 70% còn lại của booking GS-1023.", "sendAt": "2026-10-18T09:00:00+07:00", "channels": ["email"], "emailStatus": "Đã gửi"}
+]
+```
+
+When the deposit of GS-1024 is paid (the signed result of `06-payments.md`, which only the gateway can produce, so it is not an example), two reminders are added, one for each slot, and the list becomes:
+
+```json
+[
+  {"id": "r-3", "bookingId": "GS-1024", "label": "Nhắc lịch chụp: Tốt nghiệp cá nhân, 14:00 ngày 24/10/2026, Phòng B.", "sendAt": "2026-10-23T14:00:00+07:00", "channels": ["email", "app"], "emailStatus": "Chờ gửi"},
+  {"id": "r-2", "bookingId": "GS-1024", "label": "Nhắc lịch makeup với Mai, 13:00 ngày 24/10/2026.", "sendAt": "2026-10-23T13:00:00+07:00", "channels": ["email", "app"], "emailStatus": "Chờ gửi"},
   {"id": "r-1", "bookingId": "GS-1023", "label": "Nhắc thanh toán 70% còn lại của booking GS-1023.", "sendAt": "2026-10-18T09:00:00+07:00", "channels": ["email"], "emailStatus": "Đã gửi"}
 ]
 ```
@@ -59,3 +67,4 @@ Content-Type: application/json
 
 - 2026-11-30: first version.
 - 2026-11-30: said that one reminder is made per slot, each `reminderLeadHours` before its slot (the text said "the earliest time of the booking", the examples showed per slot).
+- 2026-12-13 (PA#4): the file works on a fresh seed: the example shows the reminders of the seed (the deposit of GS-1024 can only be paid through the gateway, so the list after it is shown as a block that is not sent).

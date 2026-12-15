@@ -205,3 +205,8 @@ Kept : all new routes and update to the main app and schema.
 Changed: Issue already catched at above commit while running this.
 Test : `npm build` show all 89 tests passed. 
 
+### 2026-12-15 : Slice 4A, Update the contract and Test case for backend 4, Payment options and Reminder.
+Tool: Claude
+Asked for: Updating the contract for payment related function. And from the newly update contract make the tests cases to implement payment and reminder. For now simulated the signed. You can append the real sandbox later
+Kept: All the update to the contract and the tests cases, now go up to 110 tests cases.
+Rejected: The test case was for originally expected a signed from VNPay but has to be postponed and use a simulate signed instead. Assistance was asked to make a way to insert them through .env later.

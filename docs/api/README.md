@@ -56,13 +56,14 @@ Every error, from every endpoint, has this one shape:
 |---|---|---|
 | 200 | OK | n/a |
 | 201 | Created | n/a |
-| 400 | A field is missing or wrong | `validation_failed` |
+| 400 | A field is missing or wrong; a payment result with a wrong signature or amount | `validation_failed`, `invalid_signature`, `amount_mismatch` |
 | 401 | No token or an unknown token; or wrong e-mail or password | `unauthenticated`, `invalid_credentials` |
 | 403 | The role may not do this, or it belongs to someone else | `forbidden` |
 | 404 | The thing does not exist, or the path is not in this contract | `not_found` |
 | 409 | The request is fine but the state does not allow it | `schedule_clash`, `not_agreed`, `no_open_proposal`, `invalid_state`, `already_exists` |
 | 413 | An upload is over the size limit | `payload_too_large` |
 | 500 | The server failed | `server_error` |
+| 503 | The server has no payment gateway settings (`06-payments.md`) | `payments_unavailable` |
 
 Any endpoint can answer `500 server_error`; it is not repeated in each file.
 
@@ -95,7 +96,7 @@ Every endpoint of the API. `Step` is the step of the main flow it serves (G1 to 
 | PUT | `/api/bookings/:id/final-link` | admin | G10 | [05-bookings.md](05-bookings.md) |
 | POST | `/api/bookings/:id/payments` | customer (own) | G7, G9 | [06-payments.md](06-payments.md) |
 | GET | `/api/payments/:id` | customer (own) | G7, G9 | [06-payments.md](06-payments.md) |
-| POST | `/api/payments/:id/result` | customer (own) | G7, G9 | [06-payments.md](06-payments.md) |
+| POST | `/api/payments/result` | customer (own) | G7, G9 | [06-payments.md](06-payments.md) |
 | GET | `/api/reminders` | customer (own) | G7 | [07-reminders.md](07-reminders.md) |
 | GET | `/api/jobs` | staff (own), admin (all) | G8 | [08-jobs.md](08-jobs.md) |
 | GET | `/api/jobs/:id` | staff (own), admin | G8 | [08-jobs.md](08-jobs.md) |
@@ -118,3 +119,4 @@ One file per resource, numbered so the checker sends the examples in the order o
 - 2026-11-30: first version of this file, with the full endpoint table, the conventions and the error shape. The resource files `01` to `03` come with it.
 - 2026-11-30: resource files `04` to `10` added (schedule, bookings, payments, reminders, jobs, gallery, admin). The endpoint table did not change.
 - 2026-12-11 (PA#4): the server replaces the mock as the thing the contract describes; tokens are JWTs (HS256, `exp` within 24 hours, role read from the token); unknown body fields and broken JSON answer `400`; unknown paths answer `404 not_found`; `413 payload_too_large` added for uploads.
+- 2026-12-13 (PA#4): `POST /api/payments/:id/result` became `POST /api/payments/result` (VNPay sandbox, signed result); see `06-payments.md`.

@@ -99,3 +99,39 @@ export async function startApp(deps = {}) {
 export const sign = (payload, secret = SECRET, options = {}) => jwt.sign(payload, secret, { algorithm: 'HS256', ...options });
 
 export const b64 = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url');
+// --- the payment gateway, as the tests play it -------------------------------------------------
+// Settings the app is started with in the payment tests: { vnpay: VNPAY }. The signing below is
+// written out here on purpose, so the tests do not depend on the server's own code.
+import { createHmac } from 'node:crypto';
+
+export const VNPAY = {
+  tmnCode: 'TESTCODE',
+  hashSecret: 'test-hash-secret-0123456789abcdef',
+  url: 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html',
+  returnUrl: 'http://localhost:4173/thanh-toan/ket-qua',
+};
+
+const enc = (v) => encodeURIComponent(v).replace(/%20/g, '+');
+
+// vnp_SecureHash of a set of vnp_ parameters: sort by name, join name=value, HMAC-SHA512.
+export function vnpHash(params, secret = VNPAY.hashSecret) {
+  const text = Object.keys(params).sort().map((k) => `${k}=${enc(params[k])}`).join('&');
+  return createHmac('sha512', secret).update(Buffer.from(text, 'utf-8')).digest('hex');
+}
+
+// What VNPay sends back to the return page, as a query string. `amount` is in VND (the gateway
+// writes it times 100). `code` is vnp_ResponseCode: 00 paid, 24 the customer cancelled.
+export function gatewayReturn({ txnRef, amount, code = '00', status = '00', tmnCode = VNPAY.tmnCode, secret = VNPAY.hashSecret, amountField }) {
+  const params = {
+    vnp_Amount: String(amountField ?? amount * 100),
+    vnp_BankCode: 'NCB',
+    vnp_OrderInfo: 'Thanh toan booking',
+    vnp_ResponseCode: code,
+    vnp_TmnCode: tmnCode,
+    vnp_TransactionNo: '14000001',
+    vnp_TransactionStatus: status,
+    vnp_TxnRef: txnRef,
+  };
+  const text = Object.keys(params).sort().map((k) => `${k}=${enc(params[k])}`).join('&');
+  return `${text}&vnp_SecureHash=${vnpHash(params, secret)}`;
+}

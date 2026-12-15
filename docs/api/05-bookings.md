@@ -16,6 +16,47 @@ Shapes used below:
 
 Answers that return a booking return the detail shape.
 
+## Setup of the examples
+
+This file works on a fresh seed. The two examples below create what the later ones need (Linh agrees in the chat, as in step G6); they are the same requests as in `03-chat.md`.
+
+```http
+POST /api/conversations/c-1001/proposals
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date": "2026-10-24", "slots": [{"kind": "makeup", "staffId": "u-mai", "roomId": null, "start": "13:00", "end": "14:00"}, {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "start": "14:00", "end": "16:00"}]}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "proposal": {"id": "pr-1", "status": "open", "date": "2026-10-24", "slots": [{"kind": "makeup", "staffId": "u-mai", "roomId": null, "start": "13:00", "end": "14:00"}, {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "start": "14:00", "end": "16:00"}], "proposedAt": "2026-10-23T14:00:00+07:00"},
+  "message": {"id": "m-7", "sender": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "kind": "proposal", "text": "Đề xuất: makeup 13:00-14:00 với Mai, chụp 14:00-16:00 với Tuấn ở Phòng B, thứ Bảy 24/10/2026.", "payload": …, "sentAt": "2026-10-23T14:00:00+07:00"}
+}
+```
+
+```http
+POST /api/conversations/c-1001/agreement
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"decision": "agreed"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "status": "Đã chốt lịch",
+  "proposal": {"id": "pr-1", "status": "agreed", "date": "2026-10-24", "slots": [{"kind": "makeup", "staffId": "u-mai", "roomId": null, "start": "13:00", "end": "14:00"}, {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "start": "14:00", "end": "16:00"}], "proposedAt": "2026-10-23T14:00:00+07:00"},
+  "message": {"id": "m-8", "sender": {"id": "u-linh", "name": "Linh", "role": "customer"}, "kind": "agreement", "text": "Dạ ổn ạ, mình chọn khung giờ này nhé.", "payload": …, "sentAt": "2026-10-23T14:00:00+07:00"}
+}
+```
+
 ## POST /api/bookings
 
 Who may call it: admin. The customer has agreed to a time in the conversation; this creates the booking for it (the **Tạo booking** button).
@@ -421,3 +462,4 @@ Content-Type: application/json
 
 - 2026-11-30: first version.
 - 2026-12-13 (PA#4): said how the money is worked out and that amounts, status and customer are refused in `POST /api/bookings`; said how the jobs follow the slots in `PATCH /api/bookings/:id`.
+- 2026-12-13 (PA#4): the file works on a fresh seed: the examples under *Setup of the examples* create the agreed conversation `c-1001` that the booking examples need.
