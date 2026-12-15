@@ -8,6 +8,7 @@ import { authRoutes } from './routes/auth.js';
 import { bookingRoutes } from './routes/bookings.js';
 import { catalogueRoutes } from './routes/catalogue.js';
 import { conversationRoutes } from './routes/conversations.js';
+import { galleryRoutes } from './routes/gallery.js';
 import { jobRoutes } from './routes/jobs.js';
 import { paymentRoutes } from './routes/payments.js';
 import { scheduleRoutes } from './routes/schedule.js';
@@ -32,6 +33,7 @@ export function createApp(deps = {}) {
   app.use('/api', catalogueRoutes({ pool }));
   app.use('/api/conversations', conversationRoutes({ pool, authenticate: auth, clock }));
   app.use('/api/bookings', bookingRoutes({ pool, authenticate: auth }));
+  app.use('/api/bookings', galleryRoutes({ pool, authenticate: auth }));
   app.use('/api', paymentRoutes({ pool, authenticate: auth, vnpay }));
   app.use('/api/jobs', jobRoutes({ pool, authenticate: auth }));
   app.use('/api', scheduleRoutes({ pool, authenticate: auth }));

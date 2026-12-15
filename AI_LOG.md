@@ -223,3 +223,9 @@ Tool: Claude
 Asked for: Update the contract for the gallery features. Create test cases for the gallery features.
 Kept: Update to contract and BACKEND.md and 1 new test files.
 Test : Now go up to 119 test cases.
+
+### 2026-12-15 : Slice 5B, Implement the Gallery feature.
+Tool: Claude
+Asked for: For the contract and test cases, implement the gallery features.
+Kept: new routes file and changes to the app.js
+Test: All 119 test passed.
