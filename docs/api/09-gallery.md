@@ -6,6 +6,77 @@ Shape of a photo in the gallery (`photo`): `id`, `title`, `url` (a local path un
 
 This prototype keeps the name, type and size of an uploaded file, not its content: the server shows a stand-in picture from `/samples/` for each upload. Real storage comes with the real server (PA#4).
 
+## Setup of the examples
+
+This file works on a fresh seed. The three examples below create the booking `GS-1024`, which has no previews and no payment (the same requests as in `03-chat.md` and `05-bookings.md`). `GS-1023` comes with the seed: its deposit is paid and it has six previews.
+
+```http
+POST /api/conversations/c-1001/proposals
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date": "2026-10-24", "slots": [{"kind": "makeup", "staffId": "u-mai", "roomId": null, "start": "13:00", "end": "14:00"}, {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "start": "14:00", "end": "16:00"}]}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "proposal": {"id": "pr-1", "status": "open", "date": "2026-10-24", "slots": [{"kind": "makeup", "staffId": "u-mai", "roomId": null, "start": "13:00", "end": "14:00"}, {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "start": "14:00", "end": "16:00"}], "proposedAt": "2026-10-23T14:00:00+07:00"},
+  "message": {"id": "m-7", "sender": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "kind": "proposal", "text": "Đề xuất: makeup 13:00-14:00 với Mai, chụp 14:00-16:00 với Tuấn ở Phòng B, thứ Bảy 24/10/2026.", "payload": …, "sentAt": "2026-10-23T14:00:00+07:00"}
+}
+```
+
+```http
+POST /api/conversations/c-1001/agreement
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"decision": "agreed"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "status": "Đã chốt lịch",
+  "proposal": {"id": "pr-1", "status": "agreed", "date": "2026-10-24", "slots": [{"kind": "makeup", "staffId": "u-mai", "roomId": null, "start": "13:00", "end": "14:00"}, {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "start": "14:00", "end": "16:00"}], "proposedAt": "2026-10-23T14:00:00+07:00"},
+  "message": {"id": "m-8", "sender": {"id": "u-linh", "name": "Linh", "role": "customer"}, "kind": "agreement", "text": "Dạ ổn ạ, mình chọn khung giờ này nhé.", "payload": …, "sentAt": "2026-10-23T14:00:00+07:00"}
+}
+```
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"conversationId": "c-1001", "packageId": "pk-grad-premium", "shootType": "Tốt nghiệp cá nhân", "date": "2026-10-24", "slots": [{"kind": "makeup", "staffId": "u-mai", "roomId": null, "start": "13:00", "end": "14:00"}, {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "start": "14:00", "end": "16:00"}]}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "id": "GS-1024",
+  "customer": {"id": "u-linh", "name": "Linh"},
+  "package": {"id": "pk-grad-premium", "name": "Gói Tốt nghiệp Premium"},
+  "shootType": "Tốt nghiệp cá nhân",
+  "date": "2026-10-24",
+  "status": "Chờ cọc 30%",
+  "paymentStatus": "Chưa cọc",
+  "price": 1800000,
+  "conversationId": "c-1001",
+  "slots": [{"kind": "makeup", "staffId": "u-mai", "roomId": null, "start": "13:00", "end": "14:00"}, {"kind": "shoot", "staffId": "u-tuan", "roomId": "room-b", "start": "14:00", "end": "16:00"}],
+  "extras": [],
+  "deposit": {"percent": 30, "amount": 540000, "status": "Chưa thanh toán"},
+  "remaining": {"percent": 70, "amount": 1260000, "status": "Chưa thanh toán"},
+  "finalLink": …
+}
+```
+
 ## GET /api/bookings/:id/photos
 
 Who may call it: the customer of that booking, a staff member who has a job on it, or an admin.
@@ -22,7 +93,7 @@ Answers `200` with an object:
 |---|---|
 | 200 | found |
 | 401 | no token |
-| 403 | a customer who is not the booking's customer, a staff member with no job on it, or a superadmin |
+| 403 | a customer who is not the booking's customer, a staff member with no job on it, or a superadmin (`Bạn không có quyền xem ảnh của booking này.`) |
 | 404 | no such booking |
 
 ```http
@@ -207,8 +278,7 @@ Content-Type: application/json
     {"id": "ph-3", "title": "Xem trước 3", "url": "/samples/preview-03.svg", "selected": true},
     {"id": "ph-4", "title": "Xem trước 4", "url": "/samples/preview-04.svg", "selected": false},
     {"id": "ph-5", "title": "Xem trước 5", "url": "/samples/preview-05.svg", "selected": false},
-    {"id": "ph-6", "title": "Xem trước 6", "url": "/samples/preview-06.svg", "selected": false},
-    {"id": "ph-7", "title": "xem-truoc-7.png", "url": "/samples/preview-01.svg", "selected": false}
+    {"id": "ph-6", "title": "Xem trước 6", "url": "/samples/preview-06.svg", "selected": false}
   ]
 }
 ```
@@ -222,10 +292,12 @@ It needs all of these: the booking is `Đã đặt lịch`; the remaining 70% is
 | Status | When | Body |
 |---|---|---|
 | 200 | received | `status` (`Hoàn thành`) and `finalLink` (the address of the finished photos) |
-| 401, 403, 404 | no token, not theirs, no such booking | error |
-| 409 | `invalid_state`; the message says which of the four things is missing | error |
+| 401 | no token | error |
+| 403 | not a customer, or not the booking's customer (`Chỉ khách hàng của booking mới nhận ảnh.`) | error |
+| 404 | no such booking | error |
+| 409 | `invalid_state`: the booking is not `Đã đặt lịch` (waiting for the deposit, cancelled or already received), or one of the other three things is missing; the message names what is missing | error |
 
-GS-1024 has no payment of the remaining 70%, no final link and no previews:
+GS-1024 is still waiting for its deposit:
 
 ```http
 POST /api/bookings/GS-1024/receive
@@ -236,10 +308,10 @@ Authorization: Bearer {{token:linh}}
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "invalid_state", "message": "Chưa thể nhận ảnh: còn thiếu thanh toán phần còn lại, chọn ít nhất một ảnh, studio gửi liên kết ảnh."}}
+{"error": {"code": "invalid_state", "message": "Booking này chưa thể nhận ảnh."}}
 ```
 
-GS-1023 has all four:
+GS-1023 has its deposit paid and the three photos chosen above, but not the remaining 70% and no final link yet:
 
 ```http
 POST /api/bookings/GS-1023/receive
@@ -247,12 +319,19 @@ Authorization: Bearer {{token:linh}}
 ```
 
 ```http
-HTTP/1.1 200 OK
+HTTP/1.1 409 Conflict
 Content-Type: application/json
 
+{"error": {"code": "invalid_state", "message": "Chưa thể nhận ảnh: còn thiếu thanh toán phần còn lại, studio gửi liên kết ảnh."}}
+```
+
+The success cannot be shown as an example here: paying the remaining 70% needs a result signed by the payment gateway (`06-payments.md`), so it is not available on a fresh seed. After the remaining 70% is paid, the final link is added and a photo is chosen, the answer is (not sent by the checker; tested in `server/test/gallery.test.js`):
+
+```json
 {"status": "Hoàn thành", "finalLink": "https://photos.gradstudio.test/GS-1023"}
 ```
 
 ## Changes
 
 - 2026-11-30: first version.
+- 2026-12-15 (PA#4): `GET /api/bookings/:id/photos`, `PUT /api/bookings/:id/selection` and `POST /api/bookings/:id/receive` are served by the real back end. The file works on a fresh seed (*Setup of the examples* creates `GS-1024`). The success of `receive` is shown as a note, because only the gateway can produce the payment it needs. `receive` answers 409 with a message that names what is missing. Uploading previews stays as in the prototype until slice 6.

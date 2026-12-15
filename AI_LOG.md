@@ -217,3 +217,9 @@ Asked for: From the test cases, implements those features to the source code fo 
 Kept: Update the backend source code and new payment file. Additionally new script file for the test cases use to simulate payment.
 Change: The .env section about payment now should link if possible.
 Test: `npm build` show all 110 test cases passed.
+
+### 2026-12-15 : Slice 5A, Update to the contract and create test case for Gallery features.
+Tool: Claude
+Asked for: Update the contract for the gallery features. Create test cases for the gallery features.
+Kept: Update to contract and BACKEND.md and 1 new test files.
+Test : Now go up to 119 test cases.
