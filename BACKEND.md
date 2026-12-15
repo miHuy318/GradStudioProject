@@ -67,6 +67,10 @@ Prices are whole dong in `integer` columns. Dates and times are `YYYY-MM-DD` and
  
 | Id | Where the server enforces it | Test that proves it | Requests that show it |
 |---|---|---|---|
+| R1 | `server/src/schedule.js` (`checkSchedule`), used by `POST /api/schedule/check` and again inside `POST /api/conversations/:id/proposals` | `server/test/schedule.test.js`, `server/test/proposals.test.js` | `POST /api/schedule/check` with Mai at 09:00 on 2026-10-24 (clash), then 13:00-14:00 and 14:00-16:00 (free); `POST /api/conversations/c-1001/proposals` with the 09:00 slots (409 `schedule_clash`) |
+| R2 | `POST /api/bookings` in `server/src/routes/bookings.js`: the conversation must be `Đã chốt lịch` (409 `not_agreed`) and have no booking (409 `already_exists`) before anything is created | `server/test/bookings.test.js` | `POST /api/bookings` for `c-1002` (409 `not_agreed`), then for `c-1001` after the proposal and the agreement (201, `Chờ cọc 30%`) |
+| R3 | the same route: price = package + extras from the catalogue, deposit = 30% rounded, remainder = the rest; a body field for an amount, status or customer is refused (400) | `server/test/bookings.test.js` | `POST /api/bookings` with `"price": 1` (400 on `price`); the answer of the real one shows 540.000 and 1.260.000 |
+| R7 | `PATCH /api/bookings/:id` runs `checkSchedule` at the new time leaving out the booking itself, and moves the jobs; `POST /api/bookings/:id/cancel` sets `Đã hủy` (only paid bookings hold a time) and deletes the jobs | `server/test/booking-change.test.js` | `PATCH /api/bookings/GS-1021` to Phòng A on 2026-10-24 14:00 (409), to 2026-10-29 10:00 (200); then `POST /api/bookings/GS-1021/cancel` and `POST /api/schedule/check` on its old time (free) |
  
 (Rows are added slice by slice.)
  
@@ -86,9 +90,11 @@ TBD (slices 4 and 7).
  
 ## 9. Product owner decisions
  
+- Jobs are created with the booking (as `docs/api/08-jobs.md` says), already given to the person of each slot, so a staff member sees a job from the moment the booking exists. The booking still holds no time until the deposit is paid.
+- A cancelled booking stays linked to its conversation, so that conversation takes no new proposal or booking; the admin starts a new conversation. We did not add a rule the contract does not have.
+ 
 TBD (a link to each post relied on, and what it decided).
  
 ## 10. Not done
  
 Everything, at the start of PA#4. Rows come off this list as slices land.
- 

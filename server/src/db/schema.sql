@@ -1,6 +1,6 @@
 -- The whole schema. `npm run seed` runs this file, then inserts the starting data, so the same
 -- command gives the same state on an empty and on a seeded database.
-drop sequence if exists conversation_seq, message_seq, proposal_seq;
+drop sequence if exists conversation_seq, message_seq, proposal_seq, booking_seq, job_seq;
 drop table if exists reminders, jobs, bookings, messages, conversations, busy_blocks, settings,
   reviews, sample_photos, extras, packages, services, rooms, users cascade;
 
@@ -151,7 +151,9 @@ create index on messages (conversation_id, sent_at);
 create index on bookings (customer_id);
 create index on jobs (booking_id);
 create index on jobs (staff_id, date);
--- The next ids of the chat: c-1006, m-7, pr-1 (the numbers after the seeded ones).
+-- The next ids: c-1006, m-7, pr-1, GS-1024, j-2004 (the numbers after the seeded ones).
 create sequence conversation_seq start 1006;
 create sequence message_seq start 7;
 create sequence proposal_seq start 1;
+create sequence booking_seq start 1024;
+create sequence job_seq start 2004;

@@ -5,8 +5,10 @@ import { cors } from './cors.js';
 import { errorHandler, notFoundHandler } from './errors.js';
 import { adminRoutes } from './routes/admins.js';
 import { authRoutes } from './routes/auth.js';
+import { bookingRoutes } from './routes/bookings.js';
 import { catalogueRoutes } from './routes/catalogue.js';
 import { conversationRoutes } from './routes/conversations.js';
+import { jobRoutes } from './routes/jobs.js';
 import { scheduleRoutes } from './routes/schedule.js';
 import { createClock } from './time.js';
 
@@ -27,6 +29,8 @@ export function createApp(deps = {}) {
   app.use('/api/auth', authRoutes({ pool, secret, authenticate: auth }));
   app.use('/api', catalogueRoutes({ pool }));
   app.use('/api/conversations', conversationRoutes({ pool, authenticate: auth, clock }));
+  app.use('/api/bookings', bookingRoutes({ pool, authenticate: auth }));
+  app.use('/api/jobs', jobRoutes({ pool, authenticate: auth }));
   app.use('/api', scheduleRoutes({ pool, authenticate: auth }));
   app.use('/api/admins', adminRoutes({ pool, authenticate: auth }));
 

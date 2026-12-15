@@ -198,3 +198,10 @@ Changed: Updated the contract 05-Booking.md to match the rubric.
 Test: 60 passed from the previous one and an extra ones all others faild since no code yet.
 One test passes right now: R2 a booking waiting for its deposit does not hold the time yet. It only checks the schedule check, which already works, so it protects against a regression but doesn't prove anything new.
 
+### 2026-12-15 : Slice 3B, Implement feature for the backend test case 3.
+Tool: Claude
+Asked for: From those tests case above, implement those feature to the server source code.
+Kept : all new routes and update to the main app and schema.
+Changed: Issue already catched at above commit while running this.
+Test : `npm build` show all 89 tests passed. 
+
