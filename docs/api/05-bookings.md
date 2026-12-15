@@ -33,6 +33,8 @@ Body:
 
 The checks run in this order: fields (400), conversation (404), conversation agreed (`not_agreed`), no booking yet (`already_exists`), clash (`schedule_clash`).
 
+The server works out the money itself: `price` is the package price plus the extras, `deposit.amount` is 30% of `price` rounded to whole VND, and `remaining.amount` is `price` minus `deposit.amount`. The body has no field for an amount, a status or a customer: sending `price`, `deposit`, `remaining`, `status` or `customerId` (or any other field not in the table) gets `400` with that field in `fields`, and nothing is created.
+
 Answers:
 
 | Status | When | Body |
@@ -241,7 +243,7 @@ Content-Type: application/json
 
 Who may call it: admin. Changes the date and the slots of a booking that is `Chờ cọc 30%` or `Đã đặt lịch`. The clash check runs again at the new time (the booking's own old time does not count), and the booking's jobs move with it.
 
-Body: `date` (string, `YYYY-MM-DD`) and `slots` (array of time slots, 1 to 4), both required.
+Body: `date` (string, `YYYY-MM-DD`) and `slots` (array of time slots, 1 to 4), both required. The jobs follow the slots in order: each job keeps its id and its status and takes the time, the person and the room of the slot at the same position; when there are fewer slots the last jobs are removed, and when there are more, new jobs (`Chưa bắt đầu`) are added. Any other field gets `400`.
 
 | Status | When | Body |
 |---|---|---|
@@ -418,3 +420,4 @@ Content-Type: application/json
 ## Changes
 
 - 2026-11-30: first version.
+- 2026-12-13 (PA#4): said how the money is worked out and that amounts, status and customer are refused in `POST /api/bookings`; said how the jobs follow the slots in `PATCH /api/bookings/:id`.

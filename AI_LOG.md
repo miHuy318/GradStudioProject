@@ -189,3 +189,12 @@ Asked for: From the test case 2, implement/ create feature for the server source
 Kept: All the new files and update to the server source folder.
 Changed: some of the test cases above found to be incorrect. Token related error now fixed.
 Test: All test cases (59) passed.
+
+### 2026-12-15 : Slice 3A, Test case for backend 3, booking, changing booking and job.
+Tool: Claude
+Asked for: From the contract, create the test cases for the following feature : Booking, ChangingBooking and Jobs.
+Kept : All new test cases are kept. Total up to 89 tests cases
+Changed: Updated the contract 05-Booking.md to match the rubric.
+Test: 60 passed from the previous one and an extra ones all others faild since no code yet.
+One test passes right now: R2 a booking waiting for its deposit does not hold the time yet. It only checks the schedule check, which already works, so it protects against a regression but doesn't prove anything new.
+
