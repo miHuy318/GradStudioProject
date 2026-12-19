@@ -241,3 +241,9 @@ Tool: Claude
 Asked for: From the contract and test cases, implement upload to the gallery function in backend.
 Kept: All update file to routes.
 Test: All 128 test passed.
+
+### 2026-12-19 : Slice 7A, Update to the contract and create test case for the Reminder (mailling process), admin accounts and settings
+Tool: Claude
+Asked for: Update the contract for the new feature. Then create test cases for Reminder (mail), admin accounts and settings.
+Kept: All new test cases and changes to the contract
+Test: Now up to 136 tests.

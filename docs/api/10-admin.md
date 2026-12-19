@@ -48,8 +48,8 @@ Body:
 
 | Status | When | Body |
 |---|---|---|
-| 201 | created | the account: `id`, `name`, `email`, `createdAt` (never the password) |
-| 400 | a field is wrong | error with `fields` (`name`, `email`, `password`) |
+| 201 | created | the account: `id`, `name`, `email`, `createdAt` (never the password). The role is always `admin`; the `id` is made from the name, for example `u-hanh` |
+| 400 | a field is wrong, or the body has a field that is not in the table (such as `role`) | error with `fields` (`name`, `email`, `password`) |
 | 401, 403 | no token, not a superadmin | error |
 | 409 | `already_exists` (the e-mail is used) | error |
 
@@ -111,7 +111,7 @@ Who may call it: superadmin. Answers `200` with the settings:
 | Field | Type | Meaning |
 |---|---|---|
 | `openingHours` | object | `open` and `close` (`HH:MM`): the clash check refuses slots outside them |
-| `reminderLeadHours` | number | how many hours before the earliest time of a booking its reminders go out (1 to 168) |
+| `reminderLeadHours` | number | how many hours before the start of each slot of a booking its reminder goes out (1 to 168); it counts for the reminders made after the change |
 
 ```http
 GET /api/settings
@@ -172,3 +172,4 @@ Content-Type: application/json
 ## Changes
 
 - 2026-11-30: first version.
+- 2026-12-15 (PA#4, slice 7): the file works on a fresh seed (it starts from the seed's one admin, Thảo) and is served by the real back end. The password is stored hashed; the e-mail is compared without regard to case; a body field `role` is refused with 400.

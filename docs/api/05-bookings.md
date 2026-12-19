@@ -282,7 +282,7 @@ Content-Type: application/json
 
 ## PATCH /api/bookings/:id
 
-Who may call it: admin. Changes the date and the slots of a booking that is `Chờ cọc 30%` or `Đã đặt lịch`. The clash check runs again at the new time (the booking's own old time does not count), and the booking's jobs move with it.
+Who may call it: admin. Changes the date and the slots of a booking that is `Chờ cọc 30%` or `Đã đặt lịch`. The clash check runs again at the new time (the booking's own old time does not count), and the booking's jobs move with it. If its deposit is paid, the reminders that were not sent yet are made again for the new times (`07-reminders.md`).
 
 Body: `date` (string, `YYYY-MM-DD`) and `slots` (array of time slots, 1 to 4), both required. The jobs follow the slots in order: each job keeps its id and its status and takes the time, the person and the room of the slot at the same position; when there are fewer slots the last jobs are removed, and when there are more, new jobs (`Chưa bắt đầu`) are added. Any other field gets `400`.
 
@@ -346,7 +346,7 @@ Content-Type: application/json
 
 ## POST /api/bookings/:id/cancel
 
-Who may call it: admin. No body. Cancels a booking that is `Chờ cọc 30%` or `Đã đặt lịch`. The prototype does not move money: a refund is outside this contract.
+Who may call it: admin. No body. Cancels a booking that is `Chờ cọc 30%` or `Đã đặt lịch`. The prototype does not move money: a refund is outside this contract. The reminders that were not sent yet are removed, so a cancelled booking gets no e-mail (`07-reminders.md`).
 
 | Status | When | Body |
 |---|---|---|
@@ -463,3 +463,4 @@ Content-Type: application/json
 - 2026-11-30: first version.
 - 2026-12-13 (PA#4): said how the money is worked out and that amounts, status and customer are refused in `POST /api/bookings`; said how the jobs follow the slots in `PATCH /api/bookings/:id`.
 - 2026-12-13 (PA#4): the file works on a fresh seed: the examples under *Setup of the examples* create the agreed conversation `c-1001` that the booking examples need.
+- 2026-12-15 (PA#4, slice 7): `PATCH` makes the unsent reminders again for the new times; `cancel` removes the unsent reminders.
