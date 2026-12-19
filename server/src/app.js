@@ -12,6 +12,7 @@ import { galleryRoutes } from './routes/gallery.js';
 import { jobRoutes } from './routes/jobs.js';
 import { paymentRoutes } from './routes/payments.js';
 import { scheduleRoutes } from './routes/schedule.js';
+import { settingsRoutes } from './routes/settings.js';
 import { createClock } from './time.js';
 
 // Builds the Express app. `deps` carries what routes need: the database pool, the JWT key and the
@@ -37,7 +38,8 @@ export function createApp(deps = {}) {
   app.use('/api', paymentRoutes({ pool, authenticate: auth, vnpay }));
   app.use('/api/jobs', jobRoutes({ pool, authenticate: auth }));
   app.use('/api', scheduleRoutes({ pool, authenticate: auth }));
-  app.use('/api/admins', adminRoutes({ pool, authenticate: auth }));
+  app.use('/api/admins', adminRoutes({ pool, authenticate: auth, clock }));
+  app.use('/api/settings', settingsRoutes({ pool, authenticate: auth }));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

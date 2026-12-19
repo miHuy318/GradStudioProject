@@ -142,6 +142,7 @@ create table reminders (
   booking_id text not null references bookings (id),
   customer_id text not null references users (id),
   label text not null,
+  place text,                      -- where, for the e-mail; null for the seeded payment reminder
   send_at timestamptz not null,
   channels jsonb not null,
   email_status text not null

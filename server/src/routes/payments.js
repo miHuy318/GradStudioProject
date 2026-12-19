@@ -3,7 +3,8 @@ import { requireRole } from '../auth.js';
 import { HttpError, forbidden, notFound } from '../errors.js';
 import { withTransaction } from '../db/tx.js';
 import { checkSchedule, loadContext } from '../schedule.js';
-import { toIso, formatDate } from '../time.js';
+import { toIso } from '../time.js';
+import { makeReminders, readLeadHours } from '../reminders/make.js';
 import { ID_PATTERN, checkBody } from '../validate.js';
 import { buildPaymentUrl, fromTxnRef, isPaid, toTxnRef, verifyReturn } from '../payments/vnpay.js';
 
@@ -88,7 +89,7 @@ export function paymentRoutes({ pool, authenticate, vnpay }) {
     if (!params) throw new HttpError(400, 'invalid_signature', 'Chữ ký của kết quả thanh toán không hợp lệ.');
 
     const ctx = await loadContext(pool);
-    const lead = Number((await pool.query("select value from settings where key = 'reminderLeadHours'")).rows[0]?.value ?? 24);
+    const lead = await readLeadHours(pool);
 
     const outcome = await withTransaction(pool, async (db) => {
       const id = fromTxnRef(params.vnp_TxnRef);
@@ -132,17 +133,7 @@ export function paymentRoutes({ pool, authenticate, vnpay }) {
         return { payment, booking: { ...b, remaining_paid: true } };
       }
       await db.query("update bookings set deposit_paid = true, status = 'Đã đặt lịch' where id = $1", [b.id]);
-      for (const s of b.slots) {
-        const label =
-          s.kind === 'shoot'
-            ? `Nhắc lịch chụp: ${b.shoot_type}, ${s.start} ngày ${formatDate(b.date)}, ${ctx.rooms.get(s.roomId)?.name ?? ''}.`
-            : `Nhắc lịch makeup với ${ctx.staff.get(s.staffId)?.name ?? ''}, ${s.start} ngày ${formatDate(b.date)}.`;
-        const sendAt = new Date(new Date(`${b.date}T${s.start}:00+07:00`).getTime() - lead * 3600 * 1000);
-        await db.query(
-          "insert into reminders (id, booking_id, customer_id, label, send_at, channels, email_status) values ('r-' || nextval('reminder_seq'), $1, $2, $3, $4, $5, 'Chờ gửi')",
-          [b.id, b.customer_id, label, sendAt.toISOString(), JSON.stringify(['email', 'app'])],
-        );
-      }
+      await makeReminders(db, b, ctx, lead);
       return { payment, booking: { ...b, deposit_paid: true, status: 'Đã đặt lịch' } };
     });
     if (outcome.refusal) throw outcome.refusal;

@@ -3,6 +3,7 @@ import { requireRole } from '../auth.js';
 import { HttpError, forbidden, notFound } from '../errors.js';
 import { withTransaction } from '../db/tx.js';
 import { checkSchedule, loadContext, normalizeSlots, validateBookingId, validateSlots } from '../schedule.js';
+import { dropUnsent, makeReminders, readLeadHours } from '../reminders/make.js';
 import { isRealDate } from '../time.js';
 import { ID_PATTERN, checkBody, isId } from '../validate.js';
 
@@ -142,7 +143,7 @@ export function bookingRoutes({ pool, authenticate }) {
     const slots = normalizeSlots(body.slots);
 
     await withTransaction(pool, async (db) => {
-      const found = await db.query('select id, status from bookings where id = $1 for update', [req.params.id]);
+      const found = await db.query('select id, status, customer_id, shoot_type, deposit_paid from bookings where id = $1 for update', [req.params.id]);
       if (!found.rows[0]) throw notFound(NOT_FOUND);
       if (!HOLDING.includes(found.rows[0].status)) {
         throw new HttpError(409, 'invalid_state', 'Booking đã hoàn thành hoặc đã hủy nên không đổi lịch được.');
@@ -152,6 +153,11 @@ export function bookingRoutes({ pool, authenticate }) {
       if (check.clash) throw new HttpError(409, 'schedule_clash', check.message);
 
       await db.query('update bookings set date = $2, slots = $3 where id = $1', [req.params.id, body.date, JSON.stringify(slots)]);
+      // R9: the reminders that were not sent are made again for the new times (once the deposit is paid).
+      if (found.rows[0].deposit_paid) {
+        await dropUnsent(db, req.params.id);
+        await makeReminders(db, { ...found.rows[0], date: body.date, slots }, ctx, await readLeadHours(db));
+      }
       // The jobs follow the slots in order: same id and status, new time, person and room.
       const jobs = (await db.query("select id from jobs where booking_id = $1 order by split_part(id, '-', 2)::int", [req.params.id])).rows;
       for (let i = 0; i < slots.length; i += 1) {
@@ -181,6 +187,7 @@ export function bookingRoutes({ pool, authenticate }) {
       if (b.status === 'Hoàn thành') throw new HttpError(409, 'invalid_state', 'Booking đã hoàn thành nên không hủy được.');
       // Only a booking with its deposit paid holds a time (R1), so setting the status frees it.
       await db.query("update bookings set status = 'Đã hủy' where id = $1", [req.params.id]);
+      await dropUnsent(db, req.params.id); // R9: a cancelled booking gets no reminder e-mail
       await db.query('delete from jobs where booking_id = $1', [req.params.id]);
     });
     res.json(await detail(pool, req.params.id, req.auth));

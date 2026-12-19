@@ -247,3 +247,14 @@ Tool: Claude
 Asked for: Update the contract for the new feature. Then create test cases for Reminder (mail), admin accounts and settings.
 Kept: All new test cases and changes to the contract
 Test: Now up to 136 tests.
+Changes : It was actually 146 tests, due to a missing file, the extra tests was ignored and not counted.
+
+### 2026-12-19 : Slice 7B, Implement the Reminder (mail), admin accounts and settings.
+Tool: Claude
+Asked for: From the test cases and contract implement reminder (the mail process), admin accounts and settings.
+Kept : New `src/reminders` and update to route, core root file
+Changed : Assistance add moving and cancelling to the reminders, no contract specify this but without it, changes to the booking will email the old times.
+Rejected : A npm test for just the email feature suggest by the Assistance. I rejected it since its use case not worth it for it effectiveness. Or simply `npm test` is just more general and faster. the ones that assistance suggest took 3 minutes every tests just for 1 features.
+Reason : This comit change a lot of core code for backend due to reminder required others function to activate.
+Test: `npm test` show all 146 tests passed.
+

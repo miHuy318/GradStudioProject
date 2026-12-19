@@ -45,3 +45,22 @@ export function readVnpay() {
 export function readUploadDir() {
   return path.resolve(process.env.UPLOAD_DIR || './uploads');
 }
+
+// The mail server for the reminder e-mails. Null when SMTP_HOST is not set: nothing is sent, and
+// the reminders stay `Chờ gửi`.
+export function readSmtp() {
+  if (!process.env.SMTP_HOST) return null;
+  return {
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT) || 1025,
+    user: process.env.SMTP_USER || '',
+    pass: process.env.SMTP_PASS || '',
+    from: process.env.MAIL_FROM || 'GradStudio <no-reply@gradstudio.test>',
+  };
+}
+
+// How often the in-server scheduler looks for reminders that are due, in milliseconds.
+export function readReminderIntervalMs() {
+  const s = Number(process.env.REMINDER_INTERVAL_SECONDS);
+  return (Number.isInteger(s) && s > 0 ? s : 60) * 1000;
+}
