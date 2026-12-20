@@ -264,3 +264,9 @@ Asked for: A check to security, avoiding "falling for the oldest trick in the bo
 Kept : Single new test cases.
 Tests: Now up to 156 test cases
 
+### 2026-12-21 : Slice 8B, Improve routing and update S1-S4 for security.
+Tool: Claude
+Asked for: based on the above test cases, update route that may be unsafe, also changes the BACKEND.md to reflect this.
+Kept : Changes to routes and a new script.
+Changes : the `server/src/script` changes to `server/src/scripts`. Since the security test cases use it. At first this was a personal script file so naming was missing an `s` now fixed.
+Test : All test 156 passed.

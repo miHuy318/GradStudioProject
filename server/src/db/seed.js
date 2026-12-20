@@ -7,6 +7,8 @@ const readJson = (name) => JSON.parse(fs.readFileSync(here(`./data/${name}`), 'u
 
 // Inserts rows: insert(client, 'table', ['col', ...], rows) where each row is an array of values.
 async function insert(client, table, columns, rows) {
+  // The names come from this file, never from a request; they are still checked before they go in a statement.
+  if (![table, ...columns].every((n) => /^[a-z_]+$/.test(n))) throw new Error('seed: a table or column name is not plain');
   const marks = columns.map((_, i) => `$${i + 1}`).join(', ');
   const text = `insert into ${table} (${columns.join(', ')}) values (${marks})`;
   for (const row of rows) await client.query(text, row);

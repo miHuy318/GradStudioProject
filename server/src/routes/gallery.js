@@ -38,6 +38,10 @@ function titleOf(original) {
   return name.split(/[\\/]/).pop().trim().slice(0, 100) || 'anh';
 }
 
+// Fixed statements: the only thing in them that changes is the $1 placeholder.
+const FIND = 'select b.id, b.customer_id, b.status, b.previews, b.selection, b.final_link, b.deposit_paid, b.remaining_paid, b.conversation_id, p.max_photos from bookings b join packages p on p.id = b.package_id where b.id = $1';
+const FIND_LOCKED = [FIND, 'for update of b'].join(' ');
+
 const fileError = (message) => new HttpError(400, 'validation_failed', 'Dữ liệu chưa hợp lệ.', { file: message });
 
 export function galleryRoutes({ pool, authenticate, uploadDir }) {
@@ -52,12 +56,10 @@ export function galleryRoutes({ pool, authenticate, uploadDir }) {
   const hasJob = async (db, bookingId, userId) => (await db.query('select 1 from jobs where booking_id = $1 and staff_id = $2 limit 1', [bookingId, userId])).rows.length > 0;
 
   const router = Router();
-  const find = async (db, id, lock = '') => {
+  const find = async (db, id, lock = false) => {
     if (!ID_PATTERN.test(id)) return undefined;
-    const { rows } = await db.query(
-      `select b.id, b.customer_id, b.status, b.previews, b.selection, b.final_link, b.deposit_paid, b.remaining_paid, b.conversation_id, p.max_photos from bookings b join packages p on p.id = b.package_id where b.id = $1 ${lock}`,
-      [id],
-    );
+    const sql = lock ? FIND_LOCKED : FIND;
+    const { rows } = await db.query(sql, [id]);
     return rows[0];
   };
   // Who may look at a booking's photos: its customer, staff with a job on it, an admin.
@@ -111,9 +113,10 @@ export function galleryRoutes({ pool, authenticate, uploadDir }) {
     await writeFile(path.join(uploadDir, name), req.file.buffer, { flag: 'wx' });
     try {
       const out = await withTransaction(pool, async (db) => {
-        const row = await find(db, req.params.id, 'for update of b');
+        const row = await find(db, req.params.id, true);
         if (row.status === 'Hoàn thành') throw new HttpError(409, 'invalid_state', 'Booking đã hoàn thành nên không thêm ảnh xem trước được.');
-        const id = `ph-${(await db.query("select nextval('photo_seq') as n")).rows[0].n}`;
+        const next = await db.query("select nextval('photo_seq') as n");
+        const id = `ph-${next.rows[0].n}`;
         const url = `/api/bookings/${row.id}/previews/${id}/file`;
         const title = titleOf(req.file.originalname);
         const previews = [...row.previews, { id, title, url, file: name, type: kind.type }];
@@ -142,7 +145,7 @@ export function galleryRoutes({ pool, authenticate, uploadDir }) {
       },
     });
     const b = await withTransaction(pool, async (db) => {
-      const row = await find(db, req.params.id, 'for update of b');
+      const row = await find(db, req.params.id, true);
       if (FINISHED.includes(row.status)) throw new HttpError(409, 'invalid_state', 'Booking đã hoàn thành hoặc đã hủy nên không đổi lựa chọn ảnh được.');
       await db.query('update bookings set selection = $2 where id = $1', [row.id, JSON.stringify(photoIds)]);
       return { ...row, selection: photoIds };
@@ -153,7 +156,7 @@ export function galleryRoutes({ pool, authenticate, uploadDir }) {
   // R6: "Nhận ảnh" completes the booking, and only when everything before it has happened.
   router.post('/:id/receive', authenticate, requireRole(ONLY_CUSTOMER_RECEIVE, 'customer'), async (req, res) => {
     const out = await withTransaction(pool, async (db) => {
-      const b = await find(db, req.params.id, 'for update of b');
+      const b = await find(db, req.params.id, true);
       if (!b) throw notFound(NOT_FOUND);
       ofCustomer(b, req.auth.id, ONLY_CUSTOMER_RECEIVE);
       if (b.status === 'Hoàn thành') throw new HttpError(409, 'invalid_state', 'Bạn đã nhận ảnh của booking này rồi.');

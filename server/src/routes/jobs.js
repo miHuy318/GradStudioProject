@@ -11,6 +11,10 @@ const STATUSES = ['Chưa bắt đầu', 'Đang thực hiện', 'Hoàn thành'];
 const SELECT =
   'select j.id, j.booking_id, j.kind, j.status, j.date, j.start_time, j.end_time, j.staff_id, j.room_id, r.name as room_name, s.name as staff_name, u.name as customer_name, b.shoot_type, p.name as package_name, jsonb_array_length(b.previews) as preview_count from jobs j join bookings b on b.id = j.booking_id join users u on u.id = b.customer_id join users s on s.id = j.staff_id join packages p on p.id = b.package_id left join rooms r on r.id = j.room_id';
 
+// Fixed statements: the only things in them that change are the $1 placeholders.
+const BY_ID = [SELECT, 'where j.id = $1'].join(' ');
+const OWN_OR_ALL = [SELECT, "where ($1::text is null or j.staff_id = $1) order by j.date, j.start_time, split_part(j.id, '-', 2)::int"].join(' ');
+
 const item = (j) => ({
   id: j.id,
   bookingId: j.booking_id,
@@ -27,7 +31,7 @@ const item = (j) => ({
 const full = (j) => ({ ...item(j), staff: { id: j.staff_id, name: j.staff_name }, packageName: j.package_name, previewCount: j.preview_count });
 
 async function getRow(db, id) {
-  const { rows } = await db.query(`${SELECT} where j.id = $1`, [id]);
+  const { rows } = await db.query(BY_ID, [id]);
   return rows[0];
 }
 
@@ -37,7 +41,7 @@ export function jobRoutes({ pool, authenticate }) {
 
   router.get('/', authenticate, requireRole('Bạn không có quyền xem danh sách công việc.', 'staff', 'admin'), async (req, res) => {
     const { rows } = await pool.query(
-      `${SELECT} where ($1::text is null or j.staff_id = $1) order by j.date, j.start_time, split_part(j.id, '-', 2)::int`,
+      OWN_OR_ALL,
       [req.auth.role === 'staff' ? req.auth.id : null],
     );
     res.json(rows.map(item));

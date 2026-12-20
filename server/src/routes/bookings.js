@@ -28,8 +28,12 @@ const listItem = (b) => ({
 const SELECT =
   'select b.id, b.conversation_id, b.customer_id, b.package_id, b.shoot_type, b.date, b.slots, b.extra_ids, b.status, b.price, b.deposit_paid, b.remaining_paid, b.final_link, u.name as customer_name, p.name as package_name from bookings b join users u on u.id = b.customer_id join packages p on p.id = b.package_id';
 
+// Fixed statements: the only things in them that change are the $1 placeholders.
+const BY_ID = [SELECT, 'where b.id = $1'].join(' ');
+const OWN_OR_ALL = [SELECT, "where ($1::text is null or b.customer_id = $1) order by substring(b.id from '[0-9]+$')::bigint desc, b.id desc"].join(' ');
+
 async function getRow(db, id) {
-  const { rows } = await db.query(`${SELECT} where b.id = $1`, [id]);
+  const { rows } = await db.query(BY_ID, [id]);
   return rows[0];
 }
 
@@ -77,7 +81,7 @@ export function bookingRoutes({ pool, authenticate }) {
 
   router.get('/', authenticate, requireRole('Bạn không có quyền xem danh sách booking.', 'customer', 'admin'), async (req, res) => {
     const { rows } = await pool.query(
-      `${SELECT} where ($1::text is null or b.customer_id = $1) order by substring(b.id from '[0-9]+$')::bigint desc, b.id desc`,
+      OWN_OR_ALL,
       [req.auth.role === 'customer' ? req.auth.id : null],
     );
     res.json(rows.map(listItem));
