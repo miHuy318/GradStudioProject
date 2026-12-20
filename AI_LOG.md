@@ -258,3 +258,9 @@ Rejected : A npm test for just the email feature suggest by the Assistance. I re
 Reason : This comit change a lot of core code for backend due to reminder required others function to activate.
 Test: `npm test` show all 146 tests passed.
 
+### 2026-12-21 : Slice 8A, Security backend test cases.
+Tool: Claude
+Asked for: A check to security, avoiding "falling for the oldest trick in the book" codes.
+Kept : Single new test cases.
+Tests: Now up to 156 test cases
+
