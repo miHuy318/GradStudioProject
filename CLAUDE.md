@@ -1,126 +1,86 @@
-# CLAUDE.md: GradStudio PA#3 (CSC13008)
+# CLAUDE.md: GradStudio PA#4 (CSC13008)
 
 Rules file for every assistant and every team member. Read it before changing anything.
 
-The PA#2 static pages (`index.html`, `admin.html`, `bookings.html`, `style.css` at the repository root) are finished. Do not edit them and do not re-render them as the React app. Reuse only the look (the tokens in `style.css`).
+The PA#2 static pages and the PA#3 React app are finished. PA#4 adds the real server (`server/`) behind the same contract. The PA#2 and PA#3 rules for the front end are kept at the end of this file.
 
 ## Project
 
-A React front end for the whole GradStudio main flow (steps G1-G11, four roles: customer, admin, staff, superadmin), built against a written API contract and a mock server.
-
 | Location | What it is |
 |---|---|
-| `docs/api/` | The API contract: `README.md` plus one file per resource. This is the thing to follow. |
-| `mock/server.mjs`, `mock/data/` | The mock server. Node built-in modules only, no `npm install`. |
-| `client/` | The React app (Vite). Source in `client/src/`, build in `client/dist/`. |
-| `server/` | The Express API (PA#4). Source in `server/src/`, tests in `server/test/`. See the PA#4 section at the end. |
-| `BACKEND.md` | Team, how to run, demo accounts, data model, rules and checks, uploads, sign-in, payments, decisions, not done. |
+| `docs/api/` | The API contract: `README.md` plus one file per resource. This is the thing the server must serve. |
+| `server/` | The Express server (Node 22, ESM). Source in `server/src/`, tests in `server/test/`, scripts in `server/scripts/`. |
+| `server/src/db/schema.sql`, `server/src/db/seed.js`, `server/src/db/data/` | The schema and the starting data. |
+| `client/` | The React app (Vite). Build in `client/dist/`, committed. |
 | `tools/contract-check.mjs` | The course's contract checker. Do not edit it. |
-| `FRONTEND.md` | Team, how to run, demo accounts, routes, product owner decisions, libraries, not done. |
+| `tools/check-dist.sh`, `tools/pre-zip.sh` | Our checks: `client/dist` matches the source; the list to run before the zip. |
+| `BACKEND.md`, `FRONTEND.md` | Team, how to run, demo accounts, rules and checks, decisions, not done. |
 | `brief.md`, `AI-LOG.md`, `SELF_ASSESSMENT_REPORT.md` | What we gave the assistant, what it got wrong, our own marks. |
+
+## Server stack (decided, do not change without asking)
+
+- Node 22, Express 5, ES modules. PostgreSQL through plain `pg` (no ORM), reached only through `DATABASE_URL`. Developed on PostgreSQL 16.
+- Passwords: `bcryptjs`. Tokens: `jsonwebtoken`, HS256, 8 hours, key from `JWT_SECRET`. Uploads: `multer` (memory storage) plus our own check of the first bytes. Mail: `nodemailer`. Tests: `node:test` with real HTTP requests.
+- **No package with an install script** (the marker runs `npm ci --ignore-scripts`): no native `bcrypt`, `sharp`, `better-sqlite3`, no ORM that downloads an engine.
+- One module reads the environment: `server/src/config.js`. Every variable is in `server/.env.example` with a placeholder, never a real value.
+- Modules: routes in `server/src/routes/`; middleware and helpers at the top of `server/src/` (`auth.js`, `errors.js`, `cors.js`, `validate.js`, `schedule.js`, `time.js`); data access in the route files and `server/src/db/` (`pool.js`, `tx.js`); payments in `server/src/payments/`; reminders in `server/src/reminders/`.
+- The payment gateway (VNPay sandbox) is set up only through `.env`. Nothing about it is written in code.
 
 ## Order of work (never reversed)
 
-1. The contract in `docs/api/` is written and committed.
-2. The mock is written and committed. `node tools/contract-check.mjs --base http://localhost:3001` passes on a freshly started mock.
-3. Only then do screens call the API.
+1. The contract in `docs/api/` is changed first, with a line in that file's `## Changes`, and committed.
+2. The test for the rule or endpoint is written and run. It must fail for the right reason (not because the route does not exist, when a 403 or a 404 is allowed). Then it is committed.
+3. Only then the code that makes it pass, committed on its own.
 
 ## Rules for the assistant
 
-- **Follow `docs/api/`.** Call only endpoints that are in it, with the fields it names.
-- **If an endpoint or a field is missing, stop and say so.** Do not invent it. Do not change the mock or the contract to match your code. The team changes `docs/api/` first (with a line in that file's `## Changes`), then `mock/`, then asks again.
-- **Never edit `docs/api/` or `mock/` unless the request says so.** The team reads `git diff -- docs/api mock` after every request, and a change there that was not asked for is rejected.
-- **Relative paths only:** `/api/...`, never `http://localhost:3001/...`. `client/vite.config.js` forwards `/api` to `http://localhost:3001` in both `server.proxy` and `preview.proxy`.
-- **No data written into components.** Every package, conversation, booking, staff member, photo and reminder on a main-flow screen comes from the API.
-- **Every screen that loads data has three states:** loading, error with a Retry button (loads again without reloading the page), and empty (a message, not a blank area). One request per thing the screen loads; none repeated while waiting.
-- **One auth context** (`AuthProvider`, read through `useAuth`) holds the signed-in user and the token. The token is also kept in `localStorage` (`gradstudio.token`) so a reload or a direct open keeps the user; the user is restored through `GET /api/auth/me`. Signing out clears both. Every request after sign-in sends `Authorization: Bearer <token>`.
-- **The role comes from the user the API returns,** never from the URL, a checkbox or a link.
-- **Routing:** React Router with `BrowserRouter`. Moving between screens is a `<Link>` (`<a href>`) or a form's submit button. An unknown path shows a not-found screen. A protected route, signed out, goes to `/login` and, after sign-in, back to that route. A route of another role shows a "no permission" screen. After an action (sending a message, creating a booking, paying) the screen updates from the API's answer, without a page reload.
-- **Forms:** every input has a visible `<label>`. Validate before sending, using what the contract requires (required, type, limits). After the first try show one message per field, next to it and tied to it (`aria-describedby`), so `Tab` reaches the message with the field. A `400` from the API shows its field messages on the matching fields. What the user typed stays after an error. The submit button is disabled while a request is out (no double submit). A file input checks type and size against the contract's limits before sending.
-- **Stack:** React, Vite, React Router, plain CSS (tokens from `style.css`). No form library (small own helper), no data library (own `useApi` hook), no CSS framework, no Next.js, no Remix. **No new dependency without asking the team.** Every library is listed in `FRONTEND.md`.
-- **The mock:** Node built-ins only. `MOCK_MODE` is `normal` (about 150 ms), `slow` (2 s), `error` (`500` with our error shape, for every request except sign-in) or `empty` (every list in an answer is `[]`, including a list inside an object). It starts from `mock/data/`, keeps changes in memory, and prints one line per request: method, path, status. Tokens look like `token-<user id>` and must still work after the mock restarts.
-
-## Semantic and responsive rules (from PA#2, still apply)
-
-- Usable at 360, 768 and 1280 px with no horizontal scroll and nothing cut off. Mobile first; breakpoints `min-width: 768px` and `min-width: 1280px`.
-- Landmarks on every screen: `header`, `nav`, `main`, `footer`. One `<h1>` per screen, no skipped heading level.
-- Actions are `<button>`, moving is `<a href>` (`<Link>`). No `<div>` or `<span>` acting as a button or a link.
-- Buttons and standalone links at least 44 px tall at 360 px. Body text 16 px or larger, contrast 4.5:1.
-- Spacing only from the `--space-*` scale, colours only from the tokens. No `!important`, no fixed widths, no `overflow-x: hidden`.
-- A clash or a status is said in words, never by colour or hatching alone.
-- No photos of real people: illustrations or initials only. Sample photos are local SVG files in `client/public/samples/`, named by the API's answers.
-- Everything must work with no network: no CDN, no web font, no external image.
-
-## Content rules (one story on every screen)
-
-- Customer Linh, Admin Thảo, make-up artist Mai, photographer Tuấn, Phòng B.
-- Linh asks for a graduation shoot with make-up on Saturday 24/10/2026 at 09:00. Mai is busy 08:00-12:00, so the studio proposes make-up 13:00-14:00 with Mai and the shoot 14:00-16:00 with Tuấn in Phòng B. Linh agrees in chat. Admin Thảo creates booking `GS-1024`, package Gói Tốt nghiệp Premium (2 giờ, 30 ảnh chỉnh), shoot type Tốt nghiệp cá nhân.
-- Price 1.800.000đ, deposit 30% 540.000đ, remainder 70% 1.260.000đ. Services: Kỷ yếu lớp (từ 350.000đ/người), Tốt nghiệp (từ 1.800.000đ), Chân dung/CV (từ 690.000đ).
-- Status names, exactly. Conversations: `Chưa trả lời`, `Đang tư vấn`, `Đã chốt lịch`, `Hoàn thành`. Bookings: `Chờ cọc 30%`, `Đã đặt lịch`, `Hoàn thành`, `Đã hủy` (cancelled by the admin, decision D7 in `FRONTEND.md`).
-- Button and link names the marker looks for, exactly: `Tạo booking`, `Thanh toán cọc 30%`, `Nhận ảnh`.
-- The slot is held only after the deposit succeeds and the resources are re-checked. Never say the studio holds the slot at the "agree" step.
-- Screen text is Vietnamese. Documentation files are English.
-
-## Fix these (PA#3 reading of the brief's list)
-
-- No demo controls. Changing role is signing out and signing in as someone else, never a link.
-- No action that leads nowhere. A disabled button is allowed only where the flow itself disables it (`Tạo booking` before the customer agrees), with the reason on screen.
-- A screen shows the current state from the API, and every route opened directly after sign-in shows it.
-- Also still forbidden: photos of real people, a chat box covering the page at 360 px, a form or calendar label cut off, the early promise to hold the slot, wrong status names, things that lead nowhere, a second story.
+- **Follow `docs/api/`.** Same paths, status codes and field names. The error shape is the contract's one shape for every refusal (400, 401, 403, 404, 409, 503), with a message for the field that is wrong.
+- **Never change a test, the contract or the seed to make something pass.** If the code and a test disagree, stop and say which one you think is wrong and why. The team decides. A test that was really wrong is fixed in its own commit with its own `AI-LOG.md` entry, and it stays as strict as before.
+- **Read `git diff -- server/test docs/api server/src/db/data` after every request.** A change there that was not asked for is rejected.
+- Rules R1-R9 and flaws S1-S5 are in `BACKEND.md` section 5, each with the file that enforces it and the test that proves it. A new rule gets its row there.
+- **The role comes from the verified token only,** never from a body, a query or a header. A record is looked up, then checked against the caller (404, then 403). Lists are filtered by the caller.
+- **Never trust an unsigned payment result.** Amounts, statuses, prices and customers are worked out by the server; a body field for one of them is refused (400).
+- Every request body is validated: missing field, wrong type, out of limits gives 400 with a message for that field; an unknown field is refused, never stored; broken JSON gives 400, not 500; a missing id gives 404.
+- An error answer never carries a stack, SQL, a file path or a connection string. The reason goes to the server log only.
+- **No new dependency without asking the team.** Every library is in `BACKEND.md` or `FRONTEND.md`.
+- When you create a file, say where it goes in the repository. Send only the files that changed.
 
 ## Never
 
-- Data written into a component, or an array/file of the app's own standing in for the API.
-- An endpoint that is not in `docs/api/`.
-- `http://localhost:3001/...` or any absolute URL in the client.
-- Role read from the URL or a checkbox.
-- `<a href="#">`, a missing route, navigation through `onClick` + `window.location`.
-- Changing `docs/api/`, `mock/` or `tools/` to make the code pass.
-- A dependency nobody asked for. A second CSS source from outside.
-- Secrets or real personal data in prompts or files.
+- Commit `.env`, `marking.env`, a connection string with a password, a JWT key, a gateway secret or a token. `.env.example` has placeholders only.
+- `process.env.JWT_SECRET || 'something'`, or any fallback for a secret. Without `JWT_SECRET` the server stops with a message.
+- `cors()` with no options, `Access-Control-Allow-Origin: *`, or the request's origin echoed back. The only origin ever allowed is `CORS_ORIGIN`, and with it unset nobody is.
+- A query built from strings (`${}` or `+` in an argument of `.query(`). Parameters (`$1`, `$2`) only.
+- A password stored as text, or a role taken from the body.
+- Editing a test so that it passes; `.skip`, `.only` or `todo` in a test.
+- Changing `docs/api/`, `tools/contract-check.mjs` or the seed to make the code pass.
+- Storing an upload under the name the user gave, or trusting its `Content-Type`.
+- A stack, SQL or file path in an answer.
+- A package with an install script.
 
 ## Definition of done (run before every commit)
 
-1. `node mock/server.mjs` in one terminal; `node tools/contract-check.mjs --base http://localhost:3001` on a freshly started mock: no FAIL.
-2. In `client/`: `npm run build` succeeds; `npx vite preview` serves the build.
-3. Sign in as each demo account (`FRONTEND.md`) and open every route of the *Routes* table directly, at 360, 768 and 1280 px.
-4. Restart the mock with `MOCK_MODE=slow`, `error` and `empty`, and open the data screens: loading, error + Retry, empty message. Back in `normal`, Retry loads the data.
-5. The two Console lines of PA#2 print `false` and `[]` at each width; the W3C checker has 0 errors on the rendered HTML.
-6. `git diff -- docs/api mock` shows only what was asked for, and each change has its line in `## Changes`.
+1. In `server/`: `npm ci --ignore-scripts`, then `npm test` on an empty database: no failure, no `.skip`/`.only`/`todo`.
+2. `npm run seed` then `npm start`; `bash server/scripts/check-contract.sh`: every file of `docs/api/` passes on its own, on a fresh seed.
+3. The checks of `BACKEND.md` section 5 for the rule or flaw just changed.
+4. `git diff -- server/test docs/api server/src/db/data` shows only what was asked for.
+5. `bash server/scripts/scan-history.sh` prints `history is clean`; `git status` shows no `.env`.
+6. For a change in `client/`: `npm run build`, then `bash tools/check-dist.sh` says `client/dist` is current.
 
 ## Workflow
 
 - One slice per request. Commit before every request to the assistant, so each of its changes is its own diff.
-- Commit order: contract, then mock, then front-end code; at least one commit per step or group of steps; each message says what changed.
-- Add an `AI-LOG.md` entry under `## PA#3` for every slice, including what the assistant got wrong and which check caught it.
-- Send only the files that changed, and say where each one goes in the repository.
+- Commit order: contract, then tests (red), then code. One commit per rule or resource; each message says what changed.
+- Add an `AI-LOG.md` entry under `## PA#4` for every slice, with what the assistant got wrong and the check that caught it.
 
-## PA#4: the Express server (`server/`)
+## Front end rules (PA#2 and PA#3, still apply to `client/`)
 
-Everything above still holds for `client/`. This section is the rules for `server/`.
-
-**Stack.** Node 22, Express 5 (ES modules), PostgreSQL through `pg` (plain parameterised queries, no ORM), `bcryptjs`, `jsonwebtoken`, `multer`, `nodemailer`, `node:test` for tests. Database: PostgreSQL, found only through `DATABASE_URL`. Variables: exactly those in `server/.env.example`. **No package with an install script may be added** (the marker runs `npm ci --ignore-scripts`): no native `bcrypt`, `sharp`, `better-sqlite3`, no ORM that downloads an engine. A new dependency needs the team's yes first.
-
-**Constraints the assistant must follow.**
-- Implement `docs/api/` exactly: every endpoint, status code and field name of its examples, with `400` and a message per field on bad input, `404` for a missing id or path, one error shape, no stack trace in any answer.
-- Rules R1-R9 and flaws S1-S5 of the PA#4 rubric are enforced **by the server**, for a request sent straight to the API. Hiding a button is not enforcing a rule.
-- The role comes from the verified token, never from the body. The price, deposit and remainder come from the package, never from the request.
-
-**Order of work for every rule (never reversed).**
-1. Change `docs/api/` first if the behaviour changes, with a line in that file's `## Changes`. Commit.
-2. Write the test, named with the rule id (`R3 deposit amount comes from the package`), sending real HTTP requests. Run it, see it fail for the right reason. Commit.
-3. Only then write the code. Run the tests. Commit.
-4. After every assistant request read `git diff -- server/test docs/api server/src/db`. A change there that was not asked for is rejected.
-
-**Never.**
-- Change a test, the contract or the seed to make something pass. Stop and say so instead.
-- `.skip`, `.only`, `todo` in a test; a test that passes only because its assertion was weakened.
-- Commit `.env`, `marking.env`, a connection string with a password, a JWT key, a gateway secret. No fallback like `process.env.JWT_SECRET || 'secret'`: without `JWT_SECRET` the server stops with a message.
-- `cors()` with no options, or `Access-Control-Allow-Origin: *`, or echoing the request's origin.
-- A query built from strings (template literal or `+`). Request data goes in parameters; a sort or filter field name is checked against a list.
-- `jwt.decode` where `jwt.verify` is needed; accepting `alg: none`; a password stored as text.
-- Trusting the type, name or declared content type of an upload. Check the first bytes and the size; store under a name the server makes up, inside `UPLOAD_DIR`; serve with an image content type.
-- Trusting a payment result that is not signed (`status=success` in a URL).
-- A stack trace, SQL text or a file path in an answer.
-
-**Done is checked like this.** In `server/`: `npm ci --ignore-scripts`; `npm run seed` on an empty database and again on a seeded one gives the same state; `npm start` answers within 30 s; `npm test` passes offline within 5 minutes; every example of `docs/api/` and every check of `BACKEND.md` is sent to a freshly seeded server (`node tools/contract-check.mjs --base http://localhost:3001`); the server started without `JWT_SECRET` stops with a message; `git diff -- server/test` shows only tests that were asked for.
+- Follow `docs/api/`; relative paths only (`/api/...`, never `http://localhost:3001/...`); no data written into components; React, Vite, React Router, plain CSS with the PA#2 tokens; no form library, no data library, no CSS framework.
+- Every screen that loads data has loading, an error with a Retry button (one per screen) and an empty message. One auth context holds the user and the token (`gradstudio.token` in `localStorage`); every request sends `Authorization: Bearer`; a 401 clears the token and the login page says the session ended.
+- Photos that need the token are fetched with it and shown from a blob (`AuthImage`); a plain `<img src>` cannot send it.
+- Forms: visible label, one message per field tied to the field, API 400 messages on the matching fields, typed values kept, no double submit, file type and size checked before sending.
+- Usable at 360, 768 and 1280 px with no sideways scroll; landmarks; one `<h1>`; buttons for actions, links for moving; 44 px tap targets; contrast 4.5:1; spacing from the `--space-*` scale; no `!important`, no fixed widths, no `overflow-x: hidden`.
+- Every change of role is signing out and in; no demo controls. A clash or a status is said in words.
+- No photos of real people. Nothing needs the network except `/api`: no CDN, no web font.
+- Content: customer Linh, admin Thảo, make-up artist Mai, photographer Tuấn, Phòng B; booking `GS-1024` (Gói Tốt nghiệp Premium, 1.800.000đ, deposit 540.000đ, remainder 1.260.000đ) on 24/10/2026; exact status names; the buttons `Tạo booking`, `Thanh toán cọc 30%`, `Nhận ảnh`; the slot is held only after the deposit succeeds.
+- `client/dist/` is rebuilt as the very last step before the zip and checked with `bash tools/check-dist.sh`.

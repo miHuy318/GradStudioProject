@@ -275,7 +275,25 @@ Test : All test 156 passed.
 Changed: when preparing go to slice 9, I notice in the `./client/main.jsx` import `./App.jsx` but it actually named `app.js` which refuse to build on Linux but build and run normal in MacOS which I currently using. 
 Decision : It now import `./app.jsx` instead.
 
-### 2026-12-12 : Slice 9, Update FRONTEND to use the BACKEND
+### 2026-12-22 : Slice 9, Update FRONTEND to use the BACKEND
 Tool: Claude
 Asked for: Update the FrontEnd to use the newly make Backend codebase. While at its, rebuild the `client/dist` as instructed based on feedback.
 Kept: All update and new files to `client` and update the FRONTEND.md.
+
+### 2026-12-22 : Cleanup from previous iteration.
+Tool: do it by self.
+Action: 
+- Removed all the prototype html that in the root folder.
+- Removed brief.md since it similar to CLAUDE.md or something like that.
+- Removed the `checks` folder since it belong to an iteration that is finishes.
+
+### 2026-12-22 : Slice 10, Update main contract and prepare to handle in.
+Tool: Claude
+Asked for: Update `CLAUDE.md`, `BACKEND.md`, `FRONTEND.md` nd create new `brief.md` base on the progress of this project
+Kept: All update to those files and `brief.md`.
+
+### 2026-12-22 : PA04 SELF_ASSESSMENT.md
+The report is now for PA04 (replace them from PA03)
+- Also removed `./screenshots`, `style.css` which the previous cleanup didn't. `./mock` is kept. (mainly to make the project file lighter)
+- Rename certain files.
+- The script `pre-zip.sh` still WIP, avoid using.

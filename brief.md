@@ -1,73 +1,103 @@
-# brief.md: what was given to the assistant (PA#3)
+# brief.md: what was given to the assistant (PA#4)
 
-Prompts are pasted in the order they were sent. This file replaces the PA#2 one, which stays in the git history.
+This file replaces the PA#3 one, which stays in the git history. The prompts are pasted as they were sent, in the order sent, with my spelling. The assistant was Claude, in one long chat, one slice per request. Attachments are named in brackets. The assistant also read `CLAUDE.md` at the repository root; its PA#4 version (server stack, never list, order of work, definition of done) was written in Slice 10, so before that the constraints reached the assistant through the PA#4 rubric attached to Prompt 1 and through my prompts below.
 
----
-
-## Prompt 1: first request (2026-11-30)
-
-The following assignment is continue from last time. We will also append our AI_LOG too but replace the assessment report later. Read and give me summary also plan each part to each slice
-
-(Attached: the PA#3 rubric, the contract-check README and script. The GradStudio final project brief and the PA#2 files are the same as last time.)
+What the attached rubric handed over (it is the source of truth for PA#4): the contract in `docs/api/`, the rules R1-R9, the five flaws S1-S5, the database (PostgreSQL), the demo accounts, `.env.example` and its variables, `npm ci --ignore-scripts` (so no package with an install script), `npm test` on an empty database, a fresh seed before each contract file, the repository layout and `BACKEND.md`.
 
 ---
 
-## Prompt 2: answers to the plan's questions (2026-11-30)
+## Prompt 1: the new assignment
 
-1. There is discussion but look for the details is going to be definitely tiresome so we must record our own.
-2. No just let TBD, remind me of any TBD part before finishing.
-3. Okay look fine to me.
+(Attached: the PA#4 rubric, `PA4-rubric-express-back-end.pdf`.)
 
-If you create new file please cite it location too. We also will updating AI_LOG.md for every slice.
+> New assignment. Read and give summary, also plan the slice.
+
+## Prompt 2: my answers to the plan's six questions
+
+> 1. VNPay 2. that fine by me 3. okay 4. okay 5. Yes 6. Postgres 16 then. Also if you are wondering. The previous paperwork is already done so you don't really need to care about that anymore (PA#03)
+
+The decisions in those answers: the payment gateway is VNPay's sandbox; the libraries are plain `pg`, `bcryptjs`, `jsonwebtoken`, `multer` (with our own check of the first bytes), `nodemailer` and `node:test`; uploads go in a folder (`UPLOAD_DIR`); reminders run through `npm run reminders` and an in-server scheduler; PostgreSQL 16 for local work.
+
+## Prompts 3 to 8: the first slices (setup, sign-in, catalogue, chat, schedule)
+
+> continue
+
+> what the docker file for ? Starting the Postgres ?
+
+> ok it run perfectly as normal. lets go to slice 2
+
+> Go to step B. Also I mean slice 1 I apologized
+
+> OK I apply all your change How could I check if the database is seeded ? ( No commit yet)
+
+> ok I can see it running now. All test case passed but the .env.example failed due to no actual file exists, this for given and expected so the code has no problem at least for test. Production (run in real time) also work, log in return token. Next slice if no question is left.
+
+## Prompts 9 to 14: sending the files, reading a failing run, moving on
+
+(Attached: `Archive.zip` with `docs/api/`, `server.zip` with `server/` without `node_modules`.)
+
+> @Archive.zip @server.zip ok Archive.zip should be all the docs/api and server.zip should be all the server/ without the node_modules. Will these be fine
+
+> When I apply your changes it has 59 tests with 21 passed and 38 failed at the error that said : [the error text about the missing `boom` path was pasted here]
+
+> ok let go to the next slice. I fine with those above, I just wondering so it not a bug.
+
+> Where does the new file goes ?
+
+> ok let go to the next slice all 59 tests passed.
+
+> ok let go to the next slice
+
+## Prompt 15: payments, written to keep the gateway out of the code
+
+> for the VNPay Sandbox make it use the .env type to link it avoid hard coding. I haven't test but I think you should move to slice 4A and B then I will check if anything is not right, is that okay ? For now local signer is decent but make sure to not make it complex.
+
+## Prompts 16 to 22: payments follow-ups, gallery, uploads, reminders and admin
+
+> Continue
+
+> The reminder don't get a test cases ? Can you split this into multiple commit (minimum 2).
+
+> Does we have new .env format for the payment option ?
+
+> what the script folder for ? Does the test case use them and how can I use them ?
+
+> Ok let move on to slices 5
+
+> Ok lets go to next slice
+
+> Ok let go to the next slice
+
+## Prompts 23 and 24: the feedback of the graded PA#3 and PA#2
+
+> Let for now temporary stop the slice progress. We has some feedback ( that isn't me) since the previous is graded. [the PA#3 83/100 and PA#2 87/100 feedback text was pasted here] Can we improve our doing by this feedback ?
+
+> The due date has been moved to 23 so its fine. I also finishes slice 7 let move in slice 8 I hope you keep those feedback in mind.
+
+What the feedback changed from Slice 8 on: rebuild `client/dist` as the last step and check it; every `AI-LOG.md` entry names the check that caught each problem; no TODO lines in the paperwork; routes tables list real paths; 44 px tap targets at 360 px; one Retry per screen; each commit does one thing; an honest self-assessment.
+
+## Prompts 25 to 29: security, front end, and the paperwork
+
+(Attached with the first of these: `client.zip`, the whole `client/` folder.)
+
+> @client.zip The file I send you should be all the client folder. I havent add the slice 8 yet, I will wait for your slice 9 then I will add slice 8 to my actual repo.
+
+> continue
+
+> Um what those index-<randomletters> with js and css that you send me ? Is that an error ?
+
+> Can you show where each new file go to ? (Include updated file to)
+
+> Ok let move on to the next slice
+
+(After the fourth of these came three short questions: about `client/dist` being rebuilt, about the `index.html` that points at it, and whether to ignore it in git. `FRONTEND.md` was attached again for the assistant to update, and the last prompt above came after it.)
 
 ---
 
-## Prompt 3: the standing brief for every slice (written in Slice 0, given with every later request)
+## How done was checked (what I asked for and read after each slice)
 
-I am building the PA#3 React front end for the CSC13008 GradStudio project. Read `CLAUDE.md` first: it is the rules file. The attached PA#3 rubric and the GradStudio final project brief are the source of truth, and `FRONTEND.md` holds the demo accounts, the routes and our decisions.
-
-### Goal
-
-A React app (Vite, in `client/`) for the whole main flow, steps G1-G11, for four roles (customer, admin, staff, superadmin), with sign-in. Every piece of data comes from an API. The API is written down first.
-
-| Step | Who | What must work |
-|---|---|---|
-| G1 | Visitor | Home and catalogue: services, packages, prices, extras, sample photos, reviews. No sign-in. |
-| G2 | Everyone | Sign in with a demo account, land on the home of that role, sign out. |
-| G3 | Customer | Chat with the studio, or send a booking request (shoot type, preferred date and time, extras). What was sent appears in the conversation. |
-| G4 | Admin | Conversation list with statuses (Chưa trả lời, Đang tư vấn, Đã chốt lịch, Hoàn thành); open one and reply. |
-| G5 | Admin | Clash check for a time, the people and the room: clash or not, why in words (Mai is busy 08:00-12:00, so 09:00 clashes), which time is free instead. Propose a time in the chat. |
-| G6 | Customer, then Admin | The customer agrees or declines in the chat. Until the customer agrees, `Tạo booking` is disabled and the screen says why. After agreement the Admin creates the booking, linked to the conversation, status Chờ cọc 30%. |
-| G7 | Customer | Lịch chụp của tôi: bookings and statuses; package, agreed times, price, 30% deposit, remainder. Pay the deposit through the test gateway: success gives Đã đặt lịch; failure keeps Chờ cọc 30% with a message. Reminders are listed in the account with their e-mail status. |
-| G8 | Staff | Assigned work: when, where, what to do. Update the status of a job; add preview photos to the booking. |
-| G9 | Customer | The booking's gallery: choose photos (no more than the package allows, 30), pay the remaining 70%; once the final file link is there, press `Nhận ảnh`; the booking becomes Hoàn thành. |
-| G10 | Admin | Bookings with payment status; change or cancel a booking with the clash check at the new time; add the final file link. |
-| G11 | Superadmin | Admin accounts (list, create) and system settings: opening hours and how long before a shoot reminders go out. |
-
-### Constraints you must respect
-
-- Follow `docs/api/`. Call only the endpoints that are in it. When one is missing, stop and say so: do not invent it and do not change the mock or the contract to fit your code.
-- Do not edit `docs/api/` or `mock/` unless I ask. I read `git diff -- docs/api mock` after every request.
-- Relative `/api` paths only, never `http://localhost:3001`. The dev server and `vite preview` forward `/api` to the mock.
-- No data written into components: packages, conversations, bookings, staff and photos come from the API.
-- Every screen that loads data shows loading, an error with a Retry button, and an empty message. One request per thing it loads.
-- Stack: React, Vite, React Router (`BrowserRouter`), plain CSS with the PA#2 tokens. No form library, no data library, no CSS framework. No new dependency without asking.
-- Auth in one context read through a hook; the token also kept so a reload works; every request after sign-in carries `Authorization: Bearer`; role from the API's user, never from the URL.
-- Forms: visible label on every input, validation from the contract, one message per field tied to the field, API 400 messages on the matching fields, typed values kept, no double submit, upload type and size checked before sending.
-- Semantic and responsive rules of PA#2: 360, 768 and 1280 px without horizontal scroll, landmarks, one `<h1>`, buttons for actions, links for moving, 44 px tap targets.
-- The brief's Fix these list, read for PA#3: no demo controls, no dead actions, every route shows its state when opened directly, no photos of real people, no early promise to hold the slot, exact status names, one story on every screen.
-- Mock built with Node built-ins only, four modes (`normal`, `slow`, `error`, `empty`), tokens like `token-<user id>`.
-
-### How done is checked
-
-- The steps G1-G11 with the demo accounts, in the order of the flow, using the app's own links and buttons.
-- The mock restarted in `slow`, `error` and `empty`: loading, error with Retry, empty message on every data screen.
-- Every route of the *Routes* table opened directly after sign-in, at 360, 768 and 1280 px.
-- `node tools/contract-check.mjs` on a freshly started mock: no FAIL.
-- `npm run build` and `npx vite preview`; the W3C checker on the rendered HTML.
-
-### How we work
-
-- Order: contract, then mock, then screens. Each committed before the next.
-- One slice per request. I commit before each request, and I add an `AI-LOG.md` entry for each slice.
-- When you create a file, say where it goes in the repository.
+- `npm ci --ignore-scripts` and `npm test` in `server/`: no failure, no `.skip`, `.only` or `todo`.
+- `npm run seed`, `npm start`, and the contract files of `docs/api/` one by one, each on a fresh seed (`server/scripts/check-contract.sh`).
+- The checks of `BACKEND.md` section 5 for the rule or flaw of the slice.
+- `git diff -- server/test docs/api` after each request, to see that the assistant did not change a test or the contract to make something pass.
+- `bash server/scripts/scan-history.sh` before the zip; `bash tools/check-dist.sh` after the last build of `client/dist`.

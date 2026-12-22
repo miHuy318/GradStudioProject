@@ -22,7 +22,8 @@ hits=$(git log --all -p --no-color --pretty=format:'commit %h' | awk '
     placeholder = "(replace|change-me|changeme|your-|example|placeholder|<)"
     if (match(line, /(JWT_SECRET|VNP_HASH_SECRET|SMTP_PASS)["\x27]?[ \t]*[=:][ \t]*["\x27]?[A-Za-z0-9+\/_.-]{16,}/)) {
       value = substr(line, RSTART, RLENGTH); sub(/^[^=:]*[=:][ \t]*["\x27]?/, "", value)
-      if (value !~ placeholder) print commit " " file ": secret value: " substr(line, 1, 60)
+      # code that makes or reads a key (crypto.randomBytes(...), loadKey()) is not a key
+      if (value !~ placeholder && line !~ /(JWT_SECRET|VNP_HASH_SECRET|SMTP_PASS)["\x27]?[ \t]*[=:][ \t]*["\x27]?[A-Za-z_][A-Za-z0-9_.]*[(]/) print commit " " file ": secret value: " substr(line, 1, 60)
     }
     if (match(line, /postgres(ql)?:\/\/[^:\/ @]+:[^@ \/]{4,}@/)) {
       cs = substr(line, RSTART, RLENGTH); pw = cs; sub(/^[^:]*:\/\/[^:]*:/, "", pw); sub(/@$/, "", pw)

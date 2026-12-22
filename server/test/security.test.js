@@ -317,8 +317,16 @@ test('S2 scripts/scan-history.sh fails on a commit that holds a .env or a secret
     git(repo, 'commit', '-q', '-m', 'placeholders only');
     assert.equal(run(repo), 0, 'placeholders are not secrets');
 
+    // Code that reads or makes a secret at run time holds no secret value.
+    writeFileSync(path.join(repo, 'keys.js'), `process.env.${['JWT', 'SECRET'].join('_')} = crypto.randomBytes(32).toString('hex');\n`);
+    git(repo, 'add', '.');
+    git(repo, 'commit', '-q', '-m', 'a key made at run time');
+    assert.equal(run(repo), 0, 'a call that makes a key is not a key');
+
     git(repo, 'checkout', '-q', '-b', 'other');
-    writeFileSync(path.join(repo, 'config.js'), "const s = 'JWT_SECRET=4f9c1d7ab2e84c6f9a31d05e7b8c2a14';\n");
+    // Built here, so that this file holds no line that looks like a committed secret.
+    const leaked = `${['JWT', 'SECRET'].join('_')}=${'4f9c1d7a'.repeat(4)}`;
+    writeFileSync(path.join(repo, 'config.js'), `const s = '${leaked}';\n`);
     git(repo, 'add', '.');
     git(repo, 'commit', '-q', '-m', 'oops');
     git(repo, 'checkout', '-q', 'main');

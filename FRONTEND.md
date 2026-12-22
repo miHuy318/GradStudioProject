@@ -1,4 +1,4 @@
-# FRONTEND.md: GradStudio (CSC13008) — React front end, now on the real Express API
+# FRONTEND.md : GradStudio (PA#03 - PA#04)
 
 ## 1. Team
 
