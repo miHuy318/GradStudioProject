@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
 
-// Starts a test payment for a booking and goes to its payment page (/pay/<id>).
+// Starts a payment for a booking and sends the browser to the payment gateway (VNPay's page).
+// The gateway sends the customer back to /thanh-toan/ket-qua, which reports the result to the server.
 //   const pay = useStartPayment('GS-1024');   pay.start('deposit' | 'remaining')
 export function useStartPayment(bookingId) {
-  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const lock = useRef(false);
@@ -17,10 +16,9 @@ export function useStartPayment(bookingId) {
     setError('');
     try {
       const p = await api(`/api/bookings/${bookingId}/payments`, { method: 'POST', body: { kind } });
-      navigate(p.redirectUrl);
+      window.location.assign(p.redirectUrl); // a full page change: the gateway is another site
     } catch (e) {
       setError(e.message);
-    } finally {
       lock.current = false;
       setBusy(false);
     }

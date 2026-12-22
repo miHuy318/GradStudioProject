@@ -274,3 +274,8 @@ Test : All test 156 passed.
 ### 2026-12-22 : Patch 
 Changed: when preparing go to slice 9, I notice in the `./client/main.jsx` import `./App.jsx` but it actually named `app.js` which refuse to build on Linux but build and run normal in MacOS which I currently using. 
 Decision : It now import `./app.jsx` instead.
+
+### 2026-12-12 : Slice 9, Update FRONTEND to use the BACKEND
+Tool: Claude
+Asked for: Update the FrontEnd to use the newly make Backend codebase. While at its, rebuild the `client/dist` as instructed based on feedback.
+Kept: All update and new files to `client` and update the FRONTEND.md.

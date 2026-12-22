@@ -9,6 +9,7 @@ import { useForm } from '../hooks/useForm.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { useStartPayment } from '../hooks/useStartPayment.js';
 import { formatVnd } from '../lib/format.js';
+import AuthImage from '../components/AuthImage.jsx';
 
 // Choose photos: no more than the package allows (the limit comes from the API).
 function Picker({ b, g, photos }) {
@@ -36,7 +37,7 @@ function Picker({ b, g, photos }) {
           {g.photos.map((p) => (
             <li key={p.id}>
               <figure>
-                <img src={p.url} alt={p.title} loading="lazy" />
+                <AuthImage src={p.url} alt={p.title} />
                 <label className="check">
                   <input type="checkbox" checked={ids.includes(p.id)} disabled={readOnly} onChange={() => toggle(p.id)} />
                   <span>Chọn {p.title}</span>

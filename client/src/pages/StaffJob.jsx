@@ -9,6 +9,7 @@ import { useForm } from '../hooks/useForm.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { formatDate } from '../lib/format.js';
 import { KIND_LABELS } from './StaffHome.jsx';
+import AuthImage from '../components/AuthImage.jsx';
 
 const NEXT = { 'Chưa bắt đầu': 'Đang thực hiện', 'Đang thực hiện': 'Hoàn thành' };
 const NEXT_LABEL = { 'Chưa bắt đầu': 'Bắt đầu công việc', 'Đang thực hiện': 'Hoàn thành công việc' };
@@ -84,7 +85,7 @@ function Previews({ bookingId, onAdded }) {
               {d.photos.map((p) => (
                 <li key={p.id}>
                   <figure>
-                    <img src={p.url} alt={p.title} loading="lazy" />
+                    <AuthImage src={p.url} alt={p.title} />
                     <figcaption>{p.title}</figcaption>
                   </figure>
                 </li>

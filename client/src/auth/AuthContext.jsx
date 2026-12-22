@@ -11,6 +11,7 @@ export function AuthProvider({ children }) {
   // for a reason other than an unknown token; 'ready': we know who (or nobody) is signed in.
   const [status, setStatus] = useState(tokenStore.get() ? 'loading' : 'ready');
   const [attempt, setAttempt] = useState(0);
+  const [expired, setExpired] = useState(false); // a 401 came while signed in: tell the sign-in page why
 
   useEffect(() => {
     if (!tokenStore.get()) {
@@ -43,6 +44,7 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (email, password) => {
     const r = await api('/api/auth/login', { method: 'POST', body: { email, password } });
     tokenStore.set(r.token);
+    setExpired(false);
     setUser(r.user);
     setStatus('ready');
     return r.user;
@@ -57,11 +59,14 @@ export function AuthProvider({ children }) {
 
   // A 401 from any request means the token is no longer good: sign out.
   useEffect(() => {
-    setUnauthorizedHandler(logout);
+    setUnauthorizedHandler(() => {
+      logout();
+      setExpired(true);
+    });
     return () => setUnauthorizedHandler(null);
   }, [logout]);
 
-  const value = useMemo(() => ({ user, status, login, logout, retry }), [user, status, login, logout, retry]);
+  const value = useMemo(() => ({ user, status, expired, login, logout, retry }), [user, status, expired, login, logout, retry]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

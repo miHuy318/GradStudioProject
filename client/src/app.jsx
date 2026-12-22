@@ -7,7 +7,7 @@ import Account from './pages/Account.jsx';
 import BookingDetail from './pages/BookingDetail.jsx';
 import Gallery from './pages/Gallery.jsx';
 import MyBookings from './pages/MyBookings.jsx';
-import Pay from './pages/Pay.jsx';
+import PayResult from './pages/PayResult.jsx';
 import Chat from './pages/Chat.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
@@ -34,7 +34,7 @@ export default function App() {
         <Route path="/my-bookings" element={guard(['customer'], <MyBookings />)} />
         <Route path="/my-bookings/:id" element={guard(['customer'], <BookingDetail />)} />
         <Route path="/my-bookings/:id/gallery" element={guard(['customer'], <Gallery />)} />
-        <Route path="/pay/:paymentId" element={guard(['customer'], <Pay />)} />
+        <Route path="/thanh-toan/ket-qua" element={guard(['customer'], <PayResult />)} />
         <Route path="/account" element={guard(['customer'], <Account />)} />
 
         <Route path="/admin" element={guard(['admin'], <AdminInbox />)} />

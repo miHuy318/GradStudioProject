@@ -22,7 +22,7 @@ const INITIAL = { email: '', password: '' };
 
 export default function Login() {
   usePageTitle('Đăng nhập');
-  const { user, login } = useAuth();
+  const { user, login, expired } = useAuth();
   const location = useLocation();
   const from = location.state && location.state.from;
 
@@ -39,6 +39,11 @@ export default function Login() {
   return (
     <section className="stack">
       <h1>Đăng nhập</h1>
+      {expired ? (
+        <p role="status" className="alert form-narrow">
+          Phiên đăng nhập đã hết hạn hoặc không còn hợp lệ. Hãy đăng nhập lại.
+        </p>
+      ) : null}
       <form ref={form.formRef} className="panel stack form-narrow" onSubmit={form.handleSubmit} noValidate>
         <TextField
           label="E-mail"

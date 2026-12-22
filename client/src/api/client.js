@@ -78,3 +78,21 @@ export async function api(path, { method = 'GET', body, formData } = {}) {
   }
   return data;
 }
+
+// A private file (an uploaded preview photo): fetched with the token, returned as a Blob.
+export async function apiBlob(path) {
+  const headers = {};
+  const token = tokenStore.get();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let res;
+  try {
+    res = await fetch(path, { headers });
+  } catch {
+    throw new ApiError(0, 'network', 'Không kết nối được máy chủ. Hãy thử lại.');
+  }
+  if (!res.ok) {
+    if (res.status === 401 && token && onUnauthorized) onUnauthorized();
+    throw new ApiError(res.status, 'error', 'Không mở được ảnh này.');
+  }
+  return res.blob();
+}
