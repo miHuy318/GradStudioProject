@@ -270,3 +270,7 @@ Asked for: based on the above test cases, update route that may be unsafe, also 
 Kept : Changes to routes and a new script.
 Changes : the `server/src/script` changes to `server/src/scripts`. Since the security test cases use it. At first this was a personal script file so naming was missing an `s` now fixed.
 Test : All test 156 passed.
+
+### 2026-12-22 : Patch 
+Changed: when preparing go to slice 9, I notice in the `./client/main.jsx` import `./App.jsx` but it actually named `app.js` which refuse to build on Linux but build and run normal in MacOS which I currently using. 
+Decision : It now import `./app.jsx` instead.

@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext.jsx';
-import App from './App.jsx';
+import App from './app.jsx';
 import './styles.css';
 
 // No StrictMode: in development it runs every effect twice, which would send
