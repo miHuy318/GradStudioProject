@@ -297,3 +297,7 @@ The report is now for PA04 (replace them from PA03)
 - Also removed `./screenshots`, `style.css` which the previous cleanup didn't. `./mock` is kept. (mainly to make the project file lighter)
 - Rename certain files.
 - The script `pre-zip.sh` still WIP, avoid using.
+
+### 2026-12-26 : Removed unused pages in Client
+Assistance found file that was used but now it don't anymore `client/src/pages/Pay.jsx`.
+Action : Removed
