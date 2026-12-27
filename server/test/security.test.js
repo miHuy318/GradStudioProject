@@ -1,7 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -346,6 +346,55 @@ test('S2 scripts/scan-history.sh fails on a commit that holds a .env or a secret
     }
   } finally {
     rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+test('S2 a known false alarm can be allowed for one commit and one file, and nothing else', () => {
+  const run = (cwd, allowFile) => {
+    try {
+      execFileSync('bash', [SCAN], {
+        cwd,
+        stdio: 'pipe',
+        env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', SCAN_ALLOW_FILE: allowFile },
+      });
+      return 0;
+    } catch (err) {
+      return err.status;
+    }
+  };
+  const git = (cwd, ...args) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd, stdio: 'pipe' }).toString();
+  const dir = mkdtempSync(path.join(tmpdir(), 'gradstudio-allow-'));
+  try {
+    const repo = path.join(dir, 'repo');
+    mkdirSync(repo);
+    git(repo, 'init', '-q', '-b', 'main');
+    const leaked = `${['JWT', 'SECRET'].join('_')}=${'4f9c1d7a'.repeat(4)}`;
+    writeFileSync(path.join(repo, 'bait.js'), `const s = '${leaked}';\n`);
+    git(repo, 'add', '.');
+    git(repo, 'commit', '-q', '-m', 'bait');
+    const commit = git(repo, 'rev-parse', '--short', 'HEAD').trim();
+    const allow = (line) => {
+      const f = path.join(dir, 'allow.txt');
+      writeFileSync(f, `# a comment\n\n${line}\n`);
+      return f;
+    };
+    assert.equal(run(repo, path.join(dir, 'no-such-file')), 1, 'without an allow list the bait is found');
+    assert.equal(run(repo, allow(`${commit} bait.js  # made-up value`)), 0, 'commit and file allowed');
+    assert.equal(run(repo, allow(`${commit} other.js  # wrong file`)), 1, 'another file is not allowed');
+    assert.equal(run(repo, allow(`0000000 bait.js  # wrong commit`)), 1, 'another commit is not allowed');
+
+    // The same commit also holds a second bait in another file: the allowed file does not cover it.
+    writeFileSync(path.join(repo, 'second.js'), `const t = '${leaked}';\n`);
+    git(repo, 'add', '.');
+    git(repo, 'commit', '-q', '-m', 'second bait');
+    const second = git(repo, 'rev-parse', '--short', 'HEAD').trim();
+    assert.equal(run(repo, allow(`${commit} bait.js  # first only`)), 1, 'a later commit is still found');
+    const both = path.join(dir, 'both.txt');
+    writeFileSync(both, `${commit} bait.js  # one\n${second} second.js  # two\n`);
+    assert.equal(run(repo, both), 0, 'both listed: clean');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 
