@@ -306,3 +306,10 @@ Action : Removed
 Tool: Claude
 Asked for: a bash script that run `npm install` for both the server and client. a cleanup script also included which do the opposite, removing the `node_modules`.
 Kept : The 2 new bash script file in `.\tools` with corresponding names (`install.sh` and `clean.sh`)
+
+### 2026-12-27 : Server's and Client's formatter and lint 
+Tool: Claude
+Asked for: gates for the formatter and the linter in server/ and client/, each with one command, so the PA#5 harness has more than tests.
+Kept: gates `eslint.config.js` for both server, client and `.prettierrc.json` in root. Runnable with `npm run lint`.
+Note the lints are currently failing right and the fixes is later.
+Changes : ESLint 10 was used as first but our React version didn't support it and go to 9 instead.
