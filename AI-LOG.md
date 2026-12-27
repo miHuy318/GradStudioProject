@@ -301,3 +301,8 @@ The report is now for PA04 (replace them from PA03)
 ### 2026-12-26 : Removed unused pages in Client
 Assistance found file that was used but now it don't anymore `client/src/pages/Pay.jsx`.
 Action : Removed
+
+### 2026-12-27 : Add quick script to install and uninstall node-modules
+Tool: Claude
+Asked for: a bash script that run `npm install` for both the server and client. a cleanup script also included which do the opposite, removing the `node_modules`.
+Kept : The 2 new bash script file in `.\tools` with corresponding names (`install.sh` and `clean.sh`)
