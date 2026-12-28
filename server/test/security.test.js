@@ -423,11 +423,13 @@ test('S2 a connection string with a real password and a JWT are found, a placeho
     git(repo, 'commit', '-q', '-m', 'notes');
     return repo;
   };
+  // Built here, so that this file holds no line that looks like a connection string with a password.
+  const url = (user, password, rest) => ['postgres:', '', `${user}:${password}@${rest}`].join('/');
   const cases = [
-    ['postgres://app:change-me@localhost:5432/db', 0, 'placeholder password'],
-    ['postgres://USER:replace-with-your-password@localhost/db', 0, 'placeholder password in words'],
-    ['postgres://app:s3cretpassw0rd@db.internal:5432/gradstudio', 1, 'a real password, 12 characters'],
-    ['postgres://app:abcd@db.internal/x', 1, 'a real password, 4 characters'],
+    [url('app', 'change-me', 'localhost:5432/db'), 0, 'placeholder password'],
+    [url('USER', 'replace-with-your-password', 'localhost/db'), 0, 'placeholder password in words'],
+    [url('app', 's3cretpassw0rd', 'db.internal:5432/gradstudio'), 1, 'a real password, 12 characters'],
+    [url('app', 'abcd', 'db.internal/x'), 1, 'a real password, 4 characters'],
     [`token ${'eyJhbGciOiJIUzI1NiJ9'}.${'eyJzdWIiOiJ1LWxpbmgifQ'}.abc`, 1, 'a JWT'],
   ];
   for (const [text, expected, why] of cases) {
