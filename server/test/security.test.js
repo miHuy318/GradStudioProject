@@ -393,8 +393,50 @@ test('S2 a known false alarm can be allowed for one commit and one file, and not
     const both = path.join(dir, 'both.txt');
     writeFileSync(both, `${commit} bait.js  # one\n${second} second.js  # two\n`);
     assert.equal(run(repo, both), 0, 'both listed: clean');
+
+    // Editors drop the last newline or save lines with CRLF; the last entry must still count.
+    writeFileSync(both, `${commit} bait.js  # one\r\n${second} second.js`);
+    assert.equal(run(repo, both), 0, 'the last line has no newline, no comment, and lines end in CRLF');
+    writeFileSync(both, `${second} second.js  # two\n${commit} bait.js  # one`);
+    assert.equal(run(repo, both), 0, 'the order of the lines does not matter');
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('S2 a connection string with a real password and a JWT are found, a placeholder is not', () => {
+  const run = (cwd) => {
+    try {
+      execFileSync('bash', [SCAN], { cwd, stdio: 'pipe', env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null' } });
+      return 0;
+    } catch (err) {
+      return err.status;
+    }
+  };
+  const git = (cwd, ...args) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd, stdio: 'pipe' });
+  const make = (text) => {
+    const repo = mkdtempSync(path.join(tmpdir(), 'gradstudio-scan-'));
+    git(repo, 'init', '-q', '-b', 'main');
+    writeFileSync(path.join(repo, 'notes.txt'), `${text}\n`);
+    git(repo, 'add', '.');
+    git(repo, 'commit', '-q', '-m', 'notes');
+    return repo;
+  };
+  const cases = [
+    ['postgres://app:change-me@localhost:5432/db', 0, 'placeholder password'],
+    ['postgres://USER:replace-with-your-password@localhost/db', 0, 'placeholder password in words'],
+    ['postgres://app:s3cretpassw0rd@db.internal:5432/gradstudio', 1, 'a real password, 12 characters'],
+    ['postgres://app:abcd@db.internal/x', 1, 'a real password, 4 characters'],
+    [`token ${'eyJhbGciOiJIUzI1NiJ9'}.${'eyJzdWIiOiJ1LWxpbmgifQ'}.abc`, 1, 'a JWT'],
+  ];
+  for (const [text, expected, why] of cases) {
+    const repo = make(text);
+    try {
+      assert.equal(run(repo), expected, why);
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
   }
 });
 

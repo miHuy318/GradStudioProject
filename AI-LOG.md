@@ -313,3 +313,10 @@ Asked for: gates for the formatter and the linter in server/ and client/, each w
 Kept: gates `eslint.config.js` for both server, client and `.prettierrc.json` in root. Runnable with `npm run lint`.
 Note the lints are currently failing right and the fixes is later.
 Changes : ESLint 10 was used as first but our React version didn't support it and go to 9 instead.
+
+### 2026-12-28 : Server `scan-history` bash script
+Tool: Claude
+Asked for: part of the CI flows, scan-history will read `ANY FILE` for potential secret (password, keys) that is public.
+Kept : bash script in the `./server` and an allow file.
+`scan-history.allow` is a file that check false positive, at this time in the commit. There 2 false positives, It can add more if there more false positives.
+Patches : Update `security.test.js` to work with the CI.

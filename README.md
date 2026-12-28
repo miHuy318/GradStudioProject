@@ -68,13 +68,3 @@ bash tools/check-dist.sh                # client/dist matches client/src
 
 This is WIP
 
-Use an empty database, then:
-
-```sh
-export DATABASE_URL="postgres://USER:PASSWORD@localhost:PORT/gradstudio_check"
-export JWT_SECRET="$(openssl rand -hex 32)"
-bash tools/pre-zip.sh                    # runs every check, stops at the first problem
-bash tools/pre-zip.sh <StudentID> <total>   # same, then makes ../<StudentID>_<total>.zip
-```
-
-More detail: `BACKEND.md` (server), `FRONTEND.md` (client), `docs/api/` (the contract).

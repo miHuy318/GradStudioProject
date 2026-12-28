@@ -1,0 +1,4 @@
+# Known false alarms of scan-history.sh. One line per commit and file:  <commit> <path>  # why
+# A line hides hits of that commit in that file only. Do not add a line for a real secret: rotate it.
+2815fe7 server/test/security.test.js
+9f2bc7a README.md  
