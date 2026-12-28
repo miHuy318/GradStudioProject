@@ -336,3 +336,11 @@ Asked for: Applies CI to the github repo. There is total 4 jobs for the CI.
 Tool: Claude
 Asked for: shorten the CLAUDE.md
 
+### 2026-12-29 : Attemp to fix based on the CI workflows on Github.
+Tool: Claude
+Asked for: there 5 total patches current being done.
+Patch 1 : the `AdminInbox.jsx` import problem (OPEN)
+Patch 2 : `npm run format` for both server and client (DONE + GREEN)
+Patch 3 : Lint patch (DONE + GREEN)
+Patch 4 : rebuilt client/dist (DONE?)
+Patch 5 : scan-history.allow reason (DONE)
