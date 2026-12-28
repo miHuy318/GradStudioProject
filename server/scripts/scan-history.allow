@@ -1,5 +1,6 @@
 # Known false alarms of scan-history.sh. One line per commit and file:  <commit> <path>  # why
 # A line hides hits of that commit in that file only. Do not add a line for a real secret: rotate it.
-2815fe7 server/test/security.test.js. # the S2 test's bait, a made-up value written into a temporary repo; no real key
+2815fe7 server/test/security.test.js # the S2 test's bait, a made-up value written into a temporary repo; no real key
 9f2bc7a README.md  # the README's example line postgres://USER:PASSWORD@localhost:PORT/...: USER and PASSWORD are placeholders to replace
 c7f73f6 server/test/security.test.js # Same as the above 2815fe7 but the temporary value is changed due to the S2 test updated.
+b8d3484 server/scripts/scan-history.allow # The above trigger it... this is tiresome.

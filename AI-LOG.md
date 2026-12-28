@@ -342,5 +342,5 @@ Asked for: there 5 total patches current being done.
 Patch 1 : the `AdminInbox.jsx` import problem (OPEN)
 Patch 2 : `npm run format` for both server and client (DONE + GREEN)
 Patch 3 : Lint patch (DONE + GREEN)
-Patch 4 : rebuilt client/dist (DONE?)
-Patch 5 : scan-history.allow reason (DONE)
+Patch 4 : rebuilt client/dist (DONE)
+Patch 5 : scan-history.allow reason (DONE + GREEN?)

@@ -2,7 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import Protected from './auth/Protected.jsx';
 import AdminConversation from './pages/AdminConversation.jsx';
-import AdminInbox from './pages/AdminInbox.jsx';
+import AdminInbox from './pages/AdminInBox.jsx';
 import Account from './pages/Account.jsx';
 import BookingDetail from './pages/BookingDetail.jsx';
 import Gallery from './pages/Gallery.jsx';
