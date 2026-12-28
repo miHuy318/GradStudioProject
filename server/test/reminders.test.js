@@ -8,7 +8,9 @@ let linh, khoa, thao, mai, superadmin;
 before(async () => {
   await resetDatabase(pool);
   t = await startApp({ pool, vnpay: VNPAY });
-  [linh, khoa, thao, mai, superadmin] = await Promise.all(['linh', 'customer2', 'thao', 'mai', 'superadmin'].map((n) => t.login(n)));
+  [linh, khoa, thao, mai, superadmin] = await Promise.all(
+    ['linh', 'customer2', 'thao', 'mai', 'superadmin'].map((n) => t.login(n)),
+  );
 });
 after(async () => {
   await t.close();
@@ -24,9 +26,20 @@ async function paidBooking(token, date, slots) {
   const c = await req('POST', '/api/conversations', { message: 'Mình muốn đặt lịch chụp.' }, token);
   await req('POST', `/api/conversations/${c.json.id}/proposals`, { date, slots });
   await req('POST', `/api/conversations/${c.json.id}/agreement`, { decision: 'agreed' }, token);
-  const b = await req('POST', '/api/bookings', { conversationId: c.json.id, packageId: 'pk-grad-premium', shootType: 'Tốt nghiệp cá nhân', date, slots });
+  const b = await req('POST', '/api/bookings', {
+    conversationId: c.json.id,
+    packageId: 'pk-grad-premium',
+    shootType: 'Tốt nghiệp cá nhân',
+    date,
+    slots,
+  });
   const p = await req('POST', `/api/bookings/${b.json.id}/payments`, { kind: 'deposit' }, token);
-  const done = await req('POST', '/api/payments/result', { query: gatewayReturn({ txnRef: p.json.id.replace('-', ''), amount: 540000 }) }, token);
+  const done = await req(
+    'POST',
+    '/api/payments/result',
+    { query: gatewayReturn({ txnRef: p.json.id.replace('-', ''), amount: 540000 }) },
+    token,
+  );
   assert.equal(done.status, 200, done.text);
   return b.json.id;
 }
@@ -35,13 +48,23 @@ test('R9 the seeded customer sees only the seeded reminder before any payment', 
   const r = await req('GET', '/api/reminders', undefined, linh);
   assert.equal(r.status, 200);
   assert.deepEqual(r.json, [
-    { id: 'r-1', bookingId: 'GS-1023', label: 'Nhắc thanh toán 70% còn lại của booking GS-1023.', sendAt: '2026-10-18T09:00:00+07:00', channels: ['email'], emailStatus: 'Đã gửi' },
+    {
+      id: 'r-1',
+      bookingId: 'GS-1023',
+      label: 'Nhắc thanh toán 70% còn lại của booking GS-1023.',
+      sendAt: '2026-10-18T09:00:00+07:00',
+      channels: ['email'],
+      emailStatus: 'Đã gửi',
+    },
   ]);
   assert.deepEqual((await req('GET', '/api/reminders', undefined, khoa)).json, []);
 });
 
 test('R9 a paid deposit adds a reminder 24 hours (reminderLeadHours) before each slot, waiting to be sent', async () => {
-  const id = await paidBooking(linh, '2026-11-10', [slot('09:00', '10:00'), { ...slot('11:00', '12:00'), kind: 'shoot' }]);
+  const id = await paidBooking(linh, '2026-11-10', [
+    slot('09:00', '10:00'),
+    { ...slot('11:00', '12:00'), kind: 'shoot' },
+  ]);
   const mine = (await req('GET', '/api/reminders', undefined, linh)).json.filter((x) => x.bookingId === id);
   assert.deepEqual(mine.map((x) => x.sendAt).sort(), ['2026-11-09T09:00:00+07:00', '2026-11-09T11:00:00+07:00']);
   for (const x of mine) {
@@ -54,12 +77,26 @@ test('R9 a paid deposit adds a reminder 24 hours (reminderLeadHours) before each
 test('R9 a payment that is not paid makes no reminder, and a second result makes none more', async () => {
   const before = (await req('GET', '/api/reminders', undefined, linh)).json.length;
   const c = await req('POST', '/api/conversations', { message: 'Mình muốn đặt lịch chụp.' }, linh);
-  await req('POST', `/api/conversations/${c.json.id}/proposals`, { date: '2026-11-11', slots: [slot('09:00', '10:00')] });
+  await req('POST', `/api/conversations/${c.json.id}/proposals`, {
+    date: '2026-11-11',
+    slots: [slot('09:00', '10:00')],
+  });
   await req('POST', `/api/conversations/${c.json.id}/agreement`, { decision: 'agreed' }, linh);
-  const b = await req('POST', '/api/bookings', { conversationId: c.json.id, packageId: 'pk-grad-premium', shootType: 'Tốt nghiệp cá nhân', date: '2026-11-11', slots: [slot('09:00', '10:00')] });
+  const b = await req('POST', '/api/bookings', {
+    conversationId: c.json.id,
+    packageId: 'pk-grad-premium',
+    shootType: 'Tốt nghiệp cá nhân',
+    date: '2026-11-11',
+    slots: [slot('09:00', '10:00')],
+  });
   const p = (await req('POST', `/api/bookings/${b.json.id}/payments`, { kind: 'deposit' }, linh)).json;
   const ref = p.id.replace('-', '');
-  await req('POST', '/api/payments/result', { query: gatewayReturn({ txnRef: ref, amount: 540000, code: '24', status: '02' }) }, linh);
+  await req(
+    'POST',
+    '/api/payments/result',
+    { query: gatewayReturn({ txnRef: ref, amount: 540000, code: '24', status: '02' }) },
+    linh,
+  );
   assert.equal((await req('GET', '/api/reminders', undefined, linh)).json.length, before);
 
   const p2 = (await req('POST', `/api/bookings/${b.json.id}/payments`, { kind: 'deposit' }, linh)).json;
@@ -72,7 +109,10 @@ test('R9 a payment that is not paid makes no reminder, and a second result makes
 test('S4 a customer lists only their own reminders, newest send time first', async () => {
   const kh = await paidBooking(khoa, '2026-11-12', [slot('09:00', '10:00')]);
   const hers = (await req('GET', '/api/reminders', undefined, khoa)).json;
-  assert.deepEqual(hers.map((x) => x.bookingId), [kh]);
+  assert.deepEqual(
+    hers.map((x) => x.bookingId),
+    [kh],
+  );
   const mine = (await req('GET', '/api/reminders', undefined, linh)).json;
   assert.ok(mine.every((x) => x.bookingId !== kh));
   const times = mine.map((x) => x.sendAt);

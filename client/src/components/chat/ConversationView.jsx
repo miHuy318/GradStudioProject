@@ -64,7 +64,12 @@ function Body({ conv, c, user, services, extras }) {
               <button type="button" className="btn" disabled={answering} onClick={() => answer('agreed')}>
                 Đồng ý với lịch này
               </button>
-              <button type="button" className="btn btn--secondary" disabled={answering} onClick={() => answer('declined')}>
+              <button
+                type="button"
+                className="btn btn--secondary"
+                disabled={answering}
+                onClick={() => answer('declined')}
+              >
                 Từ chối lịch này
               </button>
             </div>
@@ -98,7 +103,9 @@ function Body({ conv, c, user, services, extras }) {
       {done ? null : (
         <section className="stack" aria-labelledby="request-title">
           <h2 id="request-title">Yêu cầu đặt lịch</h2>
-          <p className="note">Chọn loại chụp, ngày giờ mong muốn và dịch vụ thêm. Studio sẽ kiểm tra lịch rồi đề xuất khung giờ.</p>
+          <p className="note">
+            Chọn loại chụp, ngày giờ mong muốn và dịch vụ thêm. Studio sẽ kiểm tra lịch rồi đề xuất khung giờ.
+          </p>
           <RequestForm onSend={send} services={services} extras={extras} />
         </section>
       )}

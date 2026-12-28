@@ -60,7 +60,17 @@ export function valuesFromBooking(b, staff, rooms) {
 // The date, the make-up and the shoot of a booking or a proposal, with "Kiểm tra lịch"
 // (the clash check) and one button that sends it (submitLabel).
 //   onSubmit(date, slots) does the sending; throw an ApiError to show its message.
-export default function ScheduleForm({ initial, staff, rooms, submitLabel, locked, lockedNote, ignoreBookingId, intro, onSubmit }) {
+export default function ScheduleForm({
+  initial,
+  staff,
+  rooms,
+  submitLabel,
+  locked,
+  lockedNote,
+  ignoreBookingId,
+  intro,
+  onSubmit,
+}) {
   const [result, setResult] = useState(null);
   const makeupStaff = staff.filter((s) => s.skill === 'makeup');
   const photographers = staff.filter((s) => s.skill === 'photographer');
@@ -101,7 +111,11 @@ export default function ScheduleForm({ initial, staff, rooms, submitLabel, locke
       <TextField label="Ngày chụp" type="date" error={form.errors.date} {...form.bind('date')} />
 
       <label className="check">
-        <input type="checkbox" checked={form.values.withMakeup} onChange={(e) => form.setValue('withMakeup', e.target.checked)} />
+        <input
+          type="checkbox"
+          checked={form.values.withMakeup}
+          onChange={(e) => form.setValue('withMakeup', e.target.checked)}
+        />
         <span>Có makeup trước giờ chụp</span>
       </label>
 

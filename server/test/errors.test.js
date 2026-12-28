@@ -5,7 +5,11 @@ import { startApp } from './helpers.js';
 test('errors: a path that is not in the contract gets 404 in the one error shape', async () => {
   const t = await startApp({});
   after(() => t.close());
-  for (const [method, path] of [['GET', '/api/nope'], ['POST', '/api/auth/nope'], ['GET', '/api/bookings/GS-1/extra/deep']]) {
+  for (const [method, path] of [
+    ['GET', '/api/nope'],
+    ['POST', '/api/auth/nope'],
+    ['GET', '/api/bookings/GS-1/extra/deep'],
+  ]) {
     const r = await t.request(method, path);
     assert.equal(r.status, 404, `${method} ${path}`);
     assert.equal(r.json.error.code, 'not_found');
@@ -22,7 +26,9 @@ test('errors: a failure inside the server answers 500 server_error and shows no 
   };
   const t = await startApp({ pool: broken });
   after(() => t.close());
-  const r = await t.request('POST', '/api/auth/login', { body: { email: 'linh@gradstudio.test', password: 'linh-demo' } });
+  const r = await t.request('POST', '/api/auth/login', {
+    body: { email: 'linh@gradstudio.test', password: 'linh-demo' },
+  });
   assert.equal(r.status, 500);
   assert.equal(r.json.error.code, 'server_error');
   assert.equal(typeof r.json.error.message, 'string');

@@ -66,7 +66,10 @@ export function AuthProvider({ children }) {
     return () => setUnauthorizedHandler(null);
   }, [logout]);
 
-  const value = useMemo(() => ({ user, status, expired, login, logout, retry }), [user, status, expired, login, logout, retry]);
+  const value = useMemo(
+    () => ({ user, status, expired, login, logout, retry }),
+    [user, status, expired, login, logout, retry],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

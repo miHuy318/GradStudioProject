@@ -30,6 +30,12 @@ export function slotsToValues(slots, current) {
   const shoot = slots.find((s) => s.kind === 'shoot');
   const next = { ...current, withMakeup: Boolean(makeup) };
   if (makeup) Object.assign(next, { makeupStaff: makeup.staffId, makeupStart: makeup.start, makeupEnd: makeup.end });
-  if (shoot) Object.assign(next, { shootStaff: shoot.staffId, shootRoom: shoot.roomId || '', shootStart: shoot.start, shootEnd: shoot.end });
+  if (shoot)
+    Object.assign(next, {
+      shootStaff: shoot.staffId,
+      shootRoom: shoot.roomId || '',
+      shootStart: shoot.start,
+      shootEnd: shoot.end,
+    });
   return next;
 }

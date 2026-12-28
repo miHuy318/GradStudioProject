@@ -18,7 +18,8 @@ after(async () => {
 const makeup = (staffId, start, end) => ({ kind: 'makeup', staffId, roomId: null, start, end });
 const shoot = (staffId, roomId, start, end) => ({ kind: 'shoot', staffId, roomId, start, end });
 // A token of null means "no Authorization header" (a default parameter would turn undefined into a token).
-const check = (body, token) => t.request('POST', '/api/schedule/check', { token: token === null ? undefined : (token ?? thao), body });
+const check = (body, token) =>
+  t.request('POST', '/api/schedule/check', { token: token === null ? undefined : (token ?? thao), body });
 
 // The brief's story: Mai is busy 08:00-12:00 and Phòng A 14:00-16:00 on 2026-10-24.
 const DAY = '2026-10-24';
@@ -28,9 +29,18 @@ test('resources: the admin gets the staff and the rooms; nobody else does', asyn
   assert.equal(r.status, 200);
   assert.deepEqual(Object.keys(r.json).sort(), ['rooms', 'staff']);
   assert.deepEqual(r.json.rooms.map((x) => x.id).sort(), ['room-a', 'room-b']);
-  assert.deepEqual(r.json.rooms.find((x) => x.id === 'room-b'), { id: 'room-b', name: 'Phòng B' });
-  assert.deepEqual(r.json.staff.find((x) => x.id === 'u-mai'), { id: 'u-mai', name: 'Mai', skill: 'makeup' });
-  assert.deepEqual(r.json.staff.find((x) => x.id === 'u-tuan'), { id: 'u-tuan', name: 'Tuấn', skill: 'photographer' });
+  assert.deepEqual(
+    r.json.rooms.find((x) => x.id === 'room-b'),
+    { id: 'room-b', name: 'Phòng B' },
+  );
+  assert.deepEqual(
+    r.json.staff.find((x) => x.id === 'u-mai'),
+    { id: 'u-mai', name: 'Mai', skill: 'makeup' },
+  );
+  assert.deepEqual(
+    r.json.staff.find((x) => x.id === 'u-tuan'),
+    { id: 'u-tuan', name: 'Tuấn', skill: 'photographer' },
+  );
   assert.ok(r.json.staff.every((s) => !('email' in s) && !('role' in s)));
   assert.equal((await t.request('GET', '/api/resources')).status, 401);
   for (const token of [linh, mai]) assert.equal((await t.request('GET', '/api/resources', { token })).status, 403);
@@ -47,7 +57,10 @@ test('R1 the check is for the admin only', async () => {
 });
 
 test('R1 a person who is busy clashes, and the answer says who and when', async () => {
-  const r = await check({ date: DAY, slots: [makeup('u-mai', '09:00', '10:00'), shoot('u-tuan', 'room-b', '10:00', '12:00')] });
+  const r = await check({
+    date: DAY,
+    slots: [makeup('u-mai', '09:00', '10:00'), shoot('u-tuan', 'room-b', '10:00', '12:00')],
+  });
   assert.equal(r.status, 200);
   assert.equal(r.json.clash, true);
   assert.ok(r.json.reasons.length >= 1);
@@ -59,7 +72,10 @@ test('R1 a person who is busy clashes, and the answer says who and when', async 
 });
 
 test('R1 the time the studio proposes (make-up with Mai, shoot with Tuấn in Phòng B) is free', async () => {
-  const r = await check({ date: DAY, slots: [makeup('u-mai', '13:00', '14:00'), shoot('u-tuan', 'room-b', '14:00', '16:00')] });
+  const r = await check({
+    date: DAY,
+    slots: [makeup('u-mai', '13:00', '14:00'), shoot('u-tuan', 'room-b', '14:00', '16:00')],
+  });
   assert.equal(r.status, 200);
   assert.equal(r.json.clash, false);
   assert.deepEqual(r.json.reasons, []);
@@ -79,7 +95,10 @@ test('R1 a room that is busy clashes, and so does a booking with its deposit pai
   assert.equal(sameRoom.json.clash, true);
   assert.match(sameRoom.json.reasons.join(' '), /Phòng A/);
   // Touching is not overlapping.
-  const touching = await check({ date: '2026-10-28', slots: [shoot('u-tuan', 'room-a', '10:00', '12:00'), makeup('u-mai', '08:00', '09:00')] });
+  const touching = await check({
+    date: '2026-10-28',
+    slots: [shoot('u-tuan', 'room-a', '10:00', '12:00'), makeup('u-mai', '08:00', '09:00')],
+  });
   assert.equal(touching.json.clash, false);
   // The same time on another day is free.
   const otherDay = await check({ date: '2026-10-29', slots: [shoot('u-tuan', 'room-a', '09:00', '10:00')] });
@@ -96,7 +115,11 @@ test('R1 only a booking with its deposit paid holds a time: Chờ cọc 30% does
   );
   const state = async () => (await check({ date, slots })).json.clash;
   assert.equal(await state(), false, 'Chờ cọc 30%');
-  for (const [status, clash] of [['Đã đặt lịch', true], ['Hoàn thành', true], ['Đã hủy', false]]) {
+  for (const [status, clash] of [
+    ['Đã đặt lịch', true],
+    ['Hoàn thành', true],
+    ['Đã hủy', false],
+  ]) {
     await pool.query('update bookings set status = $1 where id = $2', [status, 'GS-9001']);
     assert.equal(await state(), clash, status);
   }
@@ -114,15 +137,24 @@ test('R1 ignoreBookingId leaves out that booking when it is the one being change
 });
 
 test('R1 the same person or room cannot be used twice at the same time, and the studio has opening hours', async () => {
-  const twicePerson = await check({ date: '2026-11-04', slots: [makeup('u-mai', '09:00', '10:00'), shoot('u-mai', 'room-b', '09:30', '10:30')] });
+  const twicePerson = await check({
+    date: '2026-11-04',
+    slots: [makeup('u-mai', '09:00', '10:00'), shoot('u-mai', 'room-b', '09:30', '10:30')],
+  });
   assert.equal(twicePerson.json.clash, true);
-  const twiceRoom = await check({ date: '2026-11-04', slots: [shoot('u-tuan', 'room-b', '09:00', '10:00'), shoot('u-phuong', 'room-b', '09:30', '10:30')] });
+  const twiceRoom = await check({
+    date: '2026-11-04',
+    slots: [shoot('u-tuan', 'room-b', '09:00', '10:00'), shoot('u-phuong', 'room-b', '09:30', '10:30')],
+  });
   assert.equal(twiceRoom.json.clash, true);
   const early = await check({ date: '2026-11-04', slots: [makeup('u-mai', '07:00', '08:00')] });
   assert.equal(early.json.clash, true);
   const late = await check({ date: '2026-11-04', slots: [shoot('u-tuan', 'room-b', '17:30', '18:30')] });
   assert.equal(late.json.clash, true);
-  const edge = await check({ date: '2026-11-04', slots: [makeup('u-mai', '08:00', '09:00'), shoot('u-tuan', 'room-b', '17:00', '18:00')] });
+  const edge = await check({
+    date: '2026-11-04',
+    slots: [makeup('u-mai', '08:00', '09:00'), shoot('u-tuan', 'room-b', '17:00', '18:00')],
+  });
   assert.equal(edge.json.clash, false);
 });
 
@@ -176,7 +208,10 @@ test('R1 a bad check gets 400 with a message for each wrong field and changes no
   for (const slots of badSlots) {
     r = await check({ date: DAY, slots });
     assert.equal(r.status, 400, JSON.stringify(slots));
-    assert.ok(Object.keys(r.json.error.fields).some((k) => k === 'slots' || k.startsWith('slots.')), JSON.stringify(r.json.error.fields));
+    assert.ok(
+      Object.keys(r.json.error.fields).some((k) => k === 'slots' || k.startsWith('slots.')),
+      JSON.stringify(r.json.error.fields),
+    );
   }
   r = await check({ date: DAY, slots: good, ignoreBookingId: 5 });
   assert.equal(r.status, 400);

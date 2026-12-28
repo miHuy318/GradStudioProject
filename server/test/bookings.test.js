@@ -8,7 +8,9 @@ let linh, khoa, thao, mai, superadmin;
 before(async () => {
   await resetDatabase(pool);
   t = await startApp({ pool });
-  [linh, khoa, thao, mai, superadmin] = await Promise.all(['linh', 'customer2', 'thao', 'mai', 'superadmin'].map((n) => t.login(n)));
+  [linh, khoa, thao, mai, superadmin] = await Promise.all(
+    ['linh', 'customer2', 'thao', 'mai', 'superadmin'].map((n) => t.login(n)),
+  );
 });
 after(async () => {
   await t.close();
@@ -47,7 +49,9 @@ test('R2 a booking before the customer has agreed gets 409 not_agreed and create
   // c-1002: nobody has proposed anything.
   const none = await book(body('c-1002'));
   assert.equal(none.status, 409);
-  assert.deepEqual(none.json, { error: { code: 'not_agreed', message: 'Khách hàng chưa đồng ý lịch nên chưa tạo được booking.' } });
+  assert.deepEqual(none.json, {
+    error: { code: 'not_agreed', message: 'Khách hàng chưa đồng ý lịch nên chưa tạo được booking.' },
+  });
 
   // c-1001: a proposal is open but Linh has not answered.
   const p = await req('POST', '/api/conversations/c-1001/proposals', { date: DAY, slots: STORY });
@@ -94,10 +98,13 @@ test('R2 after the customer agrees, the booking is created linked to the convers
 
   // One job for each slot, given to the person of the slot, not started.
   const jobs = (await req('GET', '/api/jobs')).json.filter((j) => j.bookingId === 'GS-1024');
-  assert.deepEqual(jobs.map((j) => [j.id, j.kind, j.status, j.start, j.end]), [
-    ['j-2004', 'makeup', 'Chưa bắt đầu', '13:00', '14:00'],
-    ['j-2005', 'shoot', 'Chưa bắt đầu', '14:00', '16:00'],
-  ]);
+  assert.deepEqual(
+    jobs.map((j) => [j.id, j.kind, j.status, j.start, j.end]),
+    [
+      ['j-2004', 'makeup', 'Chưa bắt đầu', '13:00', '14:00'],
+      ['j-2005', 'shoot', 'Chưa bắt đầu', '14:00', '16:00'],
+    ],
+  );
 
   // The conversation takes no second booking.
   const again = await book(body('c-1001'));
@@ -132,7 +139,9 @@ test('R2 the checks run in the order of the contract: fields, conversation, agre
   assert.equal(notAgreed.json.error.code, 'not_agreed');
   // An agreed conversation with slots that clash: schedule_clash, and the message says who and when.
   await agree('c-1002', khoa, DAY, STORY);
-  const clash = await book(body('c-1002', { slots: [makeup('u-mai', '09:00', '10:00'), shoot('u-tuan', 'room-b', '10:00', '12:00')] }));
+  const clash = await book(
+    body('c-1002', { slots: [makeup('u-mai', '09:00', '10:00'), shoot('u-tuan', 'room-b', '10:00', '12:00')] }),
+  );
   assert.equal(clash.status, 409);
   assert.equal(clash.json.error.code, 'schedule_clash');
   assert.match(clash.json.error.message, /Mai/);
@@ -146,7 +155,12 @@ test('R3 the price, the deposit and the remainder come from the package and the 
   assert.equal(r.json.id, 'GS-1025');
   assert.equal(r.json.price, 1800000 + 400000 + 150000);
   const catalogue = (await t.request('GET', '/api/extras')).json;
-  assert.deepEqual(r.json.extras, ['ex-makeup', 'ex-costume'].map((id) => catalogue.find((e) => e.id === id)).map(({ id, name, price }) => ({ id, name, price })));
+  assert.deepEqual(
+    r.json.extras,
+    ['ex-makeup', 'ex-costume']
+      .map((id) => catalogue.find((e) => e.id === id))
+      .map(({ id, name, price }) => ({ id, name, price })),
+  );
   assert.equal(r.json.deposit.amount, 705000); // 30% of 2.350.000
   assert.equal(r.json.remaining.amount, 1645000);
   assert.equal(r.json.deposit.amount + r.json.remaining.amount, r.json.price);
@@ -168,7 +182,10 @@ test('R3 an amount, a status or a customer sent by the client is refused and not
     const r = await book(body('c-1003', extra));
     assert.equal(r.status, 400, JSON.stringify(extra));
     assert.equal(r.json.error.code, 'validation_failed');
-    assert.ok(Object.keys(extra).every((k) => r.json.error.fields[k]), JSON.stringify(r.json.error.fields));
+    assert.ok(
+      Object.keys(extra).every((k) => r.json.error.fields[k]),
+      JSON.stringify(r.json.error.fields),
+    );
   }
   assert.equal(await count(), before);
 });
@@ -210,22 +227,47 @@ test('S4 only an admin creates a booking', async () => {
 test('S4 the admin lists every booking, highest id first; a customer lists only their own', async () => {
   const all = await req('GET', '/api/bookings');
   assert.equal(all.status, 200);
-  assert.deepEqual(all.json.map((b) => b.id), ['GS-1025', 'GS-1024', 'GS-1023', 'GS-1021']);
-  assert.deepEqual(Object.keys(all.json[0]).sort(), ['customer', 'date', 'id', 'package', 'paymentStatus', 'price', 'shootType', 'status']);
+  assert.deepEqual(
+    all.json.map((b) => b.id),
+    ['GS-1025', 'GS-1024', 'GS-1023', 'GS-1021'],
+  );
+  assert.deepEqual(Object.keys(all.json[0]).sort(), [
+    'customer',
+    'date',
+    'id',
+    'package',
+    'paymentStatus',
+    'price',
+    'shootType',
+    'status',
+  ]);
   const seeded = Object.fromEntries(all.json.map((b) => [b.id, b]));
   assert.deepEqual(seeded['GS-1023'], {
-    id: 'GS-1023', customer: { id: 'u-linh', name: 'Linh' }, package: { id: 'pk-grad-premium', name: 'Gói Tốt nghiệp Premium' },
-    shootType: 'Tốt nghiệp cá nhân', date: '2026-10-17', status: 'Đã đặt lịch', paymentStatus: 'Đã cọc 30%', price: 1800000,
+    id: 'GS-1023',
+    customer: { id: 'u-linh', name: 'Linh' },
+    package: { id: 'pk-grad-premium', name: 'Gói Tốt nghiệp Premium' },
+    shootType: 'Tốt nghiệp cá nhân',
+    date: '2026-10-17',
+    status: 'Đã đặt lịch',
+    paymentStatus: 'Đã cọc 30%',
+    price: 1800000,
   });
   assert.equal(seeded['GS-1024'].paymentStatus, 'Chưa cọc');
 
   const mine = await req('GET', '/api/bookings', undefined, linh);
-  assert.deepEqual(mine.json.map((b) => b.id), ['GS-1024', 'GS-1023']);
+  assert.deepEqual(
+    mine.json.map((b) => b.id),
+    ['GS-1024', 'GS-1023'],
+  );
   const hers = await req('GET', '/api/bookings', undefined, khoa);
-  assert.deepEqual(hers.json.map((b) => b.id), ['GS-1025']);
+  assert.deepEqual(
+    hers.json.map((b) => b.id),
+    ['GS-1025'],
+  );
 
   assert.equal((await req('GET', '/api/bookings', undefined, null)).status, 401);
-  for (const token of [mai, superadmin]) assert.equal((await req('GET', '/api/bookings', undefined, token)).status, 403);
+  for (const token of [mai, superadmin])
+    assert.equal((await req('GET', '/api/bookings', undefined, token)).status, 403);
 });
 
 test('S4 a booking is for its customer and the admin only', async () => {
@@ -249,7 +291,13 @@ test('S4 a booking is for its customer and the admin only', async () => {
 });
 
 test('S1 a booking id that matches nothing is 404, whatever it looks like', async () => {
-  for (const id of ['GS-9999', encodeURIComponent("GS-1024' OR '1'='1"), encodeURIComponent('GS-1024; DROP TABLE bookings; --'), '%00', 'x'.repeat(500)]) {
+  for (const id of [
+    'GS-9999',
+    encodeURIComponent("GS-1024' OR '1'='1"),
+    encodeURIComponent('GS-1024; DROP TABLE bookings; --'),
+    '%00',
+    'x'.repeat(500),
+  ]) {
     for (const token of [thao, linh]) {
       const r = await getBooking(id, token);
       assert.equal(r.status, 404, id);

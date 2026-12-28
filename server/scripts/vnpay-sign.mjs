@@ -9,7 +9,9 @@ import { createHmac } from 'node:crypto';
 const [id, amount, code = '00'] = process.argv.slice(2);
 const { VNP_TMN_CODE: tmn, VNP_HASH_SECRET: secret } = process.env;
 if (!id || !/^\d+$/.test(amount ?? '') || !tmn || !secret) {
-  console.error('Usage: node --env-file=.env scripts/vnpay-sign.mjs <payment id, e.g. p-3001> <amount in VND> [response code]');
+  console.error(
+    'Usage: node --env-file=.env scripts/vnpay-sign.mjs <payment id, e.g. p-3001> <amount in VND> [response code]',
+  );
   process.exit(1);
 }
 const enc = (v) => encodeURIComponent(v).replace(/%20/g, '+');
@@ -21,5 +23,8 @@ const params = {
   vnp_TransactionStatus: code === '00' ? '00' : '02',
   vnp_TxnRef: id.replace('-', ''),
 };
-const text = Object.keys(params).sort().map((k) => `${k}=${enc(params[k])}`).join('&');
+const text = Object.keys(params)
+  .sort()
+  .map((k) => `${k}=${enc(params[k])}`)
+  .join('&');
 console.log(`${text}&vnp_SecureHash=${createHmac('sha512', secret).update(text).digest('hex')}`);

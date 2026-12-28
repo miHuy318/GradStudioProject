@@ -54,7 +54,8 @@ function Form({ c, request, services, packages, extras, onConversation }) {
   const onPackage = (e) => {
     const next = packages.find((p) => p.id === e.target.value);
     const svc = next ? services.find((s) => s.id === next.serviceId) : null;
-    const keep = svc && svc.shootTypes.includes(form.values.shootType) ? form.values.shootType : svc ? svc.shootTypes[0] : '';
+    const keep =
+      svc && svc.shootTypes.includes(form.values.shootType) ? form.values.shootType : svc ? svc.shootTypes[0] : '';
     form.setValues({ ...form.values, packageId: e.target.value, shootType: keep });
   };
 
@@ -62,7 +63,8 @@ function Form({ c, request, services, packages, extras, onConversation }) {
     <form ref={form.formRef} className="stack" onSubmit={form.handleSubmit} noValidate>
       {agreed ? (
         <p>
-          Lịch khách đã đồng ý: {formatDate(c.proposal.date)}, {c.proposal.slots.map((s) => `${s.start}-${s.end}`).join(', ')}.
+          Lịch khách đã đồng ý: {formatDate(c.proposal.date)},{' '}
+          {c.proposal.slots.map((s) => `${s.start}-${s.end}`).join(', ')}.
         </p>
       ) : null}
       <SelectField
@@ -101,7 +103,12 @@ function Form({ c, request, services, packages, extras, onConversation }) {
         </p>
       )}
       <p>
-        <button type="submit" className="btn" disabled={!agreed || form.submitting} aria-describedby={agreed ? undefined : 'booking-reason'}>
+        <button
+          type="submit"
+          className="btn"
+          disabled={!agreed || form.submitting}
+          aria-describedby={agreed ? undefined : 'booking-reason'}
+        >
           Tạo booking
         </button>
       </p>
@@ -119,7 +126,8 @@ export default function BookingPanel({ c, request, catalogue, onConversation }) 
       {c.bookingId ? (
         <div className="panel stack">
           <p>
-            Đã tạo booking <strong>{c.bookingId}</strong>. Booking chờ khách đặt cọc 30%; lịch chỉ được giữ sau khi cọc thành công.
+            Đã tạo booking <strong>{c.bookingId}</strong>. Booking chờ khách đặt cọc 30%; lịch chỉ được giữ sau khi cọc
+            thành công.
           </p>
           <p>
             <Link className="btn btn--secondary" to={`/admin/bookings/${c.bookingId}`}>
@@ -127,12 +135,17 @@ export default function BookingPanel({ c, request, catalogue, onConversation }) 
             </Link>
           </p>
         </div>
+      ) : services.length === 0 || packages.length === 0 ? (
+        <p className="note">Studio chưa có dịch vụ hoặc gói chụp để tạo booking.</p>
       ) : (
-        services.length === 0 || packages.length === 0 ? (
-          <p className="note">Studio chưa có dịch vụ hoặc gói chụp để tạo booking.</p>
-        ) : (
-          <Form c={c} request={request} services={services} packages={packages} extras={extras} onConversation={onConversation} />
-        )
+        <Form
+          c={c}
+          request={request}
+          services={services}
+          packages={packages}
+          extras={extras}
+          onConversation={onConversation}
+        />
       )}
     </section>
   );

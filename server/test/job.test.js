@@ -8,7 +8,9 @@ let linh, thao, mai, tuan, phuong, superadmin;
 before(async () => {
   await resetDatabase(pool);
   t = await startApp({ pool });
-  [linh, thao, mai, tuan, phuong, superadmin] = await Promise.all(['linh', 'thao', 'mai', 'tuan', 'staff3', 'superadmin'].map((n) => t.login(n)));
+  [linh, thao, mai, tuan, phuong, superadmin] = await Promise.all(
+    ['linh', 'thao', 'mai', 'tuan', 'staff3', 'superadmin'].map((n) => t.login(n)),
+  );
 });
 after(async () => {
   await t.close();
@@ -23,14 +25,28 @@ const DETAIL = [...LIST, 'packageName', 'previewCount', 'staff'].sort();
 test('G8 a staff member lists their own jobs, in order of date and time', async () => {
   const r = await get('/api/jobs', tuan);
   assert.equal(r.status, 200);
-  assert.deepEqual(r.json.map((j) => j.id), ['j-2001', 'j-2003']);
+  assert.deepEqual(
+    r.json.map((j) => j.id),
+    ['j-2001', 'j-2003'],
+  );
   assert.deepEqual(Object.keys(r.json[0]).sort(), LIST);
   assert.deepEqual(r.json[0], {
-    id: 'j-2001', bookingId: 'GS-1023', kind: 'shoot', status: 'Đang thực hiện', date: '2026-10-17', start: '10:00', end: '12:00',
-    room: { id: 'room-b', name: 'Phòng B' }, customerName: 'Linh', shootType: 'Tốt nghiệp cá nhân',
+    id: 'j-2001',
+    bookingId: 'GS-1023',
+    kind: 'shoot',
+    status: 'Đang thực hiện',
+    date: '2026-10-17',
+    start: '10:00',
+    end: '12:00',
+    room: { id: 'room-b', name: 'Phòng B' },
+    customerName: 'Linh',
+    shootType: 'Tốt nghiệp cá nhân',
   });
   const m = await get('/api/jobs', mai);
-  assert.deepEqual(m.json.map((j) => j.id), ['j-2002']);
+  assert.deepEqual(
+    m.json.map((j) => j.id),
+    ['j-2002'],
+  );
   assert.equal(m.json[0].room, null);
   assert.deepEqual((await get('/api/jobs', phuong)).json, []);
 });
@@ -38,7 +54,10 @@ test('G8 a staff member lists their own jobs, in order of date and time', async 
 test('S4 the admin lists every job; a customer and the superadmin are refused', async () => {
   const r = await get('/api/jobs', thao);
   assert.equal(r.status, 200);
-  assert.deepEqual(r.json.map((j) => j.id), ['j-2002', 'j-2001', 'j-2003']);
+  assert.deepEqual(
+    r.json.map((j) => j.id),
+    ['j-2002', 'j-2001', 'j-2003'],
+  );
   for (const token of [linh, superadmin]) {
     const x = await get('/api/jobs', token);
     assert.equal(x.status, 403);
@@ -104,15 +123,25 @@ test('S4 only the staff member a job is given to changes it', async () => {
   const before = (await get('/api/jobs/j-2003', thao)).json.status;
   const asAdmin = await patch('j-2003', { status: 'Hoàn thành' }, thao);
   assert.equal(asAdmin.status, 403);
-  assert.deepEqual(asAdmin.json, { error: { code: 'forbidden', message: 'Chỉ nhân viên được giao mới cập nhật công việc.' } });
-  for (const token of [mai, phuong, linh, superadmin]) assert.equal((await patch('j-2003', { status: 'Hoàn thành' }, token)).status, 403);
+  assert.deepEqual(asAdmin.json, {
+    error: { code: 'forbidden', message: 'Chỉ nhân viên được giao mới cập nhật công việc.' },
+  });
+  for (const token of [mai, phuong, linh, superadmin])
+    assert.equal((await patch('j-2003', { status: 'Hoàn thành' }, token)).status, 403);
   assert.equal((await patch('j-2003', { status: 'Hoàn thành' }, undefined)).status, 401);
   assert.equal((await patch('j-9999', { status: 'Hoàn thành' }, tuan)).status, 404);
   assert.equal((await get('/api/jobs/j-2003', thao)).json.status, before);
 });
 
 test('G8 a status that is not one of the three names gets 400 on status', async () => {
-  for (const body of [{}, { status: 'Đang làm' }, { status: 5 }, { status: null }, { status: ['Hoàn thành'] }, { status: "Hoàn thành' OR '1'='1" }]) {
+  for (const body of [
+    {},
+    { status: 'Đang làm' },
+    { status: 5 },
+    { status: null },
+    { status: ['Hoàn thành'] },
+    { status: "Hoàn thành' OR '1'='1" },
+  ]) {
     const r = await patch('j-2003', body, tuan);
     assert.equal(r.status, 400, JSON.stringify(body));
     assert.equal(r.json.error.fields.status, 'Chọn Chưa bắt đầu, Đang thực hiện hoặc Hoàn thành.');

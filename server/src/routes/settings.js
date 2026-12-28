@@ -9,7 +9,10 @@ const UNKNOWN = 'Trường này không được dùng.';
 async function read(db) {
   const { rows } = await db.query("select key, value from settings where key in ('openingHours', 'reminderLeadHours')");
   const v = Object.fromEntries(rows.map((r) => [r.key, r.value]));
-  return { openingHours: { open: v.openingHours.open, close: v.openingHours.close }, reminderLeadHours: Number(v.reminderLeadHours) };
+  return {
+    openingHours: { open: v.openingHours.open, close: v.openingHours.close },
+    reminderLeadHours: Number(v.reminderLeadHours),
+  };
 }
 
 // Opening hours are two HH:MM times, close after open. Answers null, or the dotted fields that are wrong.
@@ -38,8 +41,12 @@ export function settingsRoutes({ pool, authenticate }) {
       reminderLeadHours: (v) => (Number.isInteger(v) && v >= 1 && v <= 168 ? null : 'Nhập số giờ nguyên từ 1 đến 168.'),
     });
     const saved = await withTransaction(pool, async (db) => {
-      await db.query("update settings set value = $1 where key = 'openingHours'", [JSON.stringify({ open: body.openingHours.open, close: body.openingHours.close })]);
-      await db.query("update settings set value = $1 where key = 'reminderLeadHours'", [JSON.stringify(body.reminderLeadHours)]);
+      await db.query("update settings set value = $1 where key = 'openingHours'", [
+        JSON.stringify({ open: body.openingHours.open, close: body.openingHours.close }),
+      ]);
+      await db.query("update settings set value = $1 where key = 'reminderLeadHours'", [
+        JSON.stringify(body.reminderLeadHours),
+      ]);
       return read(db);
     });
     res.json(saved);

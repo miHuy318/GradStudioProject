@@ -33,7 +33,10 @@ export default function MessageForm({ onSend, label = 'Tin nhắn cho studio' })
     const css = getComputedStyle(el);
     const line = parseFloat(css.lineHeight);
     const frame =
-      parseFloat(css.paddingTop) + parseFloat(css.paddingBottom) + parseFloat(css.borderTopWidth) + parseFloat(css.borderBottomWidth);
+      parseFloat(css.paddingTop) +
+      parseFloat(css.paddingBottom) +
+      parseFloat(css.borderTopWidth) +
+      parseFloat(css.borderBottomWidth);
     const most = line * MAX_LINES + frame;
     el.style.height = 'auto';
     el.style.height = `${Math.min(el.scrollHeight + parseFloat(css.borderTopWidth) + parseFloat(css.borderBottomWidth), most)}px`;

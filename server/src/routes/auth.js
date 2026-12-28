@@ -9,7 +9,12 @@ import { checkBody, text } from '../validate.js';
 const decoy = bcrypt.hashSync(crypto.randomBytes(16).toString('hex'), 10);
 
 const loginSpec = {
-  email: text({ label: 'e-mail', max: 254, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, patternMessage: 'E-mail chưa đúng dạng.' }),
+  email: text({
+    label: 'e-mail',
+    max: 254,
+    pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+    patternMessage: 'E-mail chưa đúng dạng.',
+  }),
   password: text({ label: 'mật khẩu', max: 100 }),
 };
 
@@ -18,7 +23,9 @@ export function authRoutes({ pool, secret, authenticate }) {
 
   router.post('/login', async (req, res) => {
     const { email, password } = checkBody(req.body, loginSpec);
-    const { rows } = await pool.query('select id, name, role, password_hash from users where email = $1', [email.trim().toLowerCase()]);
+    const { rows } = await pool.query('select id, name, role, password_hash from users where email = $1', [
+      email.trim().toLowerCase(),
+    ]);
     const user = rows[0];
     const ok = await bcrypt.compare(password, user?.password_hash ?? decoy);
     if (!user || !user.password_hash || !ok) {

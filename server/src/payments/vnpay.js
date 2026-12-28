@@ -4,8 +4,15 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 // name=value with the value URL-encoded (a space is "+"), and signed with HMAC-SHA512 using the
 // hash secret. The signature travels as vnp_SecureHash.
 const encode = (v) => encodeURIComponent(v).replace(/%20/g, '+');
-const queryOf = (params) => Object.keys(params).sort().map((k) => `${k}=${encode(params[k])}`).join('&');
-const sign = (params, secret) => createHmac('sha512', secret).update(Buffer.from(queryOf(params), 'utf-8')).digest('hex');
+const queryOf = (params) =>
+  Object.keys(params)
+    .sort()
+    .map((k) => `${k}=${encode(params[k])}`)
+    .join('&');
+const sign = (params, secret) =>
+  createHmac('sha512', secret)
+    .update(Buffer.from(queryOf(params), 'utf-8'))
+    .digest('hex');
 
 // yyyyMMddHHmmss in Vietnam time (UTC+7), the format VNPay asks for.
 function stamp(date) {

@@ -19,7 +19,10 @@ test('catalogue: services need no token and have the fields of the contract', as
   const r = await t.request('GET', '/api/services');
   assert.equal(r.status, 200);
   assert.equal(r.json.length, 3);
-  assert.deepEqual(r.json.map((s) => s.id), ['sv-yearbook', 'sv-graduation', 'sv-portrait']);
+  assert.deepEqual(
+    r.json.map((s) => s.id),
+    ['sv-yearbook', 'sv-graduation', 'sv-portrait'],
+  );
   for (const s of r.json) {
     assert.deepEqual(keys(s), ['description', 'fromPrice', 'id', 'name', 'priceUnit', 'shootTypes']);
     assert.equal(typeof s.fromPrice, 'number');
@@ -33,7 +36,17 @@ test('catalogue: packages, with and without the serviceId filter', async () => {
   assert.equal(all.status, 200);
   assert.equal(all.json.length, 4);
   for (const p of all.json) {
-    assert.deepEqual(keys(p), ['description', 'durationHours', 'id', 'includes', 'maxPhotos', 'name', 'price', 'priceUnit', 'serviceId']);
+    assert.deepEqual(keys(p), [
+      'description',
+      'durationHours',
+      'id',
+      'includes',
+      'maxPhotos',
+      'name',
+      'price',
+      'priceUnit',
+      'serviceId',
+    ]);
   }
   const grad = await t.request('GET', '/api/packages?serviceId=sv-graduation');
   assert.equal(grad.status, 200);
@@ -77,7 +90,13 @@ test('catalogue: photos and reviews, with the serviceId filter', async () => {
 });
 
 test('S1 the serviceId filter takes injection strings as plain text', async () => {
-  const bad = ["' OR '1'='1", "sv-graduation' OR 1=1 --", "'; DROP TABLE packages; --", '%27%20OR%201=1', 'sv-graduation%00'];
+  const bad = [
+    "' OR '1'='1",
+    "sv-graduation' OR 1=1 --",
+    "'; DROP TABLE packages; --",
+    '%27%20OR%201=1',
+    'sv-graduation%00',
+  ];
   for (const path of ['packages', 'photos', 'reviews']) {
     for (const s of bad) {
       const r = await t.request('GET', `/api/${path}?serviceId=${encodeURIComponent(s)}`);

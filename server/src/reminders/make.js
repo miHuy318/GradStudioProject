@@ -26,4 +26,6 @@ export async function makeReminders(db, b, ctx, lead) {
 
 // The reminders of a booking's times that have not been sent (a sent one stays as the record).
 export const dropUnsent = (db, bookingId) =>
-  db.query("delete from reminders where booking_id = $1 and label like 'Nhắc lịch%' and email_status <> 'Đã gửi'", [bookingId]);
+  db.query("delete from reminders where booking_id = $1 and label like 'Nhắc lịch%' and email_status <> 'Đã gửi'", [
+    bookingId,
+  ]);

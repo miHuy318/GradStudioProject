@@ -36,7 +36,10 @@ export default function PayResult() {
   const report = async () => {
     setState({ status: 'loading' });
     try {
-      setState({ status: 'done', result: await api('/api/payments/result', { method: 'POST', body: { query: search } }) });
+      setState({
+        status: 'done',
+        result: await api('/api/payments/result', { method: 'POST', body: { query: search } }),
+      });
     } catch (e) {
       setState({ status: 'error', error: e });
     }
@@ -107,7 +110,14 @@ function Result({ r }) {
               : 'Bạn đã thanh toán đủ. Quay lại trang chọn ảnh để nhận ảnh.'}
           </p>
           <p>
-            <Link className="btn" to={payment.kind === 'deposit' ? `/my-bookings/${payment.bookingId}` : `/my-bookings/${payment.bookingId}/gallery`}>
+            <Link
+              className="btn"
+              to={
+                payment.kind === 'deposit'
+                  ? `/my-bookings/${payment.bookingId}`
+                  : `/my-bookings/${payment.bookingId}/gallery`
+              }
+            >
               {payment.kind === 'deposit' ? `Xem booking ${payment.bookingId}` : 'Về trang chọn ảnh'}
             </Link>
           </p>

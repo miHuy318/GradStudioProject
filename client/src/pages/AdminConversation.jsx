@@ -67,7 +67,12 @@ export default function AdminConversation() {
             conv={conv}
             c={conv.data}
             user={user}
-            catalogue={{ resources: resources.data, services: services.data, packages: packages.data, extras: extras.data }}
+            catalogue={{
+              resources: resources.data,
+              services: services.data,
+              packages: packages.data,
+              extras: extras.data,
+            }}
           />
         )}
       </PageData>

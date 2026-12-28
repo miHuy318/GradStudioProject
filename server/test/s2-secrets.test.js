@@ -15,7 +15,11 @@ function sourceFiles(dir) {
 }
 
 test('S2 the server stops with a message naming JWT_SECRET when it is missing', async () => {
-  const env = { PATH: process.env.PATH, DATABASE_URL: process.env.DATABASE_URL ?? 'postgres://x:y@localhost:1/z', PORT: '3999' };
+  const env = {
+    PATH: process.env.PATH,
+    DATABASE_URL: process.env.DATABASE_URL ?? 'postgres://x:y@localhost:1/z',
+    PORT: '3999',
+  };
   const child = spawn(process.execPath, ['src/server.js'], { cwd: serverDir, env });
   let output = '';
   child.stdout.on('data', (d) => (output += d));
@@ -42,8 +46,16 @@ test('S2 no secret value and no fallback for a secret in the code', () => {
   for (const f of files) {
     const text = fs.readFileSync(f, 'utf8');
     assert.doesNotMatch(text, /JWT_SECRET\s*(\|\||\?\?)/, `${f} has a fallback for JWT_SECRET`);
-    assert.doesNotMatch(text, /(secret|password|apikey|api_key|hashsecret)\s*[:=]\s*['"`][^'"`\s]{4,}['"`]/i, `${f} has a secret-looking literal`);
-    assert.doesNotMatch(text, /postgres(ql)?:\/\/[^'"`\s]*:[^'"`\s@]+@/i, `${f} has a connection string with a password`);
+    assert.doesNotMatch(
+      text,
+      /(secret|password|apikey|api_key|hashsecret)\s*[:=]\s*['"`][^'"`\s]{4,}['"`]/i,
+      `${f} has a secret-looking literal`,
+    );
+    assert.doesNotMatch(
+      text,
+      /postgres(ql)?:\/\/[^'"`\s]*:[^'"`\s@]+@/i,
+      `${f} has a connection string with a password`,
+    );
   }
 });
 

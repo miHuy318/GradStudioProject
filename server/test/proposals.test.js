@@ -8,7 +8,9 @@ let linh, khoa, thao, mai, superadmin;
 before(async () => {
   await resetDatabase(pool);
   t = await startApp({ pool });
-  [linh, khoa, thao, mai, superadmin] = await Promise.all(['linh', 'customer2', 'thao', 'mai', 'superadmin'].map((n) => t.login(n)));
+  [linh, khoa, thao, mai, superadmin] = await Promise.all(
+    ['linh', 'customer2', 'thao', 'mai', 'superadmin'].map((n) => t.login(n)),
+  );
 });
 after(async () => {
   await t.close();
@@ -19,8 +21,10 @@ const makeup = (staffId, start, end) => ({ kind: 'makeup', staffId, roomId: null
 const shoot = (staffId, roomId, start, end) => ({ kind: 'shoot', staffId, roomId, start, end });
 // A token of null means "no Authorization header" (a default parameter would turn undefined into a token).
 const who = (token, fallback) => (token === null ? undefined : (token ?? fallback));
-const propose = (id, body, token) => t.request('POST', `/api/conversations/${id}/proposals`, { token: who(token, thao), body });
-const answer = (id, body, token) => t.request('POST', `/api/conversations/${id}/agreement`, { token: who(token, linh), body });
+const propose = (id, body, token) =>
+  t.request('POST', `/api/conversations/${id}/proposals`, { token: who(token, thao), body });
+const answer = (id, body, token) =>
+  t.request('POST', `/api/conversations/${id}/agreement`, { token: who(token, linh), body });
 const detail = (id, token = thao) => t.request('GET', `/api/conversations/${id}`, { token });
 
 const DAY = '2026-10-24';
@@ -158,13 +162,25 @@ test('S4 only the customer of the conversation answers a proposal', async () => 
 });
 
 test('G6 a bad answer gets 400 on decision', async () => {
-  for (const body of [{}, { decision: 'maybe' }, { decision: true }, { decision: 'AGREED' }, { decision: ['agreed'] }]) {
+  for (const body of [
+    {},
+    { decision: 'maybe' },
+    { decision: true },
+    { decision: 'AGREED' },
+    { decision: ['agreed'] },
+  ]) {
     const r = await answer('c-1003', body, await t.login('customer2'));
     // c-1003 belongs to Bảo, so Khoa gets 403 before anything else is looked at.
     assert.ok(r.status === 400 || r.status === 403, JSON.stringify(body));
   }
   // A conversation Linh owns, no open proposal left: a bad decision is still a 400 first.
-  for (const body of [{}, { decision: 'maybe' }, { decision: true }, { decision: 'AGREED' }, { decision: ['agreed'] }]) {
+  for (const body of [
+    {},
+    { decision: 'maybe' },
+    { decision: true },
+    { decision: 'AGREED' },
+    { decision: ['agreed'] },
+  ]) {
     const r = await answer('c-1001', body);
     assert.equal(r.status, 400, JSON.stringify(body));
     assert.ok(r.json.error.fields.decision, JSON.stringify(body));

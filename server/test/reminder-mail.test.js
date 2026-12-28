@@ -34,7 +34,8 @@ const recorder = (fail = false, delay = 0) => {
     },
   };
 };
-const run = (transport, now = FAR) => sendDueReminders({ pool, transport, from: 'GradStudio <no-reply@gradstudio.test>', now });
+const run = (transport, now = FAR) =>
+  sendDueReminders({ pool, transport, from: 'GradStudio <no-reply@gradstudio.test>', now });
 const listFor = async (token) => (await req('GET', '/api/reminders', undefined, token)).json;
 
 // A booking whose deposit is paid through the real routes, so the server makes its reminders.
@@ -42,10 +43,21 @@ async function paidBooking(token, date, slots) {
   const c = await req('POST', '/api/conversations', { message: 'Mình muốn đặt lịch chụp.' }, token);
   assert.equal((await req('POST', `/api/conversations/${c.json.id}/proposals`, { date, slots })).status, 201);
   await req('POST', `/api/conversations/${c.json.id}/agreement`, { decision: 'agreed' }, token);
-  const b = await req('POST', '/api/bookings', { conversationId: c.json.id, packageId: 'pk-grad-premium', shootType: 'Tốt nghiệp cá nhân', date, slots });
+  const b = await req('POST', '/api/bookings', {
+    conversationId: c.json.id,
+    packageId: 'pk-grad-premium',
+    shootType: 'Tốt nghiệp cá nhân',
+    date,
+    slots,
+  });
   assert.equal(b.status, 201, b.text);
   const p = await req('POST', `/api/bookings/${b.json.id}/payments`, { kind: 'deposit' }, token);
-  const done = await req('POST', '/api/payments/result', { query: gatewayReturn({ txnRef: p.json.id.replace('-', ''), amount: 540000 }) }, token);
+  const done = await req(
+    'POST',
+    '/api/payments/result',
+    { query: gatewayReturn({ txnRef: p.json.id.replace('-', ''), amount: 540000 }) },
+    token,
+  );
   assert.equal(done.status, 200, done.text);
   return b.json.id;
 }
@@ -71,7 +83,8 @@ test('R9 when it is due, the customer gets one e-mail naming the booking, the ti
   assert.equal(m.to, ACCOUNTS.linh.email);
   assert.equal(m.from, 'GradStudio <no-reply@gradstudio.test>');
   assert.match(m.subject, /GS-1024/);
-  for (const part of ['GS-1024', '09:00', '10/11/2026', 'Phòng B']) assert.ok(m.text.includes(part), `the body names ${part}`);
+  for (const part of ['GS-1024', '09:00', '10/11/2026', 'Phòng B'])
+    assert.ok(m.text.includes(part), `the body names ${part}`);
   assert.equal(of(await listFor(linh), 'GS-1024')[0].emailStatus, 'Đã gửi');
 
   const again = await run(mail);
@@ -85,10 +98,14 @@ test('R9 each customer gets their own reminders, and a makeup reminder names the
   const mail = recorder();
   const r = await run(mail);
   assert.equal(r.sent, 2);
-  assert.ok(mail.sent.every((m) => m.to === ACCOUNTS.customer2.email), 'only Khoa is written to');
+  assert.ok(
+    mail.sent.every((m) => m.to === ACCOUNTS.customer2.email),
+    'only Khoa is written to',
+  );
   const makeupMail = mail.sent.find((m) => m.text.includes('makeup'));
   assert.ok(makeupMail);
-  for (const part of [id, '09:00', '12/11/2026', 'GradStudio', 'Mai']) assert.ok(makeupMail.text.includes(part), `the makeup mail names ${part}`);
+  for (const part of [id, '09:00', '12/11/2026', 'GradStudio', 'Mai'])
+    assert.ok(makeupMail.text.includes(part), `the makeup mail names ${part}`);
   const shootMail = mail.sent.find((m) => m.text.includes('chụp'));
   assert.ok(shootMail.text.includes('Phòng B'));
 });
@@ -147,7 +164,9 @@ test('R9 two runs at the same moment send a reminder once', async () => {
 });
 
 test('R9 a reminder that is not for the e-mail channel is not mailed', async () => {
-  await pool.query("insert into reminders (id, booking_id, customer_id, label, send_at, channels, email_status) values ('r-900', 'GS-1023', 'u-linh', 'Chỉ trong ứng dụng', '2026-10-01T09:00:00+07:00', '[\"app\"]', 'Chờ gửi')");
+  await pool.query(
+    "insert into reminders (id, booking_id, customer_id, label, send_at, channels, email_status) values ('r-900', 'GS-1023', 'u-linh', 'Chỉ trong ứng dụng', '2026-10-01T09:00:00+07:00', '[\"app\"]', 'Chờ gửi')",
+  );
   const mail = recorder();
   await run(mail);
   assert.equal(mail.sent.length, 0);
@@ -189,14 +208,22 @@ function smtpSink() {
       }
     });
   });
-  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ server, received, port: server.address().port })));
+  return new Promise((resolve) =>
+    server.listen(0, '127.0.0.1', () => resolve({ server, received, port: server.address().port })),
+  );
 }
 
 test('R9 the real SMTP transport delivers the e-mail to the mail server named by the settings', async () => {
   const id = await paidBooking(linh, '2026-11-19', [shoot('09:00', '10:00')]);
   const sink = await smtpSink();
   try {
-    const transport = createMailer({ host: '127.0.0.1', port: sink.port, user: '', pass: '', from: 'GradStudio <no-reply@gradstudio.test>' });
+    const transport = createMailer({
+      host: '127.0.0.1',
+      port: sink.port,
+      user: '',
+      pass: '',
+      from: 'GradStudio <no-reply@gradstudio.test>',
+    });
     const r = await run(transport);
     assert.equal(r.sent, 1);
     assert.equal(sink.received.length, 1);
@@ -226,7 +253,15 @@ test('R9 the scheduler runs at the start and every interval, never twice at once
   assert.equal(overlap, false);
   await new Promise((r) => setTimeout(r, 150));
   assert.equal(calls, seen, 'nothing runs after stop');
-  const failing = startScheduler({ run: async () => { throw new Error('boom'); }, intervalMs: 20, onError: () => { calls += 100; } });
+  const failing = startScheduler({
+    run: async () => {
+      throw new Error('boom');
+    },
+    intervalMs: 20,
+    onError: () => {
+      calls += 100;
+    },
+  });
   await new Promise((r) => setTimeout(r, 120));
   failing.stop();
   assert.ok(calls > seen + 100, 'a failing run is reported and the scheduler goes on');
@@ -234,9 +269,19 @@ test('R9 the scheduler runs at the start and every interval, never twice at once
 
 test('G11 and R9 the lead time in the settings decides when the reminders of a later deposit go out', async () => {
   const superadmin = await t.login('superadmin');
-  const put = await req('PUT', '/api/settings', { openingHours: { open: '08:00', close: '18:00' }, reminderLeadHours: 48 }, superadmin);
+  const put = await req(
+    'PUT',
+    '/api/settings',
+    { openingHours: { open: '08:00', close: '18:00' }, reminderLeadHours: 48 },
+    superadmin,
+  );
   assert.equal(put.status, 200);
   const id = await paidBooking(linh, '2026-11-24', [shoot('09:00', '10:00')]);
   assert.equal(of(await listFor(linh), id)[0].sendAt, '2026-11-22T09:00:00+07:00');
-  await req('PUT', '/api/settings', { openingHours: { open: '08:00', close: '18:00' }, reminderLeadHours: 24 }, superadmin);
+  await req(
+    'PUT',
+    '/api/settings',
+    { openingHours: { open: '08:00', close: '18:00' }, reminderLeadHours: 24 },
+    superadmin,
+  );
 });

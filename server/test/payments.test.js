@@ -8,7 +8,9 @@ let linh, khoa, thao, mai, tuan, superadmin;
 before(async () => {
   await resetDatabase(pool);
   t = await startApp({ pool, vnpay: VNPAY });
-  [linh, khoa, thao, mai, tuan, superadmin] = await Promise.all(['linh', 'customer2', 'thao', 'mai', 'tuan', 'superadmin'].map((n) => t.login(n)));
+  [linh, khoa, thao, mai, tuan, superadmin] = await Promise.all(
+    ['linh', 'customer2', 'thao', 'mai', 'tuan', 'superadmin'].map((n) => t.login(n)),
+  );
 });
 after(async () => {
   await t.close();
@@ -34,7 +36,13 @@ async function newBooking(token, date, slots) {
   assert.equal(p.status, 201, p.text);
   const a = await req('POST', `/api/conversations/${c.json.id}/agreement`, { decision: 'agreed' }, token);
   assert.equal(a.status, 200, a.text);
-  const b = await req('POST', '/api/bookings', { conversationId: c.json.id, packageId: 'pk-grad-premium', shootType: 'Tốt nghiệp cá nhân', date, slots });
+  const b = await req('POST', '/api/bookings', {
+    conversationId: c.json.id,
+    packageId: 'pk-grad-premium',
+    shootType: 'Tốt nghiệp cá nhân',
+    date,
+    slots,
+  });
   assert.equal(b.status, 201, b.text);
   return b.json.id;
 }
@@ -43,14 +51,17 @@ const STORY = [makeup('u-mai', '13:00', '14:00'), shoot('u-tuan', 'room-b', '14:
 let A; // Linh's GS-1024
 let p1; // its first payment
 
-test('G7 starting a deposit makes a pending payment; its address is VNPay\'s page, signed, with the booking\'s amount', async () => {
+test("G7 starting a deposit makes a pending payment; its address is VNPay's page, signed, with the booking's amount", async () => {
   A = await newBooking(linh, '2026-10-24', STORY);
   assert.equal(A, 'GS-1024');
   const r = await pay(A, { kind: 'deposit' });
   assert.equal(r.status, 201);
   p1 = r.json;
   assert.deepEqual(Object.keys(p1).sort(), ['amount', 'bookingId', 'id', 'kind', 'redirectUrl', 'status']);
-  assert.deepEqual({ ...p1, redirectUrl: null }, { id: 'p-3001', bookingId: 'GS-1024', kind: 'deposit', amount: 540000, status: 'pending', redirectUrl: null });
+  assert.deepEqual(
+    { ...p1, redirectUrl: null },
+    { id: 'p-3001', bookingId: 'GS-1024', kind: 'deposit', amount: 540000, status: 'pending', redirectUrl: null },
+  );
 
   assert.ok(p1.redirectUrl.startsWith(`${VNPAY.url}?`), p1.redirectUrl);
   const params = Object.fromEntries(new URL(p1.redirectUrl).searchParams);
@@ -68,7 +79,7 @@ test('G7 starting a deposit makes a pending payment; its address is VNPay\'s pag
   assert.deepEqual(got.json, p1);
 });
 
-test('R3 the amount of a payment is the booking\'s; a body that names an amount or a status is refused', async () => {
+test("R3 the amount of a payment is the booking's; a body that names an amount or a status is refused", async () => {
   for (const extra of [{ amount: 1 }, { status: 'succeeded' }, { bookingId: 'GS-1023' }]) {
     const r = await pay(A, { kind: 'deposit', ...extra });
     assert.equal(r.status, 400, JSON.stringify(extra));
@@ -85,7 +96,10 @@ test('S4 only the customer of the booking starts a payment or reads one', async 
     assert.equal(r.json.error.code, 'forbidden');
     assert.equal((await req('GET', '/api/payments/p-3001', undefined, token)).status, 403);
   }
-  assert.equal((await pay('GS-1024', { kind: 'deposit' }, thao)).json.error.message, 'Chỉ khách hàng của booking mới thanh toán được.');
+  assert.equal(
+    (await pay('GS-1024', { kind: 'deposit' }, thao)).json.error.message,
+    'Chỉ khách hàng của booking mới thanh toán được.',
+  );
   assert.equal((await req('POST', '/api/bookings/GS-1024/payments', { kind: 'deposit' }, null)).status, 401);
   assert.equal((await req('GET', '/api/payments/p-3001', undefined, null)).status, 401);
   assert.equal((await pay('GS-9999', { kind: 'deposit' })).status, 404);
@@ -114,7 +128,9 @@ test('R8 a result that the gateway did not sign is refused, and nothing changes'
     'a hash that is not one': `${good.replace(/vnp_SecureHash=.*$/, '')}vnp_SecureHash=deadbeef`,
     'signed with another secret': gatewayReturn({ txnRef: 'p3001', amount: 540000, secret: 'not-the-gateway-secret' }),
     'amount changed after signing': good.replace('vnp_Amount=54000000', 'vnp_Amount=100'),
-    'code changed after signing': cancelled.replace('vnp_ResponseCode=24', 'vnp_ResponseCode=00').replace('vnp_TransactionStatus=02', 'vnp_TransactionStatus=00'),
+    'code changed after signing': cancelled
+      .replace('vnp_ResponseCode=24', 'vnp_ResponseCode=00')
+      .replace('vnp_TransactionStatus=02', 'vnp_TransactionStatus=00'),
     'payment changed after signing': good.replace('vnp_TxnRef=p3001', 'vnp_TxnRef=p3002'),
     'a parameter given twice': `${cancelled}&vnp_ResponseCode=00`,
     'another terminal': gatewayReturn({ txnRef: 'p3001', amount: 540000, tmnCode: 'OTHERCODE' }),
@@ -166,7 +182,14 @@ test('R4 and R8 a signed success of the deposit holds the time, keeps the staff 
   const r = await report(gatewayReturn({ txnRef: 'p3001', amount: 540000 }));
   assert.equal(r.status, 200, r.text);
   assert.deepEqual(r.json, {
-    payment: { id: 'p-3001', bookingId: 'GS-1024', kind: 'deposit', amount: 540000, status: 'succeeded', redirectUrl: null },
+    payment: {
+      id: 'p-3001',
+      bookingId: 'GS-1024',
+      kind: 'deposit',
+      amount: 540000,
+      status: 'succeeded',
+      redirectUrl: null,
+    },
     booking: { id: 'GS-1024', status: 'Đã đặt lịch', paymentStatus: 'Đã cọc 30%' },
   });
   const b = await state(A);
@@ -177,17 +200,38 @@ test('R4 and R8 a signed success of the deposit holds the time, keeps the staff 
   const check = await req('POST', '/api/schedule/check', { date: '2026-10-24', slots: STORY });
   assert.equal(check.json.clash, true);
   // The staff are on the jobs.
-  assert.deepEqual((await req('GET', '/api/jobs', undefined, mai)).json.filter((j) => j.bookingId === A).map((j) => j.id), ['j-2004']);
-  assert.deepEqual((await req('GET', '/api/jobs', undefined, tuan)).json.filter((j) => j.bookingId === A).map((j) => j.id), ['j-2005']);
+  assert.deepEqual(
+    (await req('GET', '/api/jobs', undefined, mai)).json.filter((j) => j.bookingId === A).map((j) => j.id),
+    ['j-2004'],
+  );
+  assert.deepEqual(
+    (await req('GET', '/api/jobs', undefined, tuan)).json.filter((j) => j.bookingId === A).map((j) => j.id),
+    ['j-2005'],
+  );
 
   // One reminder for each slot, 24 hours before it (the setting), listed in Linh's account.
   const list = await req('GET', '/api/reminders', undefined, linh);
   assert.equal(list.status, 200);
   const mine = list.json.filter((x) => x.bookingId === A);
-  assert.deepEqual(mine.map(({ id, ...x }) => x), [
-    { bookingId: A, label: 'Nhắc lịch chụp: Tốt nghiệp cá nhân, 14:00 ngày 24/10/2026, Phòng B.', sendAt: '2026-10-23T14:00:00+07:00', channels: ['email', 'app'], emailStatus: 'Chờ gửi' },
-    { bookingId: A, label: 'Nhắc lịch makeup với Mai, 13:00 ngày 24/10/2026.', sendAt: '2026-10-23T13:00:00+07:00', channels: ['email', 'app'], emailStatus: 'Chờ gửi' },
-  ]);
+  assert.deepEqual(
+    mine.map(({ id, ...x }) => x),
+    [
+      {
+        bookingId: A,
+        label: 'Nhắc lịch chụp: Tốt nghiệp cá nhân, 14:00 ngày 24/10/2026, Phòng B.',
+        sendAt: '2026-10-23T14:00:00+07:00',
+        channels: ['email', 'app'],
+        emailStatus: 'Chờ gửi',
+      },
+      {
+        bookingId: A,
+        label: 'Nhắc lịch makeup với Mai, 13:00 ngày 24/10/2026.',
+        sendAt: '2026-10-23T13:00:00+07:00',
+        channels: ['email', 'app'],
+        emailStatus: 'Chờ gửi',
+      },
+    ],
+  );
   assert.ok(mine.every((x) => /^r-\d+$/.test(x.id)));
   assert.equal(list.json.at(-1).id, 'r-1', 'the seeded reminder goes out earliest, so it is last');
 });
@@ -222,7 +266,15 @@ test('R8 a payment that failed or was cancelled changes nothing, and the custome
     payment: { ...first, status: 'failed', redirectUrl: null },
     booking: { id: F, status: 'Chờ cọc 30%', paymentStatus: 'Chưa cọc' },
   });
-  assert.equal((await req('POST', '/api/schedule/check', { date: '2026-11-02', slots: [shoot('u-tuan', 'room-b', '10:00', '12:00')] })).json.clash, false);
+  assert.equal(
+    (
+      await req('POST', '/api/schedule/check', {
+        date: '2026-11-02',
+        slots: [shoot('u-tuan', 'room-b', '10:00', '12:00')],
+      })
+    ).json.clash,
+    false,
+  );
   assert.equal((await req('GET', '/api/reminders', undefined, linh)).json.filter((x) => x.bookingId === F).length, 0);
 
   // A success for a payment that already failed is refused.
@@ -272,11 +324,17 @@ test('R4 a successful payment for a booking that was cancelled meanwhile is refu
 
 test('R6 the remaining 70% needs the shoot done and the photos chosen, then it is paid in full', async () => {
   // GS-1023: deposit paid; its shoot job j-2001 is still in progress and no photo is chosen.
-  assert.deepEqual((await pay('GS-1023', { kind: 'remaining' })).json.error, { code: 'invalid_state', message: 'Buổi chụp chưa hoàn thành nên chưa thanh toán phần còn lại được.' });
+  assert.deepEqual((await pay('GS-1023', { kind: 'remaining' })).json.error, {
+    code: 'invalid_state',
+    message: 'Buổi chụp chưa hoàn thành nên chưa thanh toán phần còn lại được.',
+  });
   assert.equal((await req('PATCH', '/api/jobs/j-2001', { status: 'Hoàn thành' }, tuan)).status, 200);
-  assert.deepEqual((await pay('GS-1023', { kind: 'remaining' })).json.error, { code: 'invalid_state', message: 'Bạn chưa chọn ảnh nên chưa thanh toán phần còn lại được.' });
+  assert.deepEqual((await pay('GS-1023', { kind: 'remaining' })).json.error, {
+    code: 'invalid_state',
+    message: 'Bạn chưa chọn ảnh nên chưa thanh toán phần còn lại được.',
+  });
   // (the chosen photos come from PUT /api/bookings/:id/selection, a later slice: here the row is set directly)
-  await pool.query("update bookings set selection = '[\"ph-1\", \"ph-2\"]' where id = 'GS-1023'");
+  await pool.query('update bookings set selection = \'["ph-1", "ph-2"]\' where id = \'GS-1023\'');
 
   const started = await pay('GS-1023', { kind: 'remaining' });
   assert.equal(started.status, 201);

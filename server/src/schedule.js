@@ -43,13 +43,20 @@ export function validateSlots(value, ctx) {
     }
     if (!isTime(s.start)) fields[at('start')] = 'Nhập giờ bắt đầu dạng HH:MM.';
     if (!isTime(s.end)) fields[at('end')] = 'Nhập giờ kết thúc dạng HH:MM.';
-    else if (isTime(s.start) && toMinutes(s.end) <= toMinutes(s.start)) fields[at('end')] = 'Giờ kết thúc phải sau giờ bắt đầu.';
+    else if (isTime(s.start) && toMinutes(s.end) <= toMinutes(s.start))
+      fields[at('end')] = 'Giờ kết thúc phải sau giờ bắt đầu.';
   });
   return Object.keys(fields).length ? fields : null;
 }
 
 export const normalizeSlots = (slots) =>
-  slots.map((s) => ({ kind: s.kind, staffId: s.staffId, roomId: s.kind === 'shoot' ? s.roomId : null, start: s.start, end: s.end }));
+  slots.map((s) => ({
+    kind: s.kind,
+    staffId: s.staffId,
+    roomId: s.kind === 'shoot' ? s.roomId : null,
+    start: s.start,
+    end: s.end,
+  }));
 
 export const validateDate = (v) => (isRealDate(v) ? null : 'Nhập ngày theo dạng YYYY-MM-DD.');
 export const validateBookingId = (v) => (v === undefined || isId(v) ? null : 'Mã booking chưa đúng.');
@@ -61,14 +68,18 @@ const overlap = (a, b) => toMinutes(a.start) < toMinutes(b.end) && toMinutes(b.s
 // Everything that is not free on one day: fixed busy times, and the slots of bookings whose
 // deposit is paid. `ignoreBookingId` leaves out the booking that is being changed.
 async function loadBlocks(db, date, ignoreBookingId) {
-  const busy = await db.query('select staff_id, room_id, start_time, end_time from busy_blocks where date = $1', [date]);
+  const busy = await db.query('select staff_id, room_id, start_time, end_time from busy_blocks where date = $1', [
+    date,
+  ]);
   const bookings = await db.query(
     'select slots from bookings where date = $1 and status = any($2) and ($3::text is null or id <> $3)',
     [date, BLOCKING, ignoreBookingId ?? null],
   );
   return [
     ...busy.rows.map((r) => ({ staffId: r.staff_id, roomId: r.room_id, start: r.start_time, end: r.end_time })),
-    ...bookings.rows.flatMap((b) => b.slots.map((s) => ({ staffId: s.staffId, roomId: s.roomId, start: s.start, end: s.end }))),
+    ...bookings.rows.flatMap((b) =>
+      b.slots.map((s) => ({ staffId: s.staffId, roomId: s.roomId, start: s.start, end: s.end })),
+    ),
   ];
 }
 
@@ -86,8 +97,10 @@ function findReasons(date, slots, blocks, ctx) {
     }
     for (const b of blocks) {
       if (!overlap(s, b)) continue;
-      if (b.staffId && b.staffId === s.staffId) add(`${staffName(s.staffId)} bận từ ${b.start} đến ${b.end} ngày ${day}.`);
-      if (b.roomId && b.roomId === s.roomId) add(`${roomName(s.roomId)} đã có lịch từ ${b.start} đến ${b.end} ngày ${day}.`);
+      if (b.staffId && b.staffId === s.staffId)
+        add(`${staffName(s.staffId)} bận từ ${b.start} đến ${b.end} ngày ${day}.`);
+      if (b.roomId && b.roomId === s.roomId)
+        add(`${roomName(s.roomId)} đã có lịch từ ${b.start} đến ${b.end} ngày ${day}.`);
     }
     for (const o of slots.slice(i + 1)) {
       if (!overlap(s, o)) continue;
@@ -98,7 +111,8 @@ function findReasons(date, slots, blocks, ctx) {
   return reasons;
 }
 
-const describe = (slots) => slots.map((s) => `${s.kind === 'makeup' ? 'makeup' : 'chụp'} ${s.start}-${s.end}`).join(', ');
+const describe = (slots) =>
+  slots.map((s) => `${s.kind === 'makeup' ? 'makeup' : 'chụp'} ${s.start}-${s.end}`).join(', ');
 
 // The nearest free time that keeps the order and the lengths of the slots (and their gaps): the
 // same day from the asked time, then the same day from opening, then the next days.
@@ -134,6 +148,8 @@ export async function checkSchedule(db, ctx, { date, slots, ignoreBookingId }) {
     return { clash: false, reasons: [], alternative: null, message: 'Không trùng lịch. Có thể đề xuất thời gian này.' };
   }
   const alternative = await findAlternative(db, ctx, date, slots, ignoreBookingId, blocks);
-  const hint = alternative ? ` Thời gian trống gần nhất: ${describe(alternative.slots)}${alternative.date === date ? '' : ` ngày ${formatDate(alternative.date)}`}.` : '';
+  const hint = alternative
+    ? ` Thời gian trống gần nhất: ${describe(alternative.slots)}${alternative.date === date ? '' : ` ngày ${formatDate(alternative.date)}`}.`
+    : '';
   return { clash: true, reasons, alternative, message: `Trùng lịch: ${reasons.join(' ')}${hint}` };
 }

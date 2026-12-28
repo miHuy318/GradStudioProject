@@ -35,7 +35,9 @@ test('S3 another origin gets no CORS permission; only the origin in CORS_ORIGIN 
   assert.equal(okay.headers.get('access-control-allow-origin'), ALLOWED);
   const bad = await open.request('GET', '/api/auth/me', { headers: { Origin: ATTACKER } });
   assert.equal(bad.headers.get('access-control-allow-origin'), null);
-  const pre = await open.request('OPTIONS', '/api/auth/me', { headers: { Origin: ATTACKER, 'Access-Control-Request-Method': 'GET' } });
+  const pre = await open.request('OPTIONS', '/api/auth/me', {
+    headers: { Origin: ATTACKER, 'Access-Control-Request-Method': 'GET' },
+  });
   assert.equal(pre.headers.get('access-control-allow-origin'), null);
 });
 

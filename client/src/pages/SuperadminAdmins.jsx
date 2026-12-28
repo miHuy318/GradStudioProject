@@ -30,7 +30,10 @@ export default function SuperadminAdmins() {
     onSubmit: async (v) => {
       let created;
       try {
-        created = await api('/api/admins', { method: 'POST', body: { name: v.name.trim(), email: v.email.trim(), password: v.password } });
+        created = await api('/api/admins', {
+          method: 'POST',
+          body: { name: v.name.trim(), email: v.email.trim(), password: v.password },
+        });
       } catch (e) {
         if (e.code === 'already_exists') e.fields = { email: e.message };
         throw e;

@@ -15,7 +15,12 @@ export const ACCOUNTS = {
   mai: { email: 'mai@gradstudio.test', password: 'mai-demo', id: 'u-mai', role: 'staff' },
   tuan: { email: 'tuan@gradstudio.test', password: 'tuan-demo', id: 'u-tuan', role: 'staff' },
   staff3: { email: 'phuong@gradstudio.test', password: 'phuong-demo', id: 'u-phuong', role: 'staff' },
-  superadmin: { email: 'superadmin@gradstudio.test', password: 'superadmin-demo', id: 'u-superadmin', role: 'superadmin' },
+  superadmin: {
+    email: 'superadmin@gradstudio.test',
+    password: 'superadmin-demo',
+    id: 'u-superadmin',
+    role: 'superadmin',
+  },
 };
 
 export function testPool() {
@@ -33,7 +38,9 @@ export async function resetDatabase(pool) {
 // (their correctness is tested on its own).
 export async function snapshotDatabase(pool) {
   const tables = (
-    await pool.query("select table_name from information_schema.tables where table_schema = 'public' order by table_name")
+    await pool.query(
+      "select table_name from information_schema.tables where table_schema = 'public' order by table_name",
+    )
   ).rows.map((r) => r.table_name);
   const out = {};
   for (const name of tables) {
@@ -96,7 +103,8 @@ export async function startApp(deps = {}) {
 }
 
 // Tokens for the sign-in checks.
-export const sign = (payload, secret = SECRET, options = {}) => jwt.sign(payload, secret, { algorithm: 'HS256', ...options });
+export const sign = (payload, secret = SECRET, options = {}) =>
+  jwt.sign(payload, secret, { algorithm: 'HS256', ...options });
 
 export const b64 = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url');
 // --- the payment gateway, as the tests play it -------------------------------------------------
@@ -115,13 +123,24 @@ const enc = (v) => encodeURIComponent(v).replace(/%20/g, '+');
 
 // vnp_SecureHash of a set of vnp_ parameters: sort by name, join name=value, HMAC-SHA512.
 export function vnpHash(params, secret = VNPAY.hashSecret) {
-  const text = Object.keys(params).sort().map((k) => `${k}=${enc(params[k])}`).join('&');
+  const text = Object.keys(params)
+    .sort()
+    .map((k) => `${k}=${enc(params[k])}`)
+    .join('&');
   return createHmac('sha512', secret).update(Buffer.from(text, 'utf-8')).digest('hex');
 }
 
 // What VNPay sends back to the return page, as a query string. `amount` is in VND (the gateway
 // writes it times 100). `code` is vnp_ResponseCode: 00 paid, 24 the customer cancelled.
-export function gatewayReturn({ txnRef, amount, code = '00', status = '00', tmnCode = VNPAY.tmnCode, secret = VNPAY.hashSecret, amountField }) {
+export function gatewayReturn({
+  txnRef,
+  amount,
+  code = '00',
+  status = '00',
+  tmnCode = VNPAY.tmnCode,
+  secret = VNPAY.hashSecret,
+  amountField,
+}) {
   const params = {
     vnp_Amount: String(amountField ?? amount * 100),
     vnp_BankCode: 'NCB',
@@ -132,6 +151,9 @@ export function gatewayReturn({ txnRef, amount, code = '00', status = '00', tmnC
     vnp_TransactionStatus: status,
     vnp_TxnRef: txnRef,
   };
-  const text = Object.keys(params).sort().map((k) => `${k}=${enc(params[k])}`).join('&');
+  const text = Object.keys(params)
+    .sort()
+    .map((k) => `${k}=${enc(params[k])}`)
+    .join('&');
   return `${text}&vnp_SecureHash=${vnpHash(params, secret)}`;
 }

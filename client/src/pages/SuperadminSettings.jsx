@@ -21,7 +21,11 @@ function validate(v) {
 function SettingsForm({ settings, onSaved }) {
   const [saved, setSaved] = useState(false);
   const form = useForm({
-    initial: { open: settings.openingHours.open, close: settings.openingHours.close, lead: String(settings.reminderLeadHours) },
+    initial: {
+      open: settings.openingHours.open,
+      close: settings.openingHours.close,
+      lead: String(settings.reminderLeadHours),
+    },
     validate,
     onSubmit: async (v) => {
       setSaved(false);

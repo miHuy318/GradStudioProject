@@ -11,7 +11,12 @@ if (!smtp) {
 }
 const pool = createPool();
 try {
-  const { sent, failed } = await sendDueReminders({ pool, transport: createMailer(smtp), from: smtp.from, now: createClock(readAppNow())() });
+  const { sent, failed } = await sendDueReminders({
+    pool,
+    transport: createMailer(smtp),
+    from: smtp.from,
+    now: createClock(readAppNow())(),
+  });
   console.log(`Reminders: ${sent} sent, ${failed} failed.`);
   process.exitCode = failed > 0 ? 1 : 0;
 } catch (err) {

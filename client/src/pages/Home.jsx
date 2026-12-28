@@ -66,7 +66,8 @@ export default function Home() {
       <section className="stack">
         <h1>GradStudio: ảnh kỷ yếu, tốt nghiệp và chân dung</h1>
         <p>
-          Chọn dịch vụ, nhắn cho studio để hẹn giờ, rồi đặt cọc 30% để giữ lịch chụp. Thanh toán trên trang này chỉ là mô phỏng.
+          Chọn dịch vụ, nhắn cho studio để hẹn giờ, rồi đặt cọc 30% để giữ lịch chụp. Thanh toán trên trang này chỉ là
+          mô phỏng.
         </p>
         <Cta />
       </section>

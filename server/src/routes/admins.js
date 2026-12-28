@@ -9,7 +9,14 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // "Hạnh" -> "hanh", "Nguyễn Văn A" -> "nguyen-van-a": the account id is u-<that>.
 const slug = (name) =>
-  name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'admin';
+  name
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/đ/gi, 'd')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 30) || 'admin';
 
 const view = (r) => ({ id: r.id, name: r.name, email: r.email, createdAt: toIso(r.created_at) });
 
@@ -18,7 +25,9 @@ export function adminRoutes({ pool, authenticate, clock }) {
   const superadminOnly = requireRole('Chỉ superadmin mới quản lý tài khoản admin.', 'superadmin');
 
   router.get('/', authenticate, superadminOnly, async (req, res) => {
-    const { rows } = await pool.query("select id, name, email, created_at from users where role = 'admin' order by created_at, id");
+    const { rows } = await pool.query(
+      "select id, name, email, created_at from users where role = 'admin' order by created_at, id",
+    );
     res.json(rows.map(view));
   });
 

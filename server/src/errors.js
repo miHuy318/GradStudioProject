@@ -9,7 +9,8 @@ export class HttpError extends Error {
 }
 
 export const unauthenticated = () => new HttpError(401, 'unauthenticated', 'Bạn cần đăng nhập.');
-export const forbidden = (message = 'Bạn không có quyền thực hiện thao tác này.') => new HttpError(403, 'forbidden', message);
+export const forbidden = (message = 'Bạn không có quyền thực hiện thao tác này.') =>
+  new HttpError(403, 'forbidden', message);
 export const notFound = (message = 'Không tìm thấy.') => new HttpError(404, 'not_found', message);
 export const validationFailed = (fields) => new HttpError(400, 'validation_failed', 'Dữ liệu chưa hợp lệ.', fields);
 

@@ -32,6 +32,11 @@ export default function AuthImage({ src, alt }) {
   }, [src, isPrivate]);
 
   if (failed) return <span className="note">Không mở được ảnh này.</span>;
-  if (!shown) return <span className="note" role="status">Đang tải ảnh…</span>;
+  if (!shown)
+    return (
+      <span className="note" role="status">
+        Đang tải ảnh…
+      </span>
+    );
   return <img src={shown} alt={alt} loading="lazy" />;
 }

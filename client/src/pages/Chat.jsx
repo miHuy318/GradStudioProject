@@ -83,7 +83,13 @@ export default function Chat() {
                   <Link to="/chat?new=1">Bắt đầu cuộc trò chuyện mới</Link>
                 </p>
               </nav>
-              <ConversationView key={selected.id} id={selected.id} user={user} services={services.data} extras={extras.data} />
+              <ConversationView
+                key={selected.id}
+                id={selected.id}
+                user={user}
+                services={services.data}
+                extras={extras.data}
+              />
             </div>
           );
         }}

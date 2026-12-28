@@ -13,7 +13,8 @@ function validate(v) {
   if (!v.shootType) errors.shootType = 'Chọn loại chụp.';
   if (!DATE_RE.test(v.preferredDate)) errors.preferredDate = 'Chọn ngày chụp.';
   if (!/^\d{2}:\d{2}$/.test(v.preferredTime)) errors.preferredTime = 'Chọn giờ chụp.';
-  else if (v.preferredTime < '08:00' || v.preferredTime >= '18:00') errors.preferredTime = 'Chọn giờ từ 08:00 đến trước 18:00.';
+  else if (v.preferredTime < '08:00' || v.preferredTime >= '18:00')
+    errors.preferredTime = 'Chọn giờ từ 08:00 đến trước 18:00.';
   return errors;
 }
 

@@ -16,8 +16,7 @@ function Picker({ b, g, photos }) {
   const readOnly = b.status !== 'Đã đặt lịch';
   const form = useForm({
     initial: { photoIds: g.photos.filter((p) => p.selected).map((p) => p.id) },
-    validate: (v) =>
-      v.photoIds.length > g.maxPhotos ? { photoIds: `Chỉ được chọn tối đa ${g.maxPhotos} ảnh.` } : {},
+    validate: (v) => (v.photoIds.length > g.maxPhotos ? { photoIds: `Chỉ được chọn tối đa ${g.maxPhotos} ảnh.` } : {}),
     onSubmit: async (v) => {
       const r = await api(`/api/bookings/${b.id}/selection`, { method: 'PUT', body: { photoIds: v.photoIds } });
       photos.setData({ bookingId: r.bookingId, maxPhotos: r.maxPhotos, photos: r.photos });
@@ -29,7 +28,12 @@ function Picker({ b, g, photos }) {
 
   return (
     <form ref={form.formRef} className="stack" onSubmit={form.handleSubmit} noValidate>
-      <fieldset className="stack" aria-describedby={error ? 'photo-error' : undefined} aria-invalid={error ? 'true' : undefined} tabIndex={error ? -1 : undefined}>
+      <fieldset
+        className="stack"
+        aria-describedby={error ? 'photo-error' : undefined}
+        aria-invalid={error ? 'true' : undefined}
+        tabIndex={error ? -1 : undefined}
+      >
         <legend>
           Đã chọn {ids.length}/{g.maxPhotos} ảnh
         </legend>
@@ -39,7 +43,12 @@ function Picker({ b, g, photos }) {
               <figure>
                 <AuthImage src={p.url} alt={p.title} />
                 <label className="check">
-                  <input type="checkbox" checked={ids.includes(p.id)} disabled={readOnly} onChange={() => toggle(p.id)} />
+                  <input
+                    type="checkbox"
+                    checked={ids.includes(p.id)}
+                    disabled={readOnly}
+                    onChange={() => toggle(p.id)}
+                  />
                   <span>Chọn {p.title}</span>
                 </label>
               </figure>

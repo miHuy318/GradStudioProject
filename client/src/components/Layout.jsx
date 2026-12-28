@@ -63,7 +63,9 @@ export default function Layout() {
       </main>
       <footer className="site-footer">
         <div className="site-footer__inner">
-          <p>GradStudio – studio ảnh kỷ yếu, tốt nghiệp và chân dung. Đây là bản thử nghiệm: thanh toán chỉ là mô phỏng.</p>
+          <p>
+            GradStudio – studio ảnh kỷ yếu, tốt nghiệp và chân dung. Đây là bản thử nghiệm: thanh toán chỉ là mô phỏng.
+          </p>
         </div>
       </footer>
     </>

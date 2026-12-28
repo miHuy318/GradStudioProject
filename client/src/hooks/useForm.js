@@ -105,5 +105,17 @@ export function useForm({ initial, validate, onSubmit }) {
     setFormError('');
   }, [initial]);
 
-  return { values, errors, formError, submitting, setValue, bind, handleSubmit, handleAction, formRef, reset, setValues };
+  return {
+    values,
+    errors,
+    formError,
+    submitting,
+    setValue,
+    bind,
+    handleSubmit,
+    handleAction,
+    formRef,
+    reset,
+    setValues,
+  };
 }

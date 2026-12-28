@@ -8,7 +8,9 @@ let linh, khoa, thao, mai, tuan, phuong, superadmin;
 before(async () => {
   await resetDatabase(pool);
   t = await startApp({ pool, vnpay: VNPAY });
-  [linh, khoa, thao, mai, tuan, phuong, superadmin] = await Promise.all(['linh', 'customer2', 'thao', 'mai', 'tuan', 'staff3', 'superadmin'].map((n) => t.login(n)));
+  [linh, khoa, thao, mai, tuan, phuong, superadmin] = await Promise.all(
+    ['linh', 'customer2', 'thao', 'mai', 'tuan', 'staff3', 'superadmin'].map((n) => t.login(n)),
+  );
 });
 after(async () => {
   await t.close();
@@ -18,17 +20,22 @@ after(async () => {
 const as = (token, fallback) => (token === null ? undefined : (token ?? fallback));
 const req = (method, path, body, token) => t.request(method, path, { token: as(token, linh), body });
 const select = (id, photoIds, token) => req('PUT', `/api/bookings/${id}/selection`, { photoIds }, token);
-const bookingRow = async (id) => (await pool.query('select status, selection, final_link, remaining_paid from bookings where id = $1', [id])).rows[0];
+const bookingRow = async (id) =>
+  (await pool.query('select status, selection, final_link, remaining_paid from bookings where id = $1', [id])).rows[0];
 
 test('R5 the customer, a staff member of the booking and an admin see the previews; nobody else does', async () => {
   const r = await req('GET', '/api/bookings/GS-1023/photos');
   assert.equal(r.status, 200);
   assert.equal(r.json.bookingId, 'GS-1023');
   assert.equal(r.json.maxPhotos, 30);
-  assert.deepEqual(r.json.photos.map((p) => p.id), ['ph-1', 'ph-2', 'ph-3', 'ph-4', 'ph-5', 'ph-6']);
+  assert.deepEqual(
+    r.json.photos.map((p) => p.id),
+    ['ph-1', 'ph-2', 'ph-3', 'ph-4', 'ph-5', 'ph-6'],
+  );
   assert.deepEqual(Object.keys(r.json.photos[0]).sort(), ['id', 'selected', 'title', 'url']);
   assert.ok(r.json.photos.every((p) => p.selected === false));
-  for (const token of [thao, tuan, mai]) assert.equal((await req('GET', '/api/bookings/GS-1023/photos', undefined, token)).status, 200);
+  for (const token of [thao, tuan, mai])
+    assert.equal((await req('GET', '/api/bookings/GS-1023/photos', undefined, token)).status, 200);
   for (const token of [khoa, phuong, superadmin]) {
     const x = await req('GET', '/api/bookings/GS-1023/photos', undefined, token);
     assert.equal(x.status, 403);
@@ -39,7 +46,7 @@ test('R5 the customer, a staff member of the booking and an admin see the previe
   assert.equal((await req('GET', `/api/bookings/${encodeURIComponent("GS-1023' or '1'='1")}/photos`)).status, 404);
 });
 
-test('R5 only the booking\'s customer chooses photos', async () => {
+test("R5 only the booking's customer chooses photos", async () => {
   for (const token of [khoa, thao, tuan, phuong, superadmin]) {
     const r = await select('GS-1023', ['ph-1'], token);
     assert.equal(r.status, 403);
@@ -55,11 +62,17 @@ test('R5 a choice replaces the one before, can be cleared, and shows in the gall
   assert.equal(r.status, 200);
   assert.deepEqual(Object.keys(r.json).sort(), ['bookingId', 'maxPhotos', 'photos', 'selectedCount']);
   assert.equal(r.json.selectedCount, 3);
-  assert.deepEqual(r.json.photos.filter((p) => p.selected).map((p) => p.id), ['ph-1', 'ph-2', 'ph-3']);
+  assert.deepEqual(
+    r.json.photos.filter((p) => p.selected).map((p) => p.id),
+    ['ph-1', 'ph-2', 'ph-3'],
+  );
 
   const again = await select('GS-1023', ['ph-6']);
   assert.equal(again.json.selectedCount, 1);
-  assert.deepEqual((await req('GET', '/api/bookings/GS-1023/photos')).json.photos.filter((p) => p.selected).map((p) => p.id), ['ph-6']);
+  assert.deepEqual(
+    (await req('GET', '/api/bookings/GS-1023/photos')).json.photos.filter((p) => p.selected).map((p) => p.id),
+    ['ph-6'],
+  );
 
   const cleared = await select('GS-1023', []);
   assert.equal(cleared.status, 200);
@@ -74,8 +87,8 @@ test('R5 a wrong choice is refused on photoIds and changes nothing', async () =>
     'an id twice': ['ph-1', 'ph-1'],
     'not a list': 'ph-1',
     'a number in the list': [1],
-    'missing': undefined,
-    'null': null,
+    missing: undefined,
+    null: null,
     'a preview of another booking': ['ph-7'],
   };
   for (const [what, photoIds] of Object.entries(wrong)) {
@@ -90,19 +103,31 @@ test('R5 a wrong choice is refused on photoIds and changes nothing', async () =>
   assert.deepEqual((await bookingRow('GS-1023')).selection, ['ph-2']);
 });
 
-test('R5 at most maxPhotos (the package\'s) can be chosen', async () => {
-  const many = Array.from({ length: 35 }, (_, i) => ({ id: `ph-${i + 1}`, title: `Xem trước ${i + 1}`, url: '/samples/preview-01.svg' }));
+test("R5 at most maxPhotos (the package's) can be chosen", async () => {
+  const many = Array.from({ length: 35 }, (_, i) => ({
+    id: `ph-${i + 1}`,
+    title: `Xem trước ${i + 1}`,
+    url: '/samples/preview-01.svg',
+  }));
   const original = (await pool.query("select previews from bookings where id = 'GS-1023'")).rows[0].previews;
   await pool.query("update bookings set previews = $1 where id = 'GS-1023'", [JSON.stringify(many)]);
   try {
-    const over = await select('GS-1023', many.slice(0, 31).map((p) => p.id));
+    const over = await select(
+      'GS-1023',
+      many.slice(0, 31).map((p) => p.id),
+    );
     assert.equal(over.status, 400);
     assert.equal(over.json.error.fields.photoIds, 'Chọn tối đa 30 ảnh.');
-    const ok = await select('GS-1023', many.slice(0, 30).map((p) => p.id));
+    const ok = await select(
+      'GS-1023',
+      many.slice(0, 30).map((p) => p.id),
+    );
     assert.equal(ok.status, 200);
     assert.equal(ok.json.selectedCount, 30);
   } finally {
-    await pool.query("update bookings set previews = $1, selection = '[]' where id = 'GS-1023'", [JSON.stringify(original)]);
+    await pool.query("update bookings set previews = $1, selection = '[]' where id = 'GS-1023'", [
+      JSON.stringify(original),
+    ]);
   }
 });
 
@@ -111,9 +136,24 @@ test('R5 a cancelled booking takes no choice', async () => {
   const slots = [{ kind: 'shoot', staffId: 'u-tuan', roomId: 'room-b', start: '09:00', end: '10:00' }];
   await req('POST', `/api/conversations/${c.json.id}/proposals`, { date: '2026-11-20', slots }, thao);
   await req('POST', `/api/conversations/${c.json.id}/agreement`, { decision: 'agreed' });
-  const b = await req('POST', '/api/bookings', { conversationId: c.json.id, packageId: 'pk-grad-premium', shootType: 'Tốt nghiệp cá nhân', date: '2026-11-20', slots }, thao);
+  const b = await req(
+    'POST',
+    '/api/bookings',
+    {
+      conversationId: c.json.id,
+      packageId: 'pk-grad-premium',
+      shootType: 'Tốt nghiệp cá nhân',
+      date: '2026-11-20',
+      slots,
+    },
+    thao,
+  );
   assert.equal(b.status, 201, b.text);
-  assert.deepEqual((await req('GET', `/api/bookings/${b.json.id}/photos`)).json, { bookingId: b.json.id, maxPhotos: 30, photos: [] });
+  assert.deepEqual((await req('GET', `/api/bookings/${b.json.id}/photos`)).json, {
+    bookingId: b.json.id,
+    maxPhotos: 30,
+    photos: [],
+  });
   assert.equal((await select(b.json.id, [])).status, 200);
   await req('POST', `/api/bookings/${b.json.id}/cancel`, undefined, thao);
   const r = await select(b.json.id, []);
@@ -134,7 +174,18 @@ test('R6 receiving needs a customer, a booking of theirs and a booking waiting f
   const slots = [{ kind: 'shoot', staffId: 'u-tuan', roomId: 'room-b', start: '09:00', end: '10:00' }];
   await req('POST', `/api/conversations/${c.json.id}/proposals`, { date: '2026-11-21', slots }, thao);
   await req('POST', `/api/conversations/${c.json.id}/agreement`, { decision: 'agreed' });
-  const b = await req('POST', '/api/bookings', { conversationId: c.json.id, packageId: 'pk-grad-premium', shootType: 'Tốt nghiệp cá nhân', date: '2026-11-21', slots }, thao);
+  const b = await req(
+    'POST',
+    '/api/bookings',
+    {
+      conversationId: c.json.id,
+      packageId: 'pk-grad-premium',
+      shootType: 'Tốt nghiệp cá nhân',
+      date: '2026-11-21',
+      slots,
+    },
+    thao,
+  );
   const r = await req('POST', `/api/bookings/${b.json.id}/receive`);
   assert.equal(r.status, 409);
   assert.deepEqual(r.json, { error: { code: 'invalid_state', message: 'Booking này chưa thể nhận ảnh.' } });
@@ -145,7 +196,10 @@ test('R6 the whole end: shoot done, photos chosen, remaining 70% paid, link adde
   // GS-1023: deposit paid. Nothing else is done yet, so receiving is refused and names all three things.
   let r = await req('POST', '/api/bookings/GS-1023/receive');
   assert.equal(r.status, 409);
-  assert.equal(r.json.error.message, 'Chưa thể nhận ảnh: còn thiếu thanh toán phần còn lại, chọn ít nhất một ảnh, studio gửi liên kết ảnh.');
+  assert.equal(
+    r.json.error.message,
+    'Chưa thể nhận ảnh: còn thiếu thanh toán phần còn lại, chọn ít nhất một ảnh, studio gửi liên kết ảnh.',
+  );
 
   assert.equal((await req('PATCH', '/api/jobs/j-2001', { status: 'Hoàn thành' }, tuan)).status, 200);
   assert.equal((await select('GS-1023', ['ph-1', 'ph-2'])).status, 200);
@@ -156,7 +210,9 @@ test('R6 the whole end: shoot done, photos chosen, remaining 70% paid, link adde
 
   const started = await req('POST', '/api/bookings/GS-1023/payments', { kind: 'remaining' });
   assert.equal(started.status, 201, started.text);
-  const paid = await req('POST', '/api/payments/result', { query: gatewayReturn({ txnRef: started.json.id.replace('-', ''), amount: started.json.amount }) });
+  const paid = await req('POST', '/api/payments/result', {
+    query: gatewayReturn({ txnRef: started.json.id.replace('-', ''), amount: started.json.amount }),
+  });
   assert.equal(paid.status, 200, paid.text);
   assert.equal((await bookingRow('GS-1023')).status, 'Đã đặt lịch', 'paying does not complete the booking');
 
@@ -166,7 +222,11 @@ test('R6 the whole end: shoot done, photos chosen, remaining 70% paid, link adde
 
   const link = 'https://photos.gradstudio.test/GS-1023';
   assert.equal((await req('PUT', '/api/bookings/GS-1023/final-link', { url: link }, thao)).status, 200);
-  assert.equal((await req('GET', '/api/bookings/GS-1023')).json.finalLink, link, 'the customer sees the link once the remaining 70% is paid');
+  assert.equal(
+    (await req('GET', '/api/bookings/GS-1023')).json.finalLink,
+    link,
+    'the customer sees the link once the remaining 70% is paid',
+  );
 
   r = await req('POST', '/api/bookings/GS-1023/receive');
   assert.equal(r.status, 200, r.text);

@@ -49,7 +49,9 @@ export function useApi(path) {
       const data = await api(asked);
       if (v !== version.current || asked !== pathRef.current) return;
       setState((s) =>
-        s.status === 'ready' && JSON.stringify(s.data) === JSON.stringify(data) ? s : { status: 'ready', data, error: null },
+        s.status === 'ready' && JSON.stringify(s.data) === JSON.stringify(data)
+          ? s
+          : { status: 'ready', data, error: null },
       );
     } catch {
       // A quiet refresh never replaces what the user sees with an error.

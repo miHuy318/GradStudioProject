@@ -32,10 +32,23 @@ export async function sendDueReminders({ pool, transport, from, now = new Date()
       [now.toISOString()],
     );
     for (const r of rows) {
-      const text = [`Xin chào ${r.name},`, '', r.label, '', `Booking: ${r.booking_id}`, ...(r.place ? [`Địa điểm: ${r.place}`] : []), '', 'GradStudio']
-        .join('\n');
+      const text = [
+        `Xin chào ${r.name},`,
+        '',
+        r.label,
+        '',
+        `Booking: ${r.booking_id}`,
+        ...(r.place ? [`Địa điểm: ${r.place}`] : []),
+        '',
+        'GradStudio',
+      ].join('\n');
       try {
-        await transport.sendMail({ from, to: r.email, subject: `GradStudio nhắc lịch - booking ${r.booking_id}`, text });
+        await transport.sendMail({
+          from,
+          to: r.email,
+          subject: `GradStudio nhắc lịch - booking ${r.booking_id}`,
+          text,
+        });
         await client.query("update reminders set email_status = 'Đã gửi' where id = $1", [r.id]);
         result.sent += 1;
       } catch (err) {
