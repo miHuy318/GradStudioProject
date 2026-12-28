@@ -314,9 +314,14 @@ Kept: gates `eslint.config.js` for both server, client and `.prettierrc.json` in
 Note the lints are currently failing right and the fixes is later.
 Changes : ESLint 10 was used as first but our React version didn't support it and go to 9 instead.
 
-### 2026-12-28 : Server `scan-history` bash script
+### 2026-12-28 : Server `scan-history` and `check-contract` bash script
 Tool: Claude
-Asked for: part of the CI flows, scan-history will read `ANY FILE` for potential secret (password, keys) that is public.
-Kept : bash script in the `./server` and an allow file.
+Asked for: part of the CI flows, scan-history will read `ANY FILE` for potential secret (password, keys) that is public. Check-contract bash script fill look in docs folder for any error.
+Kept : bash scripts in the `./server/scripts` and an allow file.
 `scan-history.allow` is a file that check false positive, at this time in the commit. There 2 false positives, It can add more if there more false positives.
+`check-contract` is now updated and fixes.
 Patches : Update `security.test.js` to work with the CI.
+Changes : Assistance at first create `scan-history.sh` but only read the first line and ignore the rest in the allow list. Assistance catched on and fixed.
+Test: both script run and return no error.
+
+

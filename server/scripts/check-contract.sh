@@ -14,7 +14,9 @@ for f in ../docs/api/${1:-}*.md; do
   npm start >/tmp/contract-server.log 2>&1 & SERVER_PID=$!
   for _ in $(seq 1 50); do curl -s "http://localhost:$PORT_USED/api/catalogue" >/dev/null 2>&1 && break; sleep 0.2; done
   printf '%s: ' "$name"
-  node ../tools/contract-check.mjs --base "http://localhost:$PORT_USED" --repo .. --only "$name" | tail -1 || fail=1
+  out=$(node ../tools/contract-check.mjs --base "http://localhost:$PORT_USED" --repo .. --only "$name" 2>&1); rc=$?
+  echo "$out" | tail -1
+  [ "$rc" -eq 0 ] || fail=1
 done
 [ -n "${SERVER_PID:-}" ] && kill "$SERVER_PID" 2>/dev/null
 exit $fail
