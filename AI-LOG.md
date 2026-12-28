@@ -324,4 +324,13 @@ Patches : Update `security.test.js` to work with the CI.
 Changes : Assistance at first create `scan-history.sh` but only read the first line and ignore the rest in the allow list. Assistance catched on and fixed.
 Test: both script run and return no error.
 
+### 2026-12-28 : The Github workflows ci YML
+Tool: Claude
+Asked for: Applies CI to the github repo. There is total 4 jobs for the CI. 
+`server` : start a container, install, three gates : format check, lint , npm test.
+`contract` : run the check-contract bash script
+`client` : format check, lint, build and then check-dist.sh
+`history` : run scan-history.
+
+
 

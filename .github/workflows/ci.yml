@@ -1,0 +1,131 @@
+# The same commands as HARNESS.md section 2, on a clean Linux machine with Node 22 and PostgreSQL 16.
+# Later steps of a job still run after an earlier one failed, so one run shows every gate that is red.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: server (format, lint, tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: gradstudio
+          POSTGRES_PASSWORD: change-me
+          POSTGRES_DB: gradstudio_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gradstudio -d gradstudio_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://gradstudio:change-me@localhost:5432/gradstudio_ci
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Install (npm ci --ignore-scripts)
+        run: npm ci --ignore-scripts
+      - name: Gate - format check
+        if: ${{ !cancelled() }}
+        run: npm run format:check
+      - name: Gate - lint
+        if: ${{ !cancelled() }}
+        run: npm run lint
+      - name: Gate - tests (empty database)
+        if: ${{ !cancelled() }}
+        run: |
+          export JWT_SECRET="$(openssl rand -hex 32)"
+          cp .env.example .env
+          npm test
+
+  contract:
+    name: contract (every docs/api file on a fresh seed)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: gradstudio
+          POSTGRES_PASSWORD: change-me
+          POSTGRES_DB: gradstudio_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gradstudio -d gradstudio_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://gradstudio:change-me@localhost:5432/gradstudio_ci
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Install (npm ci --ignore-scripts)
+        run: npm ci --ignore-scripts
+      - name: Gate - contract check, one file at a time
+        run: |
+          export JWT_SECRET="$(openssl rand -hex 32)"
+          cp .env.example .env
+          bash scripts/check-contract.sh
+
+  client:
+    name: client (format, lint, build, dist is current)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - name: Install (npm ci --ignore-scripts)
+        run: npm ci --ignore-scripts
+      - name: Gate - format check
+        if: ${{ !cancelled() }}
+        run: npm run format:check
+      - name: Gate - lint
+        if: ${{ !cancelled() }}
+        run: npm run lint
+      - name: Gate - build on Linux
+        if: ${{ !cancelled() }}
+        run: npm run build -- --outDir "$RUNNER_TEMP/client-build"
+      - name: Gate - committed client/dist is what the source builds
+        if: ${{ !cancelled() }}
+        working-directory: .
+        run: bash tools/check-dist.sh
+
+  history:
+    name: history (no secret in any commit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Gate - scan every commit on every branch
+        run: bash server/scripts/scan-history.sh
