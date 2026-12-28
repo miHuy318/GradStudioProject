@@ -336,11 +336,17 @@ Asked for: Applies CI to the github repo. There is total 4 jobs for the CI.
 Tool: Claude
 Asked for: shorten the CLAUDE.md
 
-### 2026-12-29 : Attemp to fix based on the CI workflows on Github.
+### 2026-12-29 : Attempt to fix based on the CI workflows on Github.
 Tool: Claude
 Asked for: there 5 total patches current being done.
-Patch 1 : the `AdminInbox.jsx` import problem (OPEN)
+Patch 1 : the `AdminInbox.jsx` import problem (DONE + GREEN)
 Patch 2 : `npm run format` for both server and client (DONE + GREEN)
 Patch 3 : Lint patch (DONE + GREEN)
 Patch 4 : rebuilt client/dist (DONE)
-Patch 5 : scan-history.allow reason (DONE + GREEN?)
+Patch 5 : scan-history.allow reason (DONE + GREEN)
+
+### 2026-12-29 : Updating CLAUDE.md based on the CI workflows.
+An entry for each section, putting here for the reason
+- The import problem. 0930cba (App.jsx) and c699c45 (AdminInBox.jsx), both caught by the Linux build, the second by the red CI client job.
+- The script always exited 0 problem. In commit 3fb885e check-contract.sh piped into tail, so it always exited 0.
+- False flagging of test strings as secret problem. Using long string of text can be presume as a secret since they also a long string of random text. 

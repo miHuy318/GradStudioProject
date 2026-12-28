@@ -39,6 +39,9 @@ Run them from the repository root. Each one must pass before a commit.
 - Front end: follow `docs/api/`, relative `/api/...` paths, loading, error with Retry and empty on every screen that loads data, `AuthImage` for photos that need the token, usable at 360, 768 and 1280 px. More in `FRONTEND.md`.
 - Every slice gets an `AI-LOG.md` entry: what the assistant got wrong and the check that caught it.
 - When you create a file, say where it goes. Send only the files that changed.
+- Import paths match the file name letter for letter (./pages/AdminInBox.jsx). macOS does not care, the Linux build and CI do.
+- A check script must be able to fail. After writing one, break its input once on purpose, see it go red, and write that in the commit message.
+- Test source holds no text that looks like a secret or a password in a connection string. Build such strings at run time.
 
 ## Never
 
