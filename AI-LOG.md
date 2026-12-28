@@ -332,5 +332,7 @@ Asked for: Applies CI to the github repo. There is total 4 jobs for the CI.
 `client` : format check, lint, build and then check-dist.sh
 `history` : run scan-history.
 
-
+### 2026-12-28 : Update `CLAUDE.md`
+Tool: Claude
+Asked for: shorten the CLAUDE.md
 
