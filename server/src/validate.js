@@ -22,7 +22,7 @@ export function checkBody(body, spec) {
 }
 
 // A required string with limits; `pattern` is optional.
-export function text({ required, max, label, pattern, patternMessage }) {
+export function text({ max, label, pattern, patternMessage }) {
   return (v) => {
     if (v === undefined || v === null || v === '') return `Nhập ${label}.`;
     if (typeof v !== 'string') return `${label[0].toUpperCase()}${label.slice(1)} phải là chuỗi ký tự.`;

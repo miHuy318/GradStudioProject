@@ -38,7 +38,7 @@ function sniff(buf) {
 function titleOf(original) {
   const name = Buffer.from(original ?? '', 'latin1')
     .toString('utf8')
-    .replace(/[\u0000-\u001f\u007f]/g, '');
+    .replace(/\p{Cc}/gu, '');
   return name.split(/[\\/]/).pop().trim().slice(0, 100) || 'anh';
 }
 

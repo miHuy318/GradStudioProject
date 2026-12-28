@@ -121,7 +121,6 @@ test('S4 setup: GS-1024 exists with a pending deposit payment and one preview, a
 
 // Every endpoint with the people the contract lets in (README). Everybody else must get 401 (nobody),
 // 403 or 404 (somebody), and nothing may change.
-const ALL_BUT = (...names) => names;
 const ENDPOINTS = () => [
   { method: 'GET', path: '/api/auth/me', allowed: ['linh', 'khoa', 'thao', 'mai', 'tuan', 'phuong', 'superadmin'] },
   { method: 'GET', path: '/api/conversations', allowed: ['linh', 'khoa', 'thao'] },

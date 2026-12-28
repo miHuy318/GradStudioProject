@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { requireRole } from '../auth.js';
 import { HttpError, forbidden, notFound } from '../errors.js';
 import { withTransaction } from '../db/tx.js';
-import { checkSchedule, loadContext, normalizeSlots, validateBookingId, validateSlots } from '../schedule.js';
+import { checkSchedule, loadContext, normalizeSlots, validateSlots } from '../schedule.js';
 import { dropUnsent, makeReminders, readLeadHours } from '../reminders/make.js';
 import { isRealDate } from '../time.js';
 import { ID_PATTERN, checkBody, isId } from '../validate.js';
@@ -271,7 +271,7 @@ export function bookingRoutes({ pool, authenticate }) {
 }
 
 function isHttps(v) {
-  if (typeof v !== 'string' || v.length > 500 || !v.startsWith('https://') || /[\s\u0000-\u001f]/.test(v)) return false;
+  if (typeof v !== 'string' || v.length > 500 || !v.startsWith('https://') || /[\s\p{Cc}]/u.test(v)) return false;
   try {
     return new URL(v).hostname !== '';
   } catch {
