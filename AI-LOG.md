@@ -363,3 +363,22 @@ A new branch to test fail case on CI workflows. In that branch :
 - A new file in Client source code `demo-red.js` which contain nothing but import.
 - In `client/dist` a comment `<!- demo -->` was appended.
 These should failed on tests.
+
+### 2026-12-29 : Updating and Finishing HARNESS.md
+Tool: Claude
+**HARNESS:**
+Asked for: the first full HARNESS.md.
+Changed: the assistant's HARNESS.md quoted two example connection strings to explain an incident, and the history gate went red on 17288a2 (on demo/red-gates and on main). It was fixed with an allow line with its reason, and the strings were removed from the file in later commits.
+Rejected: rewriting 17288a2. History is never rewritten.
+Check that caught it: the history job in CI.
+**Human gates, gateway line and self-assessment**
+Asked for: the PA#5 SELF_ASSESSMENT_REPORT.md and a check of HARNESS.md against the rubric.
+Changed: the assistant's first section 6 was a plain list with no "who ran it, where recorded", and section 7 was a list instead of one paragraph. Both were found by reading the rubric against the file. Fixed in section 6 (now a table) and section 7 (a paragraph).
+Kept: the two new never-list lines (gateway sandbox, schema only in schema.sql) in a separate commit.
+Rejected: nothing.
+**tools/pre-zip.sh update**
+Asked for: PA#5 checks in the pre-zip script.
+Kept: a new step 2 (the dossier files exist and are committed, no leftover placeholder in HARNESS.md, every commit id it names exists), format and lint in the server and client steps, and a check that the tag final is on the last commit.
+Test: run in a copy on an empty database. It stopped on missing files, a fake commit id, a placeholder, a missing tag and a tag behind the last commit. With everything in place it passed: 158 tests, all 10 contract files, a zip with .git.
+Changed: nothing.
+

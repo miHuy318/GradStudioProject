@@ -22,9 +22,23 @@ git ls-files | grep -E '^server/uploads/' >/dev/null && die "uploaded files are 
 [ -n "$(git ls-files client/dist/index.html)" ] || die "client/dist is not committed"
 echo "ok"
 
-step "3. server: npm ci --ignore-scripts, npm test (empty database)"
+step "2. dossier: the files PA#5 asks for, and every commit id HARNESS.md names"
+for f in CLAUDE.md HARNESS.md AI-LOG.md SELF_ASSESSMENT_REPORT.md checks/gates-final.txt checks/ci-runs.png .github/workflows/ci.yml; do
+  [ -s "$f" ] || die "missing or empty: $f"
+  git ls-files --error-unmatch "$f" >/dev/null 2>&1 || die "not committed: $f"
+done
+if grep -n -E 'DEMO-COMMIT|SHORT-COMMIT|ALLOW-COMMIT|TODO' HARNESS.md; then die "HARNESS.md still has a placeholder (lines above)"; fi
+ids="$(grep -oE '`[0-9a-f]{7}`' HARNESS.md | tr -d '`' | sort -u)"
+for id in $ids; do
+  git cat-file -e "$id^{commit}" 2>/dev/null || die "HARNESS.md names $id, which is not a commit of this repository"
+done
+echo "ok: $(echo "$ids" | wc -l | tr -d ' ') commit ids named in HARNESS.md, all exist"
+
+step "3. server: npm ci --ignore-scripts, format, lint, npm test (empty database)"
 cd server
 npm ci --ignore-scripts >/dev/null
+npm run format:check
+npm run lint
 npm test 2>&1 | tail -12
 cd ..
 
@@ -40,13 +54,15 @@ cd ..
 step "5. history: no secret in any commit on any branch"
 bash server/scripts/scan-history.sh
 
-step "6. client: build last, then check dist"
-( cd client && npm ci --ignore-scripts >/dev/null && npm run build >/dev/null )
+step "6. client: format, lint, build last, then check dist"
+( cd client && npm ci --ignore-scripts >/dev/null && npm run format:check && npm run lint && npm run build >/dev/null )
 bash tools/check-dist.sh
 [ -z "$(git status --porcelain client/dist)" ] || die "client/dist differs from the last commit: commit it"
 
-step "7. everything committed"
+step "7. everything committed, and the tag final is on the last commit"
 [ -z "$(git status --porcelain)" ] || { git status --short; die "uncommitted changes"; }
+git rev-parse -q --verify refs/tags/final >/dev/null || die "no tag final (git tag final)"
+[ "$(git rev-parse 'final^{commit}')" = "$(git rev-parse HEAD)" ] || die "tag final is not on the last commit"
 echo "ok"
 
 if [ $# -ge 2 ]; then
