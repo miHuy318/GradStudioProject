@@ -53,5 +53,7 @@ Run them from the repository root. Each one must pass before a commit.
 - Trust an upload's name or `Content-Type`, or an unsigned payment result.
 - Edit a test, `docs/api/`, `tools/contract-check.mjs` or the seed to make something pass. Stop and say which one you think is wrong.
 - Use `.skip`, `.only` or `todo` in a test.
+- Call the payment gateway outside its sandbox (`VNP_URL` is the VNPay sandbox address only), or send a reminder to a real e-mail address from a test or a demo.
+- Change the database structure anywhere but `server/src/db/schema.sql`.
 - Weaken, skip or switch off a gate, or add `eslint-disable`, without the reason written in the commit message and in `HARNESS.md`.
 - Rewrite git history (rebase, amend, filter-branch).
