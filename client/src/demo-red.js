@@ -1,0 +1,1 @@
+export const demoRed = 1 == 1;

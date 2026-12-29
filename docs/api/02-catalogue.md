@@ -24,7 +24,7 @@ GET /api/services
 ```
 
 ```http
-HTTP/1.1 200 OK
+HTTP/1.1 418 OK
 Content-Type: application/json
 
 [
