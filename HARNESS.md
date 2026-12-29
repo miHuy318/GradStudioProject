@@ -24,7 +24,7 @@ Rules file: `CLAUDE.md` (stack, commands, conventions, never list). Each gate is
 | `client/dist` is current | The committed build is what the source builds | `tools/check-dist.sh` | `bash tools/check-dist.sh` (after the build) | CI job `client`; locally | `2cdc3ae` | Demonstration on branch `demo/red-gates`, commit `0016720`. |
 | History has no secret | No `.env`, secret value, connection string with a password or token in any commit of any branch | `server/scripts/scan-history.sh` | `bash server/scripts/scan-history.sh` | CI job `history`; locally | `010fbd7`; rewritten with the allow list in `c7f73f6` | Local run on 28 Dec: hits in `2815fe7` and `9f2bc7a`, allowed by `abac5bc`. Then the strings I had written into the S2 test in `c7f73f6` were flagged, fixed by `9153d53`. |
 
-Local convenience, not gates: `bash tools/install.sh` (clean install of both folders), `bash tools/clean.sh`, `bash tools/pre-zip.sh` (runs the gates in the order of the marking before the zip).
+Local convenience, not gates: `bash tools/install.sh` (clean install of both folders), `bash tools/clean.sh`, `bash tools/pre-zip.sh` (runs the gates in the order of the marking before the zip), `bash tools/run-gates.sh` (runs the nine gates above one after the other and prints every command, its output and its exit code; it does not stop at the first failure).
 
 ### Weakened gates
 
@@ -56,20 +56,31 @@ Needs Node 22, PostgreSQL 16 and git. Use an empty test database, never the deve
 git clone https://github.com/miHuy318/GradStudioProject.git gradstudio && cd gradstudio
 git checkout final
 bash tools/install.sh
-createdb gradstudio_check          # or any empty PostgreSQL 16 database
+createdb gradstudio_check          # or any empty PostgreSQL 16 database; with Docker:
+                                   # docker run --rm -d -e POSTGRES_USER=gradstudio -e POSTGRES_PASSWORD=change-me -e POSTGRES_DB=gradstudio_check -p 5544:5432 postgres:16
 cp server/.env.example server/.env
 export DATABASE_URL=postgres://<user>:<password>@localhost:5432/gradstudio_check
 export JWT_SECRET="$(openssl rand -hex 32)"
-(cd server && npm run format:check && npm run lint && npm test)
+bash tools/run-gates.sh            # the nine gates below, one after the other, with their output
+```
+
+The nine commands that script runs, one per gate, from the repository root:
+
+```sh
+(cd server && npm run format:check)
+(cd server && npm run lint)
+(cd server && npm test)
 bash server/scripts/check-contract.sh
-(cd client && npm run format:check && npm run lint && npm run build)
+(cd client && npm run format:check)
+(cd client && npm run lint)
+(cd client && npm run build)
 bash tools/check-dist.sh
 bash server/scripts/scan-history.sh
 ```
 
 The Actions page of the repository: https://github.com/miHuy318/GradStudioProject/actions
 
-`DATABASE_URL` and `JWT_SECRET` in the shell win over the placeholders in `.env`. The expected output is in `checks/gates-final.txt`.
+`DATABASE_URL` and `JWT_SECRET` in the shell win over the placeholders in `.env`. The expected output is in `checks/gates-final.txt`, made with `bash tools/run-gates.sh > checks/gates-final.txt` from a fresh clone (it differs from a new run only in times and in the commit line).
 Note: `client/dist` is committed, so `npm run build` there rewrites it; `check-dist.sh` then says it is current only if the committed build matches.
 
 ## 4. Rules file timeline

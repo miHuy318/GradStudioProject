@@ -387,3 +387,6 @@ Tool: Claude
 Asked for: a script that run all nine gates. Mainly for easier access.
 Fixes: fixed typo in HARNESS.md 
 
+### Correction for the TODO in the AI-LOG part : 
+I no longer remember, so I make no claim. It could have been already resolve but not documented or I forgot about it.
+
