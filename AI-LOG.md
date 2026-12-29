@@ -382,3 +382,8 @@ Kept: a new step 2 (the dossier files exist and are committed, no leftover place
 Test: run in a copy on an empty database. It stopped on missing files, a fake commit id, a placeholder, a missing tag and a tag behind the last commit. With everything in place it passed: 158 tests, all 10 contract files, a zip with .git.
 Changed: nothing.
 
+### 2026-12-29 : run-gates.sh script
+Tool: Claude
+Asked for: a script that run all nine gates. Mainly for easier access.
+Fixes: fixed typo in HARNESS.md 
+

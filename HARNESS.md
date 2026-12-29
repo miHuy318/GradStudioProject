@@ -89,7 +89,7 @@ One row per change to `CLAUDE.md` since it was created.
 | 2026-12-29 | `b68454f` | Added: import paths match the file name letter for letter. | Incident: `AdminInBox.jsx` failed the Linux build in CI (`c699c45`); the same class as `0930cba`. AI-LOG 2026-12-29. |
 | 2026-12-29 | `b68454f` | Added: a check script must be seen failing once. | Incident: `check-contract.sh` could never fail (`3fb885e`). AI-LOG 2026-12-29. |
 | 2026-12-29 | `b68454f` | Added: no secret-looking text in test source; build it at run time. | Incident: the history gate flagged the test strings of `c7f73f6` (fixed in `9153d53`), and earlier `2815fe7` (fixed in `9f2bc7a`); the same class again in `17288a2`. AI-LOG 2026-12-29. |
-| 2026-12-29> | `1436294` | Added to the never list: calling the payment gateway outside its sandbox, or sending a reminder to a real e-mail address; changing the database structure outside `server/src/db/schema.sql`. | The PA#5 rubric names both as the kind of line a never list about this product holds, and they are the human gates of section 6. A team decision, not an incident. |
+| 2026-12-29 | `1436294` | Added to the never list: calling the payment gateway outside its sandbox, or sending a reminder to a real e-mail address; changing the database structure outside `server/src/db/schema.sql`. | The PA#5 rubric names both as the kind of line a never list about this product holds, and they are the human gates of section 6. A team decision, not an incident. |
 
 ## 5. Self-review
 
