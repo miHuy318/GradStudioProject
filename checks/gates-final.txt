@@ -1,0 +1,249 @@
+commit: c5c800a
+tags on it: 
+node: v26.7.0
+
+$ cd server && npm run format:check
+npm notice run gradstudio-server@1.0.0 format:check
+npm notice run prettier --check "src/**/*.js" "test/**/*.js" "scripts/**/*.mjs" eslint.config.js
+Checking formatting...
+All matched files use Prettier code style!
+[exit 0]
+
+$ cd server && npm run lint
+npm notice run gradstudio-server@1.0.0 lint
+npm notice run eslint .
+[exit 0]
+
+$ cd server && npm test
+npm notice run gradstudio-server@1.0.0 test
+npm notice run node --env-file-if-exists=.env --test --test-concurrency=1 "test/**/*.test.js"
+✔ S4 only the superadmin lists or creates admins, and settings are theirs too (804.290208ms)
+✔ G11 the list starts with the seeded admin (1.883541ms)
+✔ G11 a wrong body is refused with a message on each wrong field, and nothing is created (9.382541ms)
+✔ G11 a new admin can sign in at once, with the role the server gave, and the password is stored hashed (118.790334ms)
+✔ G11 an e-mail that is used (in any case) gets 409, and two admins with one name get two ids (292.041666ms)
+✔ G11 the settings are shown and replaced, and a wrong body changes nothing (7.245041ms)
+✔ G11 new settings count at once: the opening hours in the clash check, and the lead time is stored (19.921667ms)
+✔ auth: every demo account signs in and gets its role (958.775ms)
+✔ auth: the token is a JWT signed with JWT_SECRET that expires within 24 hours (56.318ms)
+✔ auth: a wrong password and an unknown e-mail get the same answer (111.495875ms)
+✔ auth: a bad body gets 400 with a message for each wrong field (2.106167ms)
+✔ auth: a field that is not in the contract is refused, so a role in the body is ignored (0.440542ms)
+✔ auth: broken JSON gets 400 on the field body, not 500 (0.984875ms)
+✔ S1 sign-in fields with SQL and operator strings fail the sign-in and never answer 500 (281.315833ms)
+✔ auth: me returns the signed-in user for a valid token (57.710333ms)
+✔ auth: me answers 401 for a token the server must refuse (57.023ms)
+✔ auth: a role calling an endpoint of another role gets 403, no token gets 401 (392.077625ms)
+✔ auth: passwords are stored hashed, never as text (376.725083ms)
+✔ R7 an admin who moves a booking to a time that is not free gets 409 and the booking stays as it was (857.973459ms)
+✔ R7 the booking's own old time does not clash with its new time (11.384625ms)
+✔ R7 a changed booking keeps its status and money, its jobs move with it, and the old time is free again (11.131333ms)
+✔ R7 the jobs follow the slots in order: fewer slots remove jobs, more slots add them (10.681375ms)
+✔ R7 a bad change gets 400, a customer or staff gets 403, an unknown booking 404 (7.140292ms)
+✔ R7 a booking that is finished or cancelled cannot be changed, cancelled again, or given a link (6.735458ms)
+✔ R7 a cancelled booking frees its people and room and loses its jobs (8.407125ms)
+✔ R7 a booking waiting for its deposit can be cancelled too (17.02725ms)
+✔ S4 only an admin cancels; no token is 401, an unknown booking is 404 (2.805ms)
+✔ G10 the admin sets the final link; a customer gets it only after the remaining 70% is paid (5.079084ms)
+✔ G10 a bad link gets 400 on url; a customer, staff, no token, or an unknown booking is refused (5.838125ms)
+✔ R2 a booking before the customer has agreed gets 409 not_agreed and creates nothing (891.850625ms)
+✔ R2 after the customer agrees, the booking is created linked to the conversation, waiting for the deposit (20.795333ms)
+✔ R2 a booking waiting for its deposit does not hold the time yet (1.626167ms)
+✔ R2 the checks run in the order of the contract: fields, conversation, agreed, clash (12.186084ms)
+✔ R3 the price, the deposit and the remainder come from the package and the extras (3.834833ms)
+✔ R3 an amount, a status or a customer sent by the client is refused and nothing is created (5.655083ms)
+✔ R3 a package, a shoot type, an extra or a slot that is not in the catalogue gets 400 on that field (9.635209ms)
+✔ S4 only an admin creates a booking (1.818583ms)
+✔ S4 the admin lists every booking, highest id first; a customer lists only their own (5.131ms)
+✔ S4 a booking is for its customer and the admin only (8.14ms)
+✔ S1 a booking id that matches nothing is 404, whatever it looks like (6.931125ms)
+✔ catalogue: services need no token and have the fields of the contract (571.436416ms)
+✔ catalogue: packages, with and without the serviceId filter (4.478125ms)
+✔ catalogue: extras (1.488959ms)
+✔ catalogue: photos and reviews, with the serviceId filter (5.107916ms)
+✔ S1 the serviceId filter takes injection strings as plain text (15.686792ms)
+✔ chat: the admin sees every conversation, newest first, with the fields of the contract (855.461958ms)
+✔ S4 a customer lists only their own conversations; staff and superadmin get 403; no token gets 401 (6.2965ms)
+✔ S4 a conversation is for its customer and the admin only (7.986459ms)
+✔ S1 a conversation id that matches nothing is 404, whatever it looks like (8.343542ms)
+✔ chat: a customer starts a conversation with a message (11.174834ms)
+✔ chat: a customer starts a conversation with a booking request (9.40725ms)
+✔ chat: only a customer starts a conversation (1.660792ms)
+✔ chat: a bad new conversation gets 400 with a message for each wrong field (13.645083ms)
+✔ chat: a message from the customer, a booking request, and the admin reply move the status as written (19.804583ms)
+✔ chat: messages are in the order they were sent, and each id is new (2.169042ms)
+✔ S4 nobody writes in a conversation that is not theirs; only a customer sends a booking request (5.118834ms)
+✔ chat: a bad message gets 400, and a finished conversation takes no message (7.963792ms)
+✔ errors: a path that is not in the contract gets 404 in the one error shape (112.308917ms)
+Error: boom: connection to postgres://secret@db failed at /srv/app/src/db/pool.js:12
+    at Object.query (file:///Users/mihuy/Desktop/gs-final/server/test/errors.test.js:24:13)
+    at file:///Users/mihuy/Desktop/gs-final/server/src/routes/auth.js:26:33
+    at Layer.handleRequest (/Users/mihuy/Desktop/gs-final/server/node_modules/router/lib/layer.js:169:33)
+    at next (/Users/mihuy/Desktop/gs-final/server/node_modules/router/lib/route.js:163:13)
+    at Route.dispatch (/Users/mihuy/Desktop/gs-final/server/node_modules/router/lib/route.js:123:3)
+    at handle (/Users/mihuy/Desktop/gs-final/server/node_modules/router/index.js:449:11)
+    at Layer.handleRequest (/Users/mihuy/Desktop/gs-final/server/node_modules/router/lib/layer.js:169:33)
+    at /Users/mihuy/Desktop/gs-final/server/node_modules/router/index.js:309:15
+    at processParams (/Users/mihuy/Desktop/gs-final/server/node_modules/router/index.js:619:12)
+    at next (/Users/mihuy/Desktop/gs-final/server/node_modules/router/index.js:305:5)
+✔ errors: a failure inside the server answers 500 server_error and shows no stack or internals (7.24475ms)
+✔ format: createdAt of GET /api/admins carries the +07:00 offset (634.371125ms)
+✔ format: sentAt and updatedAt of the chat carry the +07:00 offset (63.509791ms)
+✔ R5 the customer, a staff member of the booking and an admin see the previews; nobody else does (975.483833ms)
+✔ R5 only the booking's customer chooses photos (5.362833ms)
+✔ R5 a choice replaces the one before, can be cleared, and shows in the gallery (10.956417ms)
+✔ R5 a wrong choice is refused on photoIds and changes nothing (11.432958ms)
+✔ R5 at most maxPhotos (the package's) can be chosen (6.785875ms)
+✔ R5 a cancelled booking takes no choice (33.595375ms)
+✔ R6 receiving needs a customer, a booking of theirs and a booking waiting for its photos (14.591167ms)
+✔ R6 the whole end: shoot done, photos chosen, remaining 70% paid, link added, then Nhận ảnh makes it Hoàn thành (16.965292ms)
+✔ R6 a booking cannot be pushed to another status through a body (1.753625ms)
+✔ G8 a staff member lists their own jobs, in order of date and time (905.704458ms)
+✔ S4 the admin lists every job; a customer and the superadmin are refused (3.946708ms)
+✔ G8 a job in detail has the staff member, the package and the number of previews (6.203459ms)
+✔ S4 a job is for the staff member it is given to and the admin only (2.69075ms)
+✔ S1 a job id that matches nothing is 404, whatever it looks like (5.200791ms)
+✔ G8 a job moves one step forward at a time, and only for the staff member it is given to (28.54275ms)
+✔ S4 only the staff member a job is given to changes it (10.098167ms)
+✔ G8 a status that is not one of the three names gets 400 on status (10.758209ms)
+✔ G7 starting a deposit makes a pending payment; its address is VNPay's page, signed, with the booking's amount (950.945416ms)
+✔ R3 the amount of a payment is the booking's; a body that names an amount or a status is refused (2.891709ms)
+✔ S4 only the customer of the booking starts a payment or reads one (7.647417ms)
+✔ G7 a bad kind gets 400 on kind (3.04525ms)
+✔ R8 a result that the gateway did not sign is refused, and nothing changes (5.896708ms)
+✔ R8 a body without a query string gets 400 on query (2.237375ms)
+✔ R8 a signed result for another amount is refused as amount_mismatch (2.409833ms)
+✔ S4 a signed result is for the customer of that payment only; an unknown payment is 404 (6.666208ms)
+✔ R4 and R8 a signed success of the deposit holds the time, keeps the staff on the jobs and sets the reminders (10.063917ms)
+✔ R8 the same result sent twice is applied once; another result for a decided payment is refused (5.83ms)
+✔ R8 a payment that failed or was cancelled changes nothing, and the customer can try again (19.091625ms)
+✔ R4 when the time was taken meanwhile, a successful payment is refused and the booking stays unpaid (27.891125ms)
+✔ R4 a successful payment for a booking that was cancelled meanwhile is refused (13.376208ms)
+✔ R6 the remaining 70% needs the shoot done and the photos chosen, then it is paid in full (9.164208ms)
+✔ G9 the remaining 70% of a booking whose deposit is not paid is refused (9.810625ms)
+✔ G7 a server with no gateway settings answers 503 payments_unavailable (58.556666ms)
+✔ R1 a proposal over a time that is not free gets 409 schedule_clash and creates nothing (875.267542ms)
+✔ R1 a proposal that is only waiting for the customer holds nothing: two conversations may be offered the same time (13.8065ms)
+✔ G5 the admin proposes a time: the proposal is open, the chat shows it, and the conversation is being advised (63.8335ms)
+✔ S4 only an admin proposes, and only in a conversation that exists (6.1025ms)
+✔ G5 a bad proposal gets 400 with a message for each wrong field; a finished conversation takes none (8.535875ms)
+✔ G6 the whole agreement story: decline, a new proposal replaces the old one, agree, answer again (33.019833ms)
+✔ S4 only the customer of the conversation answers a proposal (7.528125ms)
+✔ G6 a bad answer gets 400 on decision (291.358958ms)
+✔ R9 a reminder that is not due yet is not sent (795.7305ms)
+✔ R9 when it is due, the customer gets one e-mail naming the booking, the time and the place; running again sends nothing (2.821833ms)
+✔ R9 each customer gets their own reminders, and a makeup reminder names the studio and the time (16.121416ms)
+✔ R9 a cancelled booking gets no e-mail and keeps no pending reminder (16.724791ms)
+Reminder r-6: e-mail not sent (connect ECONNREFUSED 10.0.0.1:1025)
+✔ R9 a failed e-mail is marked Lỗi gửi without stopping anything, and is sent once when the mail server is back (15.402584ms)
+✔ R7 and R9 moving a booking makes its unsent reminders again for the new time; a sent one is not sent again (20.920334ms)
+✔ R9 two runs at the same moment send a reminder once (166.881834ms)
+✔ R9 a reminder that is not for the e-mail channel is not mailed (10.7185ms)
+✔ R9 the real SMTP transport delivers the e-mail to the mail server named by the settings (71.222541ms)
+✔ R9 the scheduler runs at the start and every interval, never twice at once, and stops (676.300959ms)
+✔ G11 and R9 the lead time in the settings decides when the reminders of a later deposit go out (125.067333ms)
+✔ R9 the seeded customer sees only the seeded reminder before any payment (853.770959ms)
+✔ R9 a paid deposit adds a reminder 24 hours (reminderLeadHours) before each slot, waiting to be sent (37.170542ms)
+✔ R9 a payment that is not paid makes no reminder, and a second result makes none more (21.794917ms)
+✔ S4 a customer lists only their own reminders, newest send time first (17.967958ms)
+✔ S4 staff, admin and superadmin cannot list reminders, and no token gets 401 (1.824833ms)
+✔ S2 the server stops with a message naming JWT_SECRET when it is missing (150.304084ms)
+✔ S2 no secret value and no fallback for a secret in the code (1.590917ms)
+✔ S2 .env.example lists every variable the server reads (1.43025ms)
+✔ S3 another origin gets no CORS permission; only the origin in CORS_ORIGIN is allowed (119.159208ms)
+✔ S3 the code has no cors() with no options and no wildcard origin (1.312875ms)
+✔ resources: the admin gets the staff and the rooms; nobody else does (748.17725ms)
+✔ R1 the check is for the admin only (2.195166ms)
+✔ R1 a person who is busy clashes, and the answer says who and when (3.732666ms)
+✔ R1 the time the studio proposes (make-up with Mai, shoot with Tuấn in Phòng B) is free (2.298208ms)
+✔ R1 a room that is busy clashes, and so does a booking with its deposit paid (10.329209ms)
+✔ R1 only a booking with its deposit paid holds a time: Chờ cọc 30% does not, Đã hủy frees it again (17.467666ms)
+✔ R1 ignoreBookingId leaves out that booking when it is the one being changed (6.404917ms)
+✔ R1 the same person or room cannot be used twice at the same time, and the studio has opening hours (18.3895ms)
+✔ R1 the alternative is itself free and keeps the order, the lengths, the people and the room (3.343541ms)
+✔ R1 a bad check gets 400 with a message for each wrong field and changes nothing (19.363125ms)
+✔ S1 text in the date, the slots and ignoreBookingId never reaches the SQL (4.582208ms)
+✔ S4 setup: GS-1024 exists with a pending deposit payment and one preview, all through the API (1017.695333ms)
+✔ S4 every endpoint refuses everybody the contract does not let in, and nothing changes (96.218542ms)
+✔ S4 the checks of the brief: customer2, staff3, linh and thao on GS-1024 (23.316ms)
+✔ S4 a list holds only what the caller may see (4.478083ms)
+✔ S1 sign-in with injection strings fails, never answers 500, and the users table is intact (447.269708ms)
+✔ S1 a filter value is a parameter: injection strings match nothing, a repeated or odd one is 400, nothing is 500 (41.231833ms)
+✔ S1 injection strings in a path or in a text field are data: 404 or stored as written, never 500 (36.051875ms)
+✔ S1 no query in server/src is built from a string: only $1, $2 ... placeholders take request data (2.3505ms)
+✔ S2 scripts/scan-history.sh fails on a commit that holds a .env or a secret and passes on a clean history (351.136125ms)
+✔ S2 a known false alarm can be allowed for one commit and one file, and nothing else (335.970833ms)
+✔ S2 a connection string with a real password and a JWT are found, a placeholder is not (407.065541ms)
+✔ S3 no answer of any kind grants permission to another origin (7.707625ms)
+✔ seed: the schema is a file in the repository (0.432291ms)
+✔ seed: an empty database gets the tables and the starting data (462.233208ms)
+✔ seed: running it again on a seeded database gives the same state (933.233833ms)
+✔ S5 a PNG is stored under a name the server makes up, and shows in the gallery (978.161042ms)
+✔ S5 a stored file is served with an image type, never as HTML, and only to people of the booking (18.282042ms)
+✔ S5 a real JPEG named ../../index.js is stored under a made-up name inside the folder (8.7675ms)
+✔ S5 a file that is not a JPEG or a PNG is refused whatever its name or declared type, and nothing is stored (12.79925ms)
+✔ S5 the limit is 2 MB: exactly 2 MB is accepted, one byte more is refused and not stored (34.487791ms)
+✔ S5 no file, another field name or a body that is not multipart is 400 on file (8.24775ms)
+✔ S4 only a staff member with a job on the booking uploads; a refused person stores nothing (7.5885ms)
+✔ S5 a finished booking takes no more previews (4.118917ms)
+✔ R5 an uploaded photo can be chosen by the customer (3.899959ms)
+ℹ tests 158
+ℹ suites 0
+ℹ pass 158
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22669.095334
+[exit 0]
+
+$ bash server/scripts/check-contract.sh
+01-auth.md: 8/8 examples answered as written; 0 FAIL line(s)
+02-catalogue.md: 5/5 examples answered as written; 0 FAIL line(s)
+03-chat.md: 19/19 examples answered as written; 0 FAIL line(s)
+04-schedule.md: 5/5 examples answered as written; 0 FAIL line(s)
+05-bookings.md: 17/17 examples answered as written; 0 FAIL line(s)
+06-payments.md: 14/14 examples answered as written; 0 FAIL line(s)
+07-reminders.md: 2/2 examples answered as written; 0 FAIL line(s)
+08-jobs.md: 12/12 examples answered as written; 0 FAIL line(s)
+09-gallery.md: 17/17 examples answered as written; 0 FAIL line(s)
+10-admin.md: 8/8 examples answered as written; 0 FAIL line(s)
+[exit 0]
+
+$ cd client && npm run format:check
+npm notice run gradstudio-client@1.0.0 format:check
+npm notice run prettier --check "src/**/*.{js,jsx}" vite.config.js eslint.config.js
+Checking formatting...
+All matched files use Prettier code style!
+[exit 0]
+
+$ cd client && npm run lint
+npm notice run gradstudio-client@1.0.0 lint
+npm notice run eslint .
+[exit 0]
+
+$ cd client && npm run build
+npm notice run gradstudio-client@1.0.0 build
+npm notice run vite build
+vite v5.4.21 building for production...
+transforming...
+✓ 77 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.45 kB │ gzip:  0.29 kB
+dist/assets/index-BkzR5Kaq.css    8.82 kB │ gzip:  2.23 kB
+dist/assets/index-ChwM4an9.js   229.62 kB │ gzip: 70.70 kB
+✓ built in 303ms
+[exit 0]
+
+$ bash tools/check-dist.sh
+npm notice run gradstudio-client@1.0.0 npx
+npm notice run 'vite' build --outDir /var/folders/3w/hw3vsgg95210pq0j5p006f8w0000gn/T/tmp.gZ3bJrYKWC/dist --emptyOutDir
+client/dist is current: it is what client/src builds today.
+[exit 0]
+
+$ bash server/scripts/scan-history.sh
+history is clean
+[exit 0]
+
+gates failed: 0
