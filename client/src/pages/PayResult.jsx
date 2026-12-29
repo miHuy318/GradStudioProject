@@ -45,6 +45,8 @@ export default function PayResult() {
     }
   };
 
+  // The exhaustive-deps rule is switched off on the closing line on purpose: this runs once when the page
+  // opens (the `sent` ref guards it) and `search` and `report` do not change while the page is shown.
   useEffect(() => {
     if (!search || sent.current) return;
     sent.current = true; // the same result sent twice is harmless, but once is enough
