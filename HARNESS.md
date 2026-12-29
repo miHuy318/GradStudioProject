@@ -5,7 +5,7 @@ Every commit named here exists in this repository. Where this file and `git log`
 
 ## 1. Team
 
-Studenr : Bùi Ngọc Minh Huy - 24120321
+Student: Bùi Ngọc Minh Huy - 24120321. One-person team, so all parts of GradStudio are mine: the contract (`docs/api/`), the React client, the Express server and its tests, and this harness.
 The assistant is Claude (chat). It drafts; the student reads every diff, runs every gate, writes the commit messages and the `AI-LOG.md` entries, and does every commit and push. The assistant never pushes and never touches the development database.
 
 ## 2. Gates
@@ -67,6 +67,8 @@ bash tools/check-dist.sh
 bash server/scripts/scan-history.sh
 ```
 
+The Actions page of the repository: https://github.com/miHuy318/GradStudioProject/actions
+
 `DATABASE_URL` and `JWT_SECRET` in the shell win over the placeholders in `.env`. The expected output is in `checks/gates-final.txt`.
 Note: `client/dist` is committed, so `npm run build` there rewrites it; `check-dist.sh` then says it is current only if the committed build matches.
 
@@ -87,6 +89,7 @@ One row per change to `CLAUDE.md` since it was created.
 | 2026-12-29 | `b68454f` | Added: import paths match the file name letter for letter. | Incident: `AdminInBox.jsx` failed the Linux build in CI (`c699c45`); the same class as `0930cba`. AI-LOG 2026-12-29. |
 | 2026-12-29 | `b68454f` | Added: a check script must be seen failing once. | Incident: `check-contract.sh` could never fail (`3fb885e`). AI-LOG 2026-12-29. |
 | 2026-12-29 | `b68454f` | Added: no secret-looking text in test source; build it at run time. | Incident: the history gate flagged the test strings of `c7f73f6` (fixed in `9153d53`), and earlier `2815fe7` (fixed in `9f2bc7a`); the same class again in `17288a2`. AI-LOG 2026-12-29. |
+| 2026-12-29> | `1436294` | Added to the never list: calling the payment gateway outside its sandbox, or sending a reminder to a real e-mail address; changing the database structure outside `server/src/db/schema.sql`. | The PA#5 rubric names both as the kind of line a never list about this product holds, and they are the human gates of section 6. A team decision, not an incident. |
 
 ## 5. Self-review
 
@@ -118,19 +121,22 @@ Four incidents, from PA#4 and PA#5. In each the assistant was wrong.
 
 ## 6. Human gates
 
-These steps stay with the student; the assistant does not do them.
-- Reading `git diff -- server/test docs/api server/src/db/data` after every request. This is what catches a test, the contract or the seed bent to fit the code (incident 1).
-- Running `npm test`, `npm run seed` and `check-contract.sh` only against a test database. They drop tables.
-- Every commit, every push and every check of the CI page. The assistant cannot push.
-- Real credentials: the VNPay sandbox terminal code and hash secret, the SMTP settings, the `JWT_SECRET`. They live only in `.env`, which is never committed.
-- Every new line in `scan-history.allow`. It is a weakened gate, so a person writes the reason (see Weakened gates).
-- Running `tools/pre-zip.sh`, checking the zip contents and handing in.
+Steps that cannot be undone with one command, or that I kept because I did not yet understand them. The assistant does none of them.
+
+| Step | Who ran it | Where it is recorded |
+|---|---|---|
+| Reset the database (`npm run seed`, `npm test`, `check-contract.sh` drop and recreate tables) | me, on a local or test database only | `CLAUDE.md` Commands ("never point them at the development database"); `tools/pre-zip.sh` refuses to start without an explicit `DATABASE_URL`; CI uses a throwaway PostgreSQL service |
+| Push to `main` or any branch | me; the assistant has no access to the repository | the commit author (all commits are mine, `git log`); CI runs on every push and its result is on the Actions page |
+| Real credentials: VNPay sandbox terminal code and hash secret, SMTP settings, `JWT_SECRET` | me, in my own `.env` | never list (first line); `.env.example` has placeholders only; the history gate would go red on a committed value |
+| A payment outside the gateway's sandbox, or a reminder to a real e-mail address | never done: `VNP_URL` is the sandbox address and reminders went to a local test sink | never list (gateway line); `AI-LOG.md` Slice 4A (simulated signature) and Slice 7B (reminders) |
+| A new line in `scan-history.allow` | me | the reason is on the line itself; `git log -- server/scripts/scan-history.allow` |
+| Reading `git diff -- server/test docs/api server/src/db/data` after every request | me | `CLAUDE.md` Conventions; the `Changed` line of each `AI-LOG.md` entry |
+| The tag `final`, `tools/pre-zip.sh` and the zip | me | `tools/pre-zip.sh` stops if the tag is missing or not on the last commit |
+
+Work I kept for myself:
+- Deciding what to delete from the repository (the prototype pages, `brief.md`, the `checks` folder, unused pages): `AI-LOG.md` 2026-12-22 "Cleanup from previous iteration", `Tool: do it by self`, and 2026-12-26 "Removed unused pages in Client".
+- Choosing the test command: the assistant suggested a separate `npm test` for each feature; I rejected it because one general `npm test` is faster and more useful here. `AI-LOG.md` 2026-12-19 Slice 7B, `Rejected`.
 
 ## 7. What we would change
 
-- Start CI in PA#2, not on 28 December. The first run on GitHub found four problems that had sat in the code for weeks (format, lint, the Linux import, the history hits). CI evidence of earlier milestones does not exist for that reason.
-- Add a local hook for the fast gates (format and lint). Hooks cannot be installed by the `husky` package here (install scripts are banned), so use a tracked folder and `git config core.hooksPath`.
-- Protect `main`: require the four jobs to be green before a merge, so a red run can never sit on `main`.
-- Let the history scan ignore the allow file itself. Editing the allow list re-triggered the scan several times.
-- Test every script that can fail by making it fail once, before it is trusted (incident 4).
-- Write the rules-file lines when the incident happens, not in one batch at the end.
+The first gate I would set up on the next project is CI that builds the client on Linux and runs the formatter check and the tests on every push, on the first day. The first run on GitHub (`ef2d1f8`, 28 December) found problems that had been sitting in the code for weeks and that never showed on my Mac: the case-sensitive import of `AdminInBox.jsx` (the same class as `0930cba` six days earlier), code that did not follow one format, and lint errors. Because CI came after PA#4 was handed in, no earlier milestone has a CI run, and the rules-file lines for these incidents were written at the end instead of the day each happened. I would also run each script that can fail once on purpose before trusting it (incident 4), and protect `main` so only a green run can be merged.
