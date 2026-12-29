@@ -350,3 +350,9 @@ An entry for each section, putting here for the reason
 - The import problem. 0930cba (App.jsx) and c699c45 (AdminInBox.jsx), both caught by the Linux build, the second by the red CI client job.
 - The script always exited 0 problem. In commit 3fb885e check-contract.sh piped into tail, so it always exited 0.
 - False flagging of test strings as secret problem. Using long string of text can be presume as a secret since they also a long string of random text. 
+
+### 2026-12-29 : Update to the Client folder and HARNESS.md
+Tool: Claude
+Asked for: The structure of HARNESS.md based on the rubric and an fixes to `MessageLog.jsx` and `PayResult.jsx` in client that has existed since a long time.
+Kept : The HARNESS.md and update to those 2 files above.
+Test : After applied the fixes, `client` run `npm run format:check` and run prettier for lint. All of them do not trigger any warn anymore.
