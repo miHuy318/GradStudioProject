@@ -356,3 +356,10 @@ Tool: Claude
 Asked for: The structure of HARNESS.md based on the rubric and an fixes to `MessageLog.jsx` and `PayResult.jsx` in client that has existed since a long time.
 Kept : The HARNESS.md and update to those 2 files above.
 Test : After applied the fixes, `client` run `npm run format:check` and run prettier for lint. All of them do not trigger any warn anymore.
+
+### 2026-12-29 : A demo branch to test red on Jobs
+A new branch to test fail case on CI workflows. In that branch : 
+- `docs/api/02-catalogue.md` at line 27 from (HTTP/1.1 200 OK) change to (HTTP/1.1 418 OK).
+- A new file in Client source code `demo-red.js` which contain nothing but import.
+- In `client/dist` a comment `<!- demo -->` was appended.
+These should failed on tests.
