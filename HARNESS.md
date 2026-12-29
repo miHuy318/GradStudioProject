@@ -28,15 +28,17 @@ Local convenience, not gates: `bash tools/install.sh` (clean install of both fol
 
 ### Weakened gates
 
-The history scan has an allow list, `server/scripts/scan-history.allow`. A line hides the hits of one commit in one file and nothing else. There are three lines, each a known false alarm in a commit that cannot be changed without rewriting history:
+The history scan has an allow list, `server/scripts/scan-history.allow`. A line hides the hits of one commit in one file and nothing else. There are five lines, each a known false alarm in a commit that cannot be changed without rewriting history. Each carries its reason on the same line in the file:
 
 | Line | Reason |
 |---|---|
 | `2815fe7 server/test/security.test.js` | The S2 test wrote a made-up value into a temporary repository. No real key. |
-| `9f2bc7a README.md` | The README example `postgres://USER:PASSWORD@localhost:PORT/...`, where USER and PASSWORD are placeholders. The line is removed now, the old commit stays. |
+| `9f2bc7a README.md` | The README's example connection string, whose user and password were the words USER and PASSWORD, placeholders to replace. The line is removed now, the old commit stays. |
 | `c7f73f6 server/test/security.test.js` | The updated S2 test had literal test strings. Rewritten to build them at run time in `9153d53`. |
+| `b8d3484 server/scripts/scan-history.allow` | The allow file itself quotes the README example, so the commit that edited it was flagged. |
+| `17288a2 HARNESS.md` | The first version of this file quoted two example connection strings (the README one and the one from the S2 test) in the table above and in incident 2. The gate flagged it. Added in `ba24e85`. The strings are no longer in this file. |
 
-A fourth line (`b8d3484 server/scripts/scan-history.allow`) exists because the allow file itself held the README example text. The reasons were missing for a while; they were put back in `b8d3484`. No other gate was weakened, skipped or switched off. There is no `.skip`, `.only` or `todo` in the repository.
+The reasons were missing for a while; they were put back in `b8d3484`. No other gate was weakened, skipped or switched off. There is no `.skip`, `.only` or `todo` in the repository.
 
 Two inline switches-off of the client rule `react-hooks/exhaustive-deps` exist, both older than the lint gate (`c4877dd` in `MessageLog.jsx`, `2cdc3ae` in `PayResult.jsx`). They had no written reason when the gate was added; the reasons are now written next to them (`bf0b2ad` below) and here:
 - `client/src/components/chat/MessageLog.jsx`: the scroll effect must run when the message count changes, not when `last` (a new object on every render) or `selfId` change.
@@ -84,7 +86,7 @@ One row per change to `CLAUDE.md` since it was created.
 | 2026-12-28 | `3b93e9b` | Rewritten to 573 words: stack, one commands table, conventions, never list. Added to the never list: weaken a gate only with the reason written; no `eslint-disable`; no history rewrite. | PA#5 asks for a two-minute read and the same commands as this file. The gate and history lines come from the PA#5 rules, not from an incident. |
 | 2026-12-29 | `b68454f` | Added: import paths match the file name letter for letter. | Incident: `AdminInBox.jsx` failed the Linux build in CI (`c699c45`); the same class as `0930cba`. AI-LOG 2026-12-29. |
 | 2026-12-29 | `b68454f` | Added: a check script must be seen failing once. | Incident: `check-contract.sh` could never fail (`3fb885e`). AI-LOG 2026-12-29. |
-| 2026-12-29 | `b68454f` | Added: no secret-looking text in test source; build it at run time. | Incident: the history gate flagged the test strings of `c7f73f6` (fixed in `9153d53`), and earlier `2815fe7` (fixed in `9f2bc7a`). AI-LOG 2026-12-29. |
+| 2026-12-29 | `b68454f` | Added: no secret-looking text in test source; build it at run time. | Incident: the history gate flagged the test strings of `c7f73f6` (fixed in `9153d53`), and earlier `2815fe7` (fixed in `9f2bc7a`); the same class again in `17288a2`. AI-LOG 2026-12-29. |
 
 ## 5. Self-review
 
@@ -97,9 +99,9 @@ Four incidents, from PA#4 and PA#5. In each the assistant was wrong.
 - Rule: no new line. The existing order of work (test red for the right reason) and the diff-reading rule are what caught it.
 
 **2. Secret-looking text in a test (PA#4, then PA#5).**
-- What happened: the S2 test of PA#4 wrote `JWT_SECRET=<32 characters>` straight into `security.test.js` (`2815fe7`). In PA#5 the assistant wrote literal `postgres://user:password@...` strings into the new S2 tests (`c7f73f6`).
-- Caught by: the history gate (`scan-history.sh`, local and CI job `history`), both times.
-- Fix: `9f2bc7a` (PA#4: the value is built at run time); `9153d53` (PA#5: the same for the connection strings). The old commits cannot be changed, so two allow-list lines were added with their reasons (see Weakened gates).
+- What happened: the S2 test of PA#4 wrote `JWT_SECRET=<32 characters>` straight into `security.test.js` (`2815fe7`). In PA#5 the assistant wrote literal connection strings with a made-up user and password into the new S2 tests (`c7f73f6`). A third time, the assistant's own first `HARNESS.md` (`17288a2`) quoted such strings to explain the incident, and the gate went red on it, on the `demo/red-gates` run and on `main`.
+- Caught by: the history gate (`scan-history.sh`, local and CI job `history`), all three times.
+- Fix: `9f2bc7a` (PA#4: the value is built at run time); `9153d53` (PA#5: the same for the connection strings); for `17288a2`, the quoted strings were removed from this file and an allow line was added with its reason in `ba24e85`, because the old commit cannot be changed. The old commits cannot be changed, so two allow-list lines were added with their reasons (see Weakened gates).
 - Rule: row `b68454f` of the timeline, "no secret-looking text in test source".
 
 **3. Import written with the wrong letter case (PA#4, then PA#5).**
